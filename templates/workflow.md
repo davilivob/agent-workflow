@@ -126,6 +126,7 @@ A Request the owner picks (from Continue, or by its number) gets a **Triage** fi
 - **Plan**: the ordered task list derived from the spec, for subagents.
 - One spec, one branch, one merge. If it does not fit one branch, split it into two specs during the grill.
 - New features take a Route above; no tickets. `project.md` says what happens to any older tickets.
+- **Deleting a `.scratch/<slug>/` directory** as done or overtaken: first name, for each decision in it, the spec, doc or commit that now carries it, and list every decision with no such home when asking the owner to approve the deletion; the owner decides whether each one moves or is dropped. A one-line summary such as "overtaken by X" is not that check.
 
 ## When the spec turns out wrong
 
