@@ -1,6 +1,6 @@
 # Triage
 
-How a skill handles the items it puts before the owner: findings of an audit or review, or an Issue. A finding that holds no Design decision (`CONTEXT.md`; `workflow.md` **When a grill applies**) is **Self-applied**; one that holds one, and every Issue, goes through **Triage**. Each skill points here, says which of its items take which and which verdicts its Triage offers, and adds only what is its own.
+How a skill handles the items it puts before the owner: findings of an audit or review, or an Issue. A finding that holds no Design decision (`~/.claude/kit/CONTEXT.md`; `workflow.md` **When a grill applies**) is **Self-applied**; one that holds one, and every Issue, goes through **Triage**. Each skill points here, says which of its items take which and which verdicts its Triage offers, and adds only what is its own.
 
 ## Self-applied
 

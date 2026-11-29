@@ -4,7 +4,7 @@ description: Run a Rule audit of this repo's own rule layer, find misplaced, dup
 disable-model-invocation: true
 ---
 
-A **Rule audit** (`CONTEXT.md`) checks this repo's own rules, never the files the kit carries in, and ends with a smaller rule layer, not a to-do list. Read `docs/agents/workflow.md` and `docs/agents/project.md` first, where they exist, and `~/.claude/kit/skills/triage.md`. Set the Session title's Phase to `audit`.
+A **Rule audit** (`~/.claude/kit/CONTEXT.md`) checks this repo's own rules, never the files the kit carries in, and ends with a smaller rule layer, not a to-do list. Read `docs/agents/workflow.md` and `docs/agents/project.md` first, where they exist, and `~/.claude/kit/skills/triage.md`. Set the Session title's Phase to `audit`.
 
 ## 1. Rule layer
 

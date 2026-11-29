@@ -4,7 +4,7 @@ description: Run an Outcome audit of this repo, find features reworked after the
 disable-model-invocation: true
 ---
 
-An **Outcome audit** (`CONTEXT.md`) looks back over what this repo built and ends with the owner's verdict on every recommendation, in a committed report the next audit compares against. Read `docs/agents/workflow.md`, `docs/agents/project.md` and `~/.claude/kit/skills/triage.md` first. Set the Session title's Phase to `audit`. Until section 7 it writes only in its own report directory; what changes beyond it is what the owner's verdicts say.
+An **Outcome audit** (`~/.claude/kit/CONTEXT.md`) looks back over what this repo built and ends with the owner's verdict on every recommendation, in a committed report the next audit compares against. Read `docs/agents/workflow.md`, `docs/agents/project.md` and `~/.claude/kit/skills/triage.md` first. Set the Session title's Phase to `audit`. Until section 7 it writes only in its own report directory; what changes beyond it is what the owner's verdicts say.
 
 **In the kit**: this repo's git common dir is the one `~/.claude/kit` resolves to (`git rev-parse --git-common-dir` in both, resolved). Sections 4, 5 and 7 differ there.
 

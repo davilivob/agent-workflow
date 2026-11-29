@@ -4,7 +4,7 @@ description: Run a Specs review before a Batch run, read the specs /drain would 
 disable-model-invocation: true
 ---
 
-A **Specs review** (`CONTEXT.md`) reads the specs a Batch run would take together, before `/drain`, while the owner is still here to answer. It ends with specs that agree with each other and an estimate of the run, not a to-do list. Read `docs/agents/workflow.md`, `docs/agents/project.md` and `~/.claude/kit/skills/triage.md` first. Every commit it makes lands on `main` at once, as `workflow.md` **Commits** says for work that is not a branch's own. Set the Session title's Phase to `review`.
+A **Specs review** (`~/.claude/kit/CONTEXT.md`) reads the specs a Batch run would take together, before `/drain`, while the owner is still here to answer. It ends with specs that agree with each other and an estimate of the run, not a to-do list. Read `docs/agents/workflow.md`, `docs/agents/project.md` and `~/.claude/kit/skills/triage.md` first. Every commit it makes lands on `main` at once, as `workflow.md` **Commits** says for work that is not a branch's own. Set the Session title's Phase to `review`.
 
 A `Context size:` line in this conversation saying it has crossed its threshold: before anything else, suggest `/clear` and then `/specs-review` again, since a large batch would otherwise force a compaction mid-review; go on only if the owner says so.
 
@@ -35,7 +35,7 @@ Done when: every finding was confirmed against its file.
 
 ## 3. Fix
 
-Sort each finding by whether it needs a Design decision (`CONTEXT.md`; `workflow.md` **When a grill applies**).
+Sort each finding by whether it needs a Design decision (`~/.claude/kit/CONTEXT.md`; `workflow.md` **When a grill applies**).
 
 - **No Design decision**, such as a stale sentence, the missing side of an `Overlaps:`, an old name left after a rename the specs already agree on: Self-applied (`triage.md`), with the prefix `[specs-review] <what>`.
 - **A Design decision**, such as which of two contradicting decisions stands, merging two specs, renaming a term: Triage (`triage.md`), in section 4.
@@ -71,7 +71,7 @@ Give, each with a one-line basis:
 
 Base it on:
 
-- This repo's Run records (`CONTEXT.md`), every one under `docs/runs/`, whichever device wrote it: per KB of spec, each step's wall time and tokens by `Execute:`; from the Batch run records, the conducting session's Context size at start and end, its growth per spec, its compactions and how many specs ran side by side.
+- This repo's Run records (`~/.claude/kit/CONTEXT.md`), every one under `docs/runs/`, whichever device wrote it: per KB of spec, each step's wall time and tokens by `Execute:`; from the Batch run records, the conducting session's Context size at start and end, its growth per spec, its compactions and how many specs ran side by side.
 - Only when there is no Run record: this repo's past `/drain` sessions on this device: the `.jsonl` files in the directory under `~/.claude/projects/` named after the absolute path of `main`'s checkout (`git worktree list`, its first line) with every character other than a letter, a digit or `-` replaced by `-`; of those, the ones whose first user message carries `<command-name>/drain</command-name>`. From them take the working time and tokens per KB of spec (from each assistant message's `usage` and the timestamps), the context the conducting session started with, and how much it grew per spec.
 - The specs themselves: how many, their size in KB, their user stories, `Plan:`, `Execute:`, `Worktree:` and `Overlaps:` (what can run side by side), and the verifications `project.md` and each spec name.
 

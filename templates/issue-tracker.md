@@ -1,6 +1,6 @@
 # Issue tracker: Local Markdown
 
-Specs for this repo live as markdown files in `.scratch/`; its Issues (`CONTEXT.md`) are GitHub or Gitea issues, as `workflow.md` **Issues** says.
+Specs for this repo live as markdown files in `.scratch/`; its Issues (`~/.claude/kit/CONTEXT.md`) are GitHub or Gitea issues, as `workflow.md` **Issues** says.
 
 ## Conventions
 
