@@ -47,6 +47,14 @@ _Avoid_: drain (that is the command), sweep, queue, autopilot
 A look, before a Batch run, at the specs it would take, read together with `CONTEXT.md` and the ADRs: for decisions that contradict each other, work a later spec undoes, lists that one rule could replace, stale sentences, wrong or one-sided `After:` and `Overlaps:`, and terms that no longer fit. It fixes what needs no Design decision itself, so the owner overrules by a revert, grills the owner only on the Design decisions, and ends with an estimate of the run: how long, how many tokens, which model and effort, and in how many runs. The owner is there throughout; it comes before the run, not after. Started with `/specs-review`.
 _Avoid_: Drain review, Batch review (both read as an after-the-fact review), cross-spec grill, spec audit
 
+**Run record**:
+What a session that plans or executes specs leaves behind about how it went, committed in the repo so every device reads it: per spec, each step's wall time, tokens, and the model and effort of whoever did it, and its result. Measured from the session's transcript, never estimated. A Batch run leaves one for the whole run. Read by a Specs review's estimate, a Batch run's grouping and an Outcome audit.
+_Avoid_: log, telemetry, stats
+
+**Outcome audit**:
+A look back over what a repo built: how often a finished feature was later reworked at the owner's word, and whether that tracks how its spec was set up (`Merge:`, `Plan:`, `Execute:`, Route, size, model, effort). Its sources are the specs, plans, commits and Run records, and, on a device that has them, the transcripts. It also looks at the owner's habits: requests typed out again and again that a skill could take over, and skills left unused. It ends with a Triage of its recommendations: what is this repo's and complete is applied on the spot; what belongs to another repo (the kit, for anything every project should follow), or waits for later or a grill, becomes a Request. Started with `/outcome-audit`; the session-open report reminds the owner when one is due.
+_Avoid_: retro, review, curation audit
+
 **Probe report**:
 What an unattended probe of a running project leaves behind — `/soak-tune` tuning its parameters under long or heavy load, `/ux-probe` working through its interface as a user would: observations with their evidence, and ranked recommendations unless the owner agreed to numbers only. Never a decision: whatever the owner wants to adopt from it goes through a grill like any other change.
 _Avoid_: audit, findings, spec
@@ -60,7 +68,7 @@ A pass over a repo's own rule layer — never the files the kit carries in — f
 _Avoid_: probe, review, cleanup
 
 **Request**:
-A GitHub or Gitea issue one repo files in another, asking it to change something. It waits there until the owner, after a Triage, applies, drops or grills it. A spec that needs it done first names it in `After:`.
+A GitHub or Gitea issue filed in a repo asking it to change something, from another repo or from the repo itself (an audit's finding left for later). It waits there until the owner, after a Triage, applies, drops or grills it. A spec that needs it done first names it in `After:`.
 _Avoid_: issue (that is a local ticket under a spec), ticket, dispatch
 
 **Channel**:
@@ -72,8 +80,12 @@ A Request to the kit, brought back from another repo where it was tried first. A
 _Avoid_: feedback, suggestion, inbox
 
 **Triage**:
-The first look at a Request: what it says, why, what it would touch, and a verdict — apply, drop, or grill. For a Request the owner picks, triage only recommends and the owner decides.
-_Avoid_: review, screening
+Putting items to the owner one at a time — a Request, or a finding of an audit or review that holds a Design decision — each laid out in full with a recommended verdict, for the owner to give one: **Apply** (done on the spot; only for a change to this repo that leaves nothing to decide), **Grill** (decided on the spot, in grill rounds), **Request** (left for later as a Request in the repo it would change; a Request already stays open, marked for a grill) or **Drop** (not done, with the reason recorded). Each skill that triages says which verdicts it offers. The first look at a Request the owner picks is one Triage.
+_Avoid_: review, screening, verdict pass
+
+**Self-applied**:
+How a finding that holds no Design decision is handled: the session makes the change and commits it with a one-line reason, and the owner overrules it by a revert. The counterpart of Triage, and needs no owner present.
+_Avoid_: auto-fix, silent fix
 
 **OS-bound verification**:
 A verification step that runs only on one operating system. A change that needs it merges once everything else has passed; the step stays open on its spec until a device on that OS runs it, whichever device wrote the change.
