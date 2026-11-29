@@ -64,11 +64,11 @@ Batch run 一確認就無人值守，到最後一則訊息前都不問也不等 
 
 - 好的驗證只看外部行為：git 的狀態（分支、commit、main checkout 的 HEAD 與 `git status`）、檔案（`.scratch/batch-run` 在不在、Run record 的內容）和 final message，不看 agent 怎麼想。
 - 現有測試照跑（`project.md` 的 Verification 指令），確認沒有東西壞掉；這份不改程式，所以不新增自動化測試。
-- **手動跑（`project.md` 對 skill 變更的要求）**，在 session 的 scratchpad 建一個 throwaway repo，裝上 kit 的 `workflow.md`、`project.md`，以及兩三份小 spec。需要 Owner 在場，中途在那個 drain session 裡打「停」：
-  1. **`Worktree: no` 情境**：一份 spec 的 Verification 刻意慢一點（例如前面加 `sleep 60`）。Owner 在它驗證時打停。預期：驗證跑完才收；分支上有 `[<slug>] wip: stopped by owner`（若當下有未 commit 的修改）；main checkout 在 `main` 而且乾淨；`.scratch/batch-run` 不見了；Run record 寫著那份 `stopped: owner`、沒開始的 `Left for the next run`；spec 沒有 `Batch run failed` 行；final message 有 `/drain，接手 <slug>`。
+- **手動跑（`project.md` 對 skill 變更的要求）**，在 session 的 scratchpad 建一個 throwaway repo，裝上 kit 的 `workflow.md`、`project.md`，以及兩三份小 spec。不需要 Owner 在場：扮演 conductor 的 subagent 照劇本，在指定時點收到 Owner 的話（「停」、進度問句），當作 Owner 在 drain session 裡打的，和 `drain-join` 的背景腳本、過去的 Manual run 同一個做法。理由：Batch run 無人值守，execute subagent 不能等 Owner 打字（Specs review 時 Owner 決定）：
+  1. **`Worktree: no` 情境**：一份 spec 的 Verification 刻意慢一點（例如前面加 `sleep 60`）。劇本在它驗證時送出「停」。預期：驗證跑完才收；分支上有 `[<slug>] wip: stopped by owner`（若當下有未 commit 的修改）；main checkout 在 `main` 而且乾淨；`.scratch/batch-run` 不見了；Run record 寫著那份 `stopped: owner`、沒開始的 `Left for the next run`；spec 沒有 `Batch run failed` 行；final message 有 `/drain，接手 <slug>`。
   2. **接手**：照打 `/drain，接手 <slug>`，確認它沿那個分支繼續、merge。
-  3. **`Worktree: yes` 情境**：一份 worktree spec 執行中時打停。預期：它照常做完並 merge，之後沒有新 spec 開始。
-  4. **不是停的話**：run 中途問一句進度，確認它回答之後 run 繼續、沒有反問。
+  3. **`Worktree: yes` 情境**：一份 worktree spec 執行中時，劇本送出「停」。預期：它照常做完並 merge，之後沒有新 spec 開始。
+  4. **不是停的話**：劇本在 run 中途送出一句進度問句，確認它回答之後 run 繼續、沒有反問。
 - 前例：run-record 和 drain-parallel 的 spec 都用 throwaway repo 手動跑 drain 當證據。
 
 ## Out of Scope
