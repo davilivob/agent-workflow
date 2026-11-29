@@ -58,9 +58,9 @@ Done when: every Design decision is answered and committed.
 
 ## 5. Estimate
 
-First record the review, with or without findings, so `drain` can tell which specs it covered: `git commit --allow-empty -F -` on `main`, the message `[specs-review] reviewed: <the slugs in scope, comma-separated>`. It comes after every fix and grill commit.
+Redo section 1 if section 3 or 4 changed the scope or the order. Then record the review, with or without findings, so `drain` can tell which specs it covered: on `main`, `git commit --allow-empty --only -F -` (`--only` keeps whatever another session staged out of it), the message `[specs-review] reviewed: <the slugs now in scope, comma-separated>`.
 
-In chat only; never written to a file. Estimate the run `drain` would make of the specs as they now stand: redo section 1 if section 3 or 4 changed the scope or the order, and follow its order and groups (`drain` section 3, **Slots**).
+In chat only; never written to a file. Estimate the run `drain` would make of the specs as they now stand, in section 1's order and groups (`drain` section 3, **Slots**).
 
 Give, each with a one-line basis:
 
@@ -79,4 +79,4 @@ Neither a Run record nor a past `/drain` session on this device: estimate from t
 
 Then say: `/clear` after this review and start `/drain` fresh, so the conducting session does not spend its context on the review.
 
-Done when: the four estimates, each with its basis, are in chat.
+Done when: the `reviewed:` commit is on `main`, and the four estimates, each with its basis, are in chat.
