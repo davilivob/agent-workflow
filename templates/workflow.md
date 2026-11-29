@@ -38,7 +38,7 @@ Direct, step by step: pick a slug; commit what the grill wrote to `CONTEXT.md` a
 
 ## The pipeline
 
-Step 1 is every Route's; steps 2–4 are Inline's and SDD's. One new session per step, except in a **Batch run** (`/drain`), where one session conducts every step of every spec, because a chain of sessions stalls partway through a long batch. Sessions share nothing but files: whatever the next session needs to know goes into the spec. No handoff document, unless a session is interrupted halfway.
+Step 1 is every Route's; steps 2–4 are Inline's and SDD's. One new session per step, except in a **Batch run** (`/drain`), where one session conducts every step of every spec, because a chain of sessions stalls partway through a long batch. When the specs a `/drain` would take were written in separate grills, run a **Specs review** (`/specs-review`) first: a recommendation, not a gate, so nothing records that one ran and `/drain` does not check. Sessions share nothing but files: whatever the next session needs to know goes into the spec. No handoff document, unless a session is interrupted halfway.
 
 When one grill splits into several specs, or a new spec intersects another spec that has not merged yet, write the relationship at the top of the spec. A Direct change in progress counts too: a slug with a Claim but no spec. First decide which kind it is:
 
@@ -127,6 +127,7 @@ A Request the owner picks (from Continue, or by its number) gets a **Triage** fi
 - One spec, one branch, one merge. If it does not fit one branch, split it into two specs during the grill.
 - New features take a Route above; no tickets. `project.md` says what happens to any older tickets.
 - **Deleting a `.scratch/<slug>/` directory** as done or overtaken: first name, for each decision in it, the spec, doc or commit that now carries it, and list every decision with no such home when asking the owner to approve the deletion; the owner decides whether each one moves or is dropped. A one-line summary such as "overtaken by X" is not that check.
+- **Merging two specs** into one, as a Specs review may: `Plan:` is `yes` if either is; `Execute:` is `sdd` if either is; `After:` and `Overlaps:` are the union of both, minus those naming each other; every other spec's `After:` or `Overlaps:` naming the merged-away one now names the merged one; both `Request:` lines stay; `Merge:` is asked of the owner. The merged-away `.scratch/<slug>/` is deleted under the rule above.
 
 ## When the spec turns out wrong
 
@@ -139,7 +140,7 @@ A Request the owner picks (from Continue, or by its number) gets a **Triage** fi
 - On `main`, commit only what passed verification, an awaiting OS-bound verification aside (step 4). Leave failing work uncommitted and say so. Task commits on a worktree branch are exempt.
 - `git add` only the files this session touched. Mention anything else left uncommitted in the working tree; do not touch it.
 - **A commit lands only on the branch of the work it belongs to.** What belongs to the work a branch was opened for — its code, and corrections to its own spec found while executing — stays on that branch and reaches `main` with the merge. Anything else goes onto `main` at once, without asking: another spec's plan, a lesson for `project.md`, a `docs/silent-failures.md` entry, an ADR, a `CONTEXT.md` term, a rule. Check first with `git branch --show-current`. Not on `main`: open `git worktree add .claude/worktrees/<name> -b <name> main` and commit there; then, in that worktree, `git merge main`, and bring `main` forward to it. If `git worktree list` shows a checkout on `main`, run `git -C <that checkout> merge --ff-only <name>` (its files move with it, and it refuses rather than touch uncommitted work there); if none is on `main`, `git fetch . <name>:main` (no checkout moves).
-- Prefix: `[<slug>]` for a feature — the full `.scratch/` directory name, or the slug picked for a Direct change; `project.md` lists any other prefixes; none otherwise.
+- Prefix: `[<slug>]` for a feature — the full `.scratch/` directory name, or the slug picked for a Direct change; `[specs-review]` for every commit a Specs review makes, however many specs it touches; `project.md` lists any other prefixes; none otherwise.
 
 ## Owner boundary
 

@@ -1,0 +1,81 @@
+---
+name: specs-review
+description: Run a Specs review before a Batch run, read the specs /drain would take together, fix what needs no Design decision, grill the owner on the rest, and estimate the run.
+disable-model-invocation: true
+---
+
+A **Specs review** (`CONTEXT.md`) reads the specs a Batch run would take together, before `/drain`, while the owner is still here to answer. It ends with specs that agree with each other and an estimate of the run, not a to-do list. Read `docs/agents/workflow.md` and `docs/agents/project.md` first. Set the Session title's Phase to `review`.
+
+A `Context size:` line in this conversation saying it has crossed its threshold: before anything else, suggest `/clear` and then `/specs-review` again, and stop. A large batch would otherwise force a compaction mid-review.
+
+## 1. Scope
+
+Find the specs exactly as `drain` section 1 does: the lookups of `workflow.md` **Continue**, then **Ready** and **Needs a plan**, in `drain`'s order, in its Together and Alone groups. List them in chat, one line each, with what is left out and why.
+
+None: say there is nothing to drain, and stop. One: the cross-spec checks have nothing to compare; only the check against `CONTEXT.md` and the ADRs, and the estimate, remain.
+
+Done when: the specs in scope, their order and their groups are written in chat.
+
+## 2. Read
+
+For each spec in scope, read every committed file in its `.scratch/<slug>/` (`git ls-files .scratch/<slug>/`), not only `spec.md`: a repo may keep decisions in another file there. Then `CONTEXT.md` and every ADR under `docs/adr/` that touches what these specs change.
+
+Find, across all of them:
+
+1. **Contradiction**: two specs decide the same thing differently, or a spec contradicts `CONTEXT.md` or an ADR.
+2. **Undone work**: an earlier spec in the order builds something a later one removes or replaces.
+3. **One rule would do**: two specs each hard-code a list that one general rule would cover.
+4. **Stale sentence**: a sentence from before a decision changed, or an old name left after a rename.
+5. **Relationship**: an `After:` or `Overlaps:` that is wrong (as `workflow.md` **The pipeline** judges it), missing, or written on one side only.
+6. **Term**: a glossary term in `CONTEXT.md` that no longer fits what it now covers.
+
+Open the file behind every finding and confirm the text is there; drop what does not hold.
+
+Done when: every finding was confirmed against its file.
+
+## 3. Fix
+
+Sort each finding by whether it needs a Design decision (`CONTEXT.md`; `workflow.md` **When a grill applies**).
+
+- **No Design decision**, such as a stale sentence, the missing side of an `Overlaps:`, an old name left after a rename the specs already agree on: fix it now, without asking. One commit per finding or per group of related ones, `[specs-review] <what>`, with the one-line reason in the body. The owner overrules any of them by a revert.
+- **A Design decision**, such as which of two contradicting decisions stands, merging two specs, renaming a term: put it to the owner, in section 4.
+
+A relationship between two specs that section 4 may merge waits for that answer: a merge drops the lines naming each other.
+
+No finding at all, or none that needs a decision: say the specs are ready to drain, and go to section 5.
+
+Done when: every finding without a Design decision is committed, and the rest are listed for section 4.
+
+## 4. Grill
+
+Ask the Design decisions round by round, as `grilling` does, the costliest first, your recommendation with each. Write each round's answers straight into the specs, `CONTEXT.md` and ADRs, and commit them that round, `[specs-review] <what was decided>`. The owner accepts them from the diff: no `/to-spec`, no step 2 spec review.
+
+**Merging two specs**, once the owner decides they are one piece of work: combine them as `workflow.md` **Spec and Plan** says; ask only the merged spec's `Merge:`. The deleted directory goes through the deletion rule there: list each decision's new home and get the owner's approval before deleting.
+
+Every commit lands on `main` at once, as `workflow.md` **Commits** says for work that is not a branch's own.
+
+Then say the specs are ready to drain.
+
+Done when: every Design decision is answered and committed.
+
+## 5. Estimate
+
+In chat only; never written to a file. Estimate the run `drain` would make of the specs as they now stand: redo section 1 if section 3 or 4 changed the scope or the order, and follow its order and groups (`drain` section 3: at most 3 Together specs in flight, an Alone spec by itself).
+
+Give, each with a one-line basis:
+
+- **Time**: wall-clock, start to final message.
+- **Tokens**: output, cache read and cache write, for the whole run.
+- **Model and effort** for the conducting session.
+- **Runs**: how many `/drain` runs it takes before the Context limit (`unattended-run.md`) cuts one short, and after which spec.
+
+Base it on:
+
+- This repo's past `/drain` sessions on this device: the `.jsonl` files under `~/.claude/projects/<this checkout's absolute path with every / and . turned into ->/` whose first user message carries `<command-name>/drain</command-name>`. From them take the working time and tokens per KB of spec (from each assistant message's `usage` and the timestamps), the context the conducting session started with, and how much it grew per spec. Never another device's.
+- The specs themselves: how many, their size in KB, their user stories, `Plan:`, `Execute:`, `Worktree:` and `Overlaps:` (what can run side by side), and the verifications `project.md` and each spec name.
+
+No past `/drain` session on this device: estimate from the specs alone, and say there is no history and the confidence is low.
+
+Then say: `/clear` after this review and start `/drain` fresh, so the conducting session does not spend its context on the review.
+
+Done when: the four estimates, each with its basis, are in chat.
