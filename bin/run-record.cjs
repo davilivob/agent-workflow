@@ -1,0 +1,218 @@
+#!/usr/bin/env node
+// The run-record command: measures a Claude Code session from its own transcript and writes a Run record.
+//   --route <plan|execute|direct> --slug <slug>   writes docs/runs/<YYYY-MM-DD-HHMM>-<device>-<slug>.md (or --out) and prints its path;
+//                                                 never overwrites one (exit 1). --since limits it to the records from then on.
+//   --prompts                                     prints the owner's messages, one per line, to pick a --since from.
+// The session comes from --session or CLAUDE_CODE_SESSION_ID, never from "the newest transcript".
+// The transcript format is not a public interface: every field it lacks prints `—`, and none crashes the script.
+const fs = require('fs');
+const os = require('os');
+const path = require('path');
+const { execFileSync } = require('child_process');
+
+const DASH = '—';
+const ROUTES = { plan: 'Plan', execute: 'Execute', direct: 'Direct' };
+
+class Usage extends Error {}
+
+function readJsonl(file) {
+  const out = [];
+  for (const line of fs.readFileSync(file, 'utf8').split('\n')) {
+    try { const e = JSON.parse(line); if (e && typeof e === 'object') out.push(e); } catch {}
+  }
+  return out;
+}
+
+const time = (e) => Date.parse(e.timestamp); // NaN without one
+const iso = (ms) => (ms == null ? DASH : new Date(ms).toISOString().replace(/\.\d{3}Z$/, 'Z'));
+const distinct = (xs) => [...new Set(xs.filter((x) => x != null && x !== ''))];
+
+function measure(records) {
+  const tokens = { input: null, output: null, cacheRead: null, cacheWrite: null, thinking: null };
+  const add = (k, n) => { if (typeof n === 'number') tokens[k] = (tokens[k] || 0) + n; };
+  const seen = new Set();
+  const times = records.map(time).filter((t) => !Number.isNaN(t));
+  let ctxStart = null, ctxEnd = null;
+  for (const e of records) {
+    const u = e.message?.usage;
+    if (!u) continue;
+    // same as contextSize() in hooks/drift.cjs: change both together
+    const ctx = (u.input_tokens || 0) + (u.cache_read_input_tokens || 0) + (u.cache_creation_input_tokens || 0);
+    if (e.type === 'assistant') { ctxStart ??= ctx; ctxEnd = ctx; }
+    const id = e.message.id;
+    if (id != null) { if (seen.has(id)) continue; seen.add(id); } // one message repeats per content block
+    add('input', u.input_tokens); add('output', u.output_tokens);
+    add('cacheRead', u.cache_read_input_tokens); add('cacheWrite', u.cache_creation_input_tokens);
+    add('thinking', u.output_tokens_details?.thinking_tokens);
+  }
+  return {
+    start: times.length ? Math.min(...times) : null,
+    end: times.length ? Math.max(...times) : null,
+    tokens,
+    models: distinct(records.map((e) => e.message?.model)),
+    efforts: distinct(records.map((e) => e.effort)),
+    ctxStart, ctxEnd,
+    compactions: records.filter((e) => e.type === 'system' && e.subtype === 'compact_boundary').length,
+  };
+}
+
+// Every subagent of the session whose first record is at or after `since` (null: all), oldest first.
+function loadSubagents(dir, since) {
+  let files;
+  try { files = fs.readdirSync(dir).filter((f) => /^agent-.+\.jsonl$/.test(f)); } catch { return []; }
+  const subs = [];
+  for (const f of files) {
+    const id = f.slice('agent-'.length, -'.jsonl'.length);
+    let meta = null;
+    try { meta = JSON.parse(fs.readFileSync(path.join(dir, `agent-${id}.meta.json`), 'utf8')); } catch {}
+    const records = readJsonl(path.join(dir, f));
+    const measured = measure(records);
+    if (since != null && !(measured.start >= since)) continue;
+    subs.push({ id, meta, records, start: measured.start, end: measured.end, measured });
+  }
+  return subs.sort((x, y) => (x.start ?? 0) - (y.start ?? 0));
+}
+
+function formatWall(ms) {
+  if (ms == null || Number.isNaN(ms)) return DASH;
+  const s = Math.floor(ms / 1000);
+  return s < 3600 ? `${Math.floor(s / 60)}m ${s % 60}s` : `${Math.floor(s / 3600)}h ${Math.floor((s % 3600) / 60)}m`;
+}
+
+const n = (x) => (x == null ? DASH : String(x));
+const list = (xs) => (xs.length ? xs.join(', ') : DASH);
+const wall = (m) => formatWall(m.start == null ? null : m.end - m.start);
+
+function renderRow(step, by, m, agentType) {
+  const t = m.tokens;
+  return `| ${[step, by, list(m.models), list(m.efforts), agentType || DASH, wall(m),
+    n(t.input), n(t.output), n(t.cacheRead), n(t.cacheWrite), n(t.thinking)].join(' | ')} |`;
+}
+
+function parseArgs(argv) {
+  const o = { slug: [], result: [], group: [], fixed: [] };
+  for (let i = 0; i < argv.length; i++) {
+    const a = argv[i];
+    if (a === '--prompts') { o.prompts = true; continue; }
+    const key = { '--route': 'route', '--slug': 'slug', '--session': 'session', '--since': 'since', '--result': 'result',
+      '--group': 'group', '--fixed': 'fixed', '--push': 'push', '--out': 'out' }[a];
+    if (!key) throw new Usage(`unknown argument: ${a}`);
+    const v = argv[++i];
+    if (v === undefined) throw new Usage(`${a} needs a value`);
+    if (Array.isArray(o[key])) o[key].push(v); else o[key] = v;
+  }
+  return o;
+}
+
+function findTranscript(id) {
+  const projects = path.join(os.homedir(), '.claude', 'projects');
+  let dirs = [];
+  try { dirs = fs.readdirSync(projects); } catch {}
+  for (const d of dirs) {
+    const file = path.join(projects, d, `${id}.jsonl`);
+    if (fs.existsSync(file)) return file;
+  }
+  return null;
+}
+
+function ownerText(e) {
+  if (e.type !== 'user' || e.isSidechain || e.isMeta) return null;
+  const c = e.message?.content;
+  const text = typeof c === 'string' ? c : Array.isArray(c) ? c.find((b) => b?.type === 'text')?.text : null;
+  if (typeof text !== 'string') return null;
+  const t = text.replace(/\s+/g, ' ').trim();
+  // shortcut: an owner message starting with "<" is hidden; match on something else if that bites
+  return t && !t.startsWith('<') ? t.slice(0, 80) : null;
+}
+
+function readSpec(repo, slug) {
+  let text;
+  try { text = fs.readFileSync(path.join(repo, '.scratch', slug, 'spec.md'), 'utf8'); } catch { return null; }
+  const header = text.split(/\r?\n\r?\n/)[0];
+  const field = (k, dflt) => new RegExp(`^${k}:[ \\t]*(.*)$`, 'm').exec(header)?.[1].trim() || dflt;
+  return { kb: (Buffer.byteLength(text) / 1024).toFixed(1), plan: field('Plan', 'yes'), execute: field('Execute', 'sdd'), merge: field('Merge', 'auto') };
+}
+
+function main() {
+  const o = parseArgs(process.argv.slice(2));
+  const session = o.session ?? process.env.CLAUDE_CODE_SESSION_ID;
+  if (!session) throw new Usage('no session id: pass --session <id> or set CLAUDE_CODE_SESSION_ID');
+  if (!/^[\w-]+$/.test(session)) throw new Usage(`not a session id: ${session}`);
+  const transcript = findTranscript(session);
+  if (!transcript) throw new Usage(`no transcript for session ${session} under ${path.join(os.homedir(), '.claude', 'projects')}`);
+  const records = readJsonl(transcript);
+
+  if (o.prompts) {
+    for (const e of records) { const t = ownerText(e); if (t !== null) process.stdout.write(`${e.timestamp}\t${t}\n`); }
+    return 0;
+  }
+  if (!ROUTES[o.route]) throw new Usage(`--route must be one of ${Object.keys(ROUTES).join(', ')}`);
+  if (o.slug.length !== 1) throw new Usage(`--route ${o.route} takes exactly one --slug`);
+  const slug = o.slug[0];
+  if (!/^[\w.-]+$/.test(slug)) throw new Usage(`not a slug: ${slug}`);
+  const since = o.since === undefined ? null : Date.parse(o.since);
+  if (Number.isNaN(since)) throw new Usage(`--since is not a timestamp: ${o.since}`);
+
+  let repo;
+  try { repo = execFileSync('git', ['rev-parse', '--show-toplevel'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim(); }
+  catch { repo = process.cwd(); }
+  let device = null;
+  try { device = fs.readFileSync(path.join(os.homedir(), '.claude', 'device'), 'utf8').trim() || null; } catch {}
+
+  const inRange = (e) => since == null || time(e) >= since;
+  const m = measure(records.filter((e) => !e.isSidechain && inRange(e)));
+  const subs = loadSubagents(path.join(path.dirname(transcript), session, 'subagents'), since);
+  const spec = readSpec(repo, slug);
+  const group = o.group.map((g) => g.split('=')).find(([s]) => s === slug)?.[1];
+  const t = m.tokens;
+
+  const rows = [renderRow(o.route, 'session', m, DASH),
+    ...subs.map((s) => renderRow(o.route, `subagent: ${s.meta?.description || DASH}`, s.measured, s.meta?.agentType))];
+  const sectionTokens = [m, ...subs.map((s) => s.measured)]
+    .reduce((sum, x) => sum + ['input', 'output', 'cacheRead', 'cacheWrite'].reduce((a, k) => a + (x.tokens[k] || 0), 0), 0);
+
+  const text = [
+    `# Run record: ${slug}`, '',
+    `- Route: ${ROUTES[o.route]}`,
+    `- Session: ${session}`,
+    `- Device: ${device ?? DASH}`,
+    `- Start: ${iso(m.start)}`,
+    `- End: ${iso(m.end)}`,
+    `- Wall: ${wall(m)}`,
+    `- Model: ${list(m.models)}`,
+    `- Effort: ${list(m.efforts)}`,
+    `- Context size: ${n(m.ctxStart)} → ${n(m.ctxEnd)}`,
+    `- Compactions: ${m.compactions}`,
+    `- Side by side: ${DASH}`,
+    `- Push: ${o.push ?? DASH}`,
+    `- Tokens: input ${n(t.input)}, output ${n(t.output)}, cache read ${n(t.cacheRead)}, cache write ${n(t.cacheWrite)}, thinking ${n(t.thinking)}`,
+    '', `## ${slug}`, '',
+    `- Spec: ${spec ? `${spec.kb} KB` : DASH}`,
+    `- Plan: ${spec?.plan ?? DASH} · Execute: ${spec?.execute ?? DASH} · Merge: ${spec?.merge ?? DASH}`,
+    `- Group: ${{ together: 'Together', alone: 'Alone' }[group] ?? DASH}`,
+    `- Result: ${o.result.at(-1) ?? DASH}`,
+    `- Spec fact corrected: ${o.fixed.includes(slug) ? 'yes' : 'no'}`,
+    `- Tokens: ${sectionTokens}`,
+    '',
+    '| Step | By | Model | Effort | Agent type | Wall | Input | Output | Cache read | Cache write | Thinking |',
+    '| --- | --- | --- | --- | --- | --- | ---: | ---: | ---: | ---: | ---: |',
+    ...rows, '',
+  ].join('\n');
+
+  const stamp = new Date(m.start ?? Date.now()).toISOString().replace(/^(\d{4}-\d\d-\d\d)T(\d\d):(\d\d).*/, '$1-$2$3');
+  const file = o.out ? path.resolve(o.out) : path.join(repo, 'docs', 'runs', `${stamp}-${device ?? 'unknown'}-${slug}.md`);
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  try { fs.writeFileSync(file, text, { flag: 'wx' }); } catch (e) {
+    if (e.code !== 'EEXIST') throw e;
+    process.stderr.write(`run-record: ${file} already exists; a Run record is never overwritten\n`);
+    return 1;
+  }
+  process.stdout.write(`${file}\n`);
+  return 0;
+}
+
+try { process.exitCode = main(); } catch (e) {
+  if (!(e instanceof Usage)) throw e;
+  process.stderr.write(`run-record: ${e.message}\n`);
+  process.exitCode = 2;
+}
