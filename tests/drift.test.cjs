@@ -309,6 +309,11 @@ rules(grown, { 'CLAUDE.md': 'x'.repeat(4000) }, '[rule-audit] trim: x', 1);
 rules(grown, { 'CONTEXT.md': 'x'.repeat(2000) });
 expect(session(grown), ['rule audit: due (rule layer grew 50% since the last one)'], false, 'grown 50% since the audit');
 assert.ok(lastOwner.includes('規則層比上次多了 50%'), lastOwner);
+const specOnly = clone('audit-spec-only');
+rules(specOnly, { 'CLAUDE.md': 'x'.repeat(9000) }, '[rule-audit] spec: the skill', 2);
+rules(specOnly, { 'a.txt': 'a' }, '[rule-audit] review fixes: trim: wording', 1);
+rules(specOnly, { 'b.txt': 'b' }, '[specs-review] rule-audit: [rule-audit] keep: quoted mid-subject', 0);
+expect(session(specOnly), ['rule audit: due (never run, rule layer 9000 characters)'], false, "only the skill's own `[rule-audit]` commits: still never run");
 
 // The Outcome audit reminder: `n` specs under `.scratch/<prefix><i>/`, set `Status: done` in one commit.
 const specs = (dir, prefix, n, msg, daysAgo) => rules(dir, Object.fromEntries(Array.from({ length: n },

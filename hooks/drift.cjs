@@ -162,7 +162,8 @@ function blobs(cwd, specs) {
     c.stdin.end(specs.map((s) => `${s}\n`).join(''));
   });
 }
-// A Rule audit is due: 30 days since the last `[rule-audit]` commit, 25% growth since it, or never and over 8k characters.
+// A Rule audit is due: 30 days since the last `[rule-audit] keep:`, `trim:` or `delete:` commit, 25% growth since it, or never and over 8k characters.
+// Only those verbs count: the spec that built the skill carries the `[rule-audit]` prefix too. skills/rule-audit/SKILL.md names them: change both together.
 async function auditNote(top, kit, self) {
   // The `## ` sections /sync-workflow writes into the root CLAUDE.md from the kit's claude-section.md, and appends to project.md
   // from its dev-server.md, are not this repo's rules.
@@ -180,7 +181,7 @@ async function auditNote(top, kit, self) {
   // shortcut: untracked rule files count now but not in the last audit's commit; drop --others if drafts trip the 25%.
   const now = list(await git(top, ['ls-files', '-z', '--cached', '--others', '--exclude-standard']));
   const size = sum(now, now.map((p) => { try { return fs.readFileSync(path.join(top, p), 'utf8'); } catch { return ''; } }));
-  const last = (await git(top, ['log', '-1', '-F', '--grep=[rule-audit]', '--format=%H %ct'])).trim();
+  const last = (await git(top, ['log', '-1', '-E', '--grep=^\\[rule-audit\\] (keep|trim|delete):', '--format=%H %ct'])).trim();
   const why = [];
   if (!last) { if (size > 8000) why.push(`never run, rule layer ${size} characters`); }
   else {

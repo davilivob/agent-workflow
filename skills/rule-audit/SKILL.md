@@ -73,7 +73,7 @@ Apply every row not marked ask right after the table, without waiting; each ask,
 - **Delete, trim**: one commit per item or per group of related items, `[rule-audit] <delete|trim>: <item>`, the reason in the body. Commits land as `workflow.md` **Commits** says.
 - **Keep, deliberate**: add one short line where it stands saying why it stays as it is, so the next audit does not report it; commit it as `[rule-audit] keep: <item>`.
 
-Every commit message carries `[rule-audit]`: the Drift hook dates the last audit by it. The decisions live in those messages only; no audit file is committed.
+Every commit message opens with `[rule-audit] delete:`, `trim:` or `keep:`: the Drift hook dates the last audit by those three alone, so a commit of a spec slugged `rule-audit` does not count as one. The decisions live in those messages only; no audit file is committed.
 
 Then grep the rule layer for every file name and heading the changes removed or moved, and fix any pointer left dangling, in the same kind of commit.
 
