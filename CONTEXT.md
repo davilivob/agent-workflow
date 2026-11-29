@@ -43,6 +43,10 @@ _Avoid_: path, track, mode
 One session conducting every spec a repo has ready, once the owner has confirmed the list: specs the run judges safe to run together are planned and executed side by side, each on its own branch, and merged into `main` one at a time; the rest wait their turn. It asks nothing more until the end: a spec it cannot finish stays on its branch while the rest go on. Started with `/drain`.
 _Avoid_: drain (that is the command), sweep, queue, autopilot
 
+**Specs review**:
+A look, before a Batch run, at the specs it would take, read together with `CONTEXT.md` and the ADRs: for decisions that contradict each other, work a later spec undoes, lists that one rule could replace, stale sentences, wrong or one-sided `After:` and `Overlaps:`, and terms that no longer fit. It fixes what needs no Design decision itself, so the owner overrules by a revert, grills the owner only on the Design decisions, and ends with an estimate of the run: how long, how many tokens, which model and effort, and in how many runs. The owner is there throughout; it comes before the run, not after. Started with `/specs-review`.
+_Avoid_: Drain review, Batch review (both read as an after-the-fact review), cross-spec grill, spec audit
+
 **Probe report**:
 What an unattended probe of a running project leaves behind — `/soak-tune` tuning its parameters under long or heavy load, `/ux-probe` working through its interface as a user would: observations with their evidence, and ranked recommendations unless the owner agreed to numbers only. Never a decision: whatever the owner wants to adopt from it goes through a grill like any other change.
 _Avoid_: audit, findings, spec
