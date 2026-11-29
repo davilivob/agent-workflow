@@ -107,6 +107,7 @@ function commands(records) {
   return [...cmds.values()].filter((x) => !Number.isNaN(x.start)).sort((x, y) => x.start - y.start);
 }
 
+const MERGE = /^\s*git(\s+-C\s+\S+)?\s+(merge(-base)?|worktree\s+remove|branch\s+-D)\b/;
 const esc = (x) => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 const span = (xs) => (xs.length ? { start: xs[0].start, end: Math.max(...xs.map((x) => x.end)), tokens: NO_TOKENS, models: [], efforts: [] } : null);
@@ -115,7 +116,8 @@ const span = (xs) => (xs.length ? { start: xs[0].start, end: Math.max(...xs.map(
 function verifyMerge(cmds, slug, E) {
   const token = new RegExp(`(?<![\\w.-])${esc(slug)}(?![\\w-])`);
   const inWorktree = new RegExp(`worktrees[\\\\/]${esc(slug)}(?![\\w-])`);
-  const isMerge = (c) => /\bgit\b.*\b(merge(-base)?|worktree\s+remove|branch\s+-D)\b/.test(c.command) && token.test(c.command);
+  // a merge command: one segment of the command line both runs the git subcommand and names the slug
+  const isMerge = (c) => c.command.split(/&&|\|\||[;|\n]/).some((x) => MERGE.test(x) && token.test(x));
   const merges = cmds.filter(isMerge);
   const firstMerge = merges[0]?.start ?? Infinity;
   const verify = E == null ? [] : cmds.filter((c) => c.start > E && c.start < firstMerge && inWorktree.test(c.command) && !isMerge(c));

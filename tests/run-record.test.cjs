@@ -54,8 +54,16 @@ const MAIN = [
   u('10:10:00', 'owner last-round reply'),
   a('m2', '10:10:05', usage(20, 70, 3000, 400, 7)),
   { type: 'system', subtype: 'compact_boundary', isSidechain: false, timestamp: T_('10:20:00') },
-  a('m3', '10:30:00', usage(1, 30, 500, 100), [bash('tu1', 'cd .claude/worktrees/alpha && sh tests/run.sh')]),
+  a('m3', '10:30:00', usage(1, 30, 500, 100), [bash('tu1', 'cd .claude/worktrees/alpha && sh tests/run.sh'),
+    // none is alpha's merge: each, counted as one, would empty alpha's verify row; their ends stay within it
+    bash('tu5', 'cd .claude/worktrees/alpha && git status && sh tests/merge.test.sh'),
+    bash('tu6', 'git -C .claude/worktrees/alpha commit -m "[alpha] fix the merge order"'),
+    bash('tu7', 'git -C .claude/worktrees/merge-ask log alpha'),
+    bash('tu8', 'git merge gamma && git log alpha'),
+    bash('tu9', 'cd .claude/worktrees/alpha-2 && sh tests/merge.test.sh')]), // another slug's worktree: would stretch alpha's verify
+  r('10:31:00', 'tu5'), r('10:31:10', 'tu6'), r('10:31:20', 'tu7'), r('10:31:30', 'tu8'),
   r('10:32:00', 'tu1'),
+  r('10:32:50', 'tu9'),
   a('m4', '10:33:00', usage(1, 10, 600, 0), [bash('tu2', 'git merge-base --is-ancestor main alpha')]),
   r('10:33:10', 'tu2'),
   a('m5', '10:34:00', usage(1, 20, 700, 50), [bash('tu3', 'git worktree remove .claude/worktrees/alpha && git branch -D alpha')]),
