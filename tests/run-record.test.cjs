@@ -52,6 +52,8 @@ const MAIN = [
   a('m5', '10:34:00', usage(1, 20, 700, 50), [bash('tu3', 'git worktree remove .claude/worktrees/alpha && git branch -D alpha')]),
   r('10:35:00', 'tu3'),
   a('m6', '10:36:00', usage(1, 1, 800, 0), [bash('tu4', 'git -C .claude/worktrees/alpha-2 log')]), // another slug's worktree (Task 2)
+  { type: 'assistant', isSidechain: false, timestamp: T_('10:36:10'), // written by Claude Code itself: no model, no Context size
+    message: { id: 'syn1', role: 'assistant', model: '<synthetic>', content: [{ type: 'text', text: 'No response requested.' }], usage: usage(0, 0, 0, 0) } },
   r('10:36:30', 'tu4'),
 ];
 const SUBS = [

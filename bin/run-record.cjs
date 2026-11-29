@@ -11,6 +11,7 @@ const path = require('path');
 const { execFileSync } = require('child_process');
 
 const DASH = '—';
+const SYNTHETIC = '<synthetic>';
 const ROUTES = { plan: 'Plan', execute: 'Execute', direct: 'Direct' };
 
 class Usage extends Error {}
@@ -38,7 +39,8 @@ function measure(records) {
     if (!u) continue;
     // same as contextSize() in hooks/drift.cjs: change both together
     const ctx = (u.input_tokens || 0) + (u.cache_read_input_tokens || 0) + (u.cache_creation_input_tokens || 0);
-    if (e.type === 'assistant') { ctxStart ??= ctx; ctxEnd = ctx; }
+    // <synthetic>: a record Claude Code writes itself, with zero usage: no model and no Context size
+    if (e.type === 'assistant' && e.message.model !== SYNTHETIC) { ctxStart ??= ctx; ctxEnd = ctx; }
     const id = e.message.id;
     if (id != null) { if (seen.has(id)) continue; seen.add(id); } // one message repeats per content block
     add('input', u.input_tokens); add('output', u.output_tokens);
@@ -49,7 +51,7 @@ function measure(records) {
     start: times.length ? Math.min(...times) : null,
     end: times.length ? Math.max(...times) : null,
     tokens,
-    models: distinct(records.map((e) => e.message?.model)),
+    models: distinct(records.map((e) => e.message?.model)).filter((x) => x !== SYNTHETIC),
     efforts: distinct(records.map((e) => e.effort)),
     ctxStart, ctxEnd,
     compactions: records.filter((e) => e.type === 'system' && e.subtype === 'compact_boundary').length,
