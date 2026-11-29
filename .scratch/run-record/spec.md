@@ -69,7 +69,7 @@ Owner 很常用 `/drain`，但 Batch run 一確認就無人值守，到最後一
   - 每一步（plan／execute／verify／merge）：實際時間、token（input、output、cache read、cache write、thinking）、做這一步的是誰（conductor 或 subagent）及其 model、effort、agentType。
   - 不記費用。
 - **什麼時候寫、怎麼 commit**：
-  - Batch run：第 4 節刪掉 `.scratch/batch-run` 之後、發通知和 push 之前，在 `main` 上以 `[batch-run] run record: ...` commit。`workflow.md` **Commits** 的前綴清單加上 `[batch-run]`。
+  - Batch run：第 4 節刪掉 `.scratch/batch-run` 之後、發通知和 push 之前，在 `main` 上以 `[batch-run] run record: ...` commit。`[batch-run]` 由 `drain` skill 指定，不列進 `workflow.md`（見下方 **`workflow.md`**）。
   - Plan session（step 3）：commit `plan.md` 之後，在 `main` 上以 `[<slug>] run record: plan` commit。Batch run 裡的 plan 不另外寫，算在 Batch run 的紀錄裡。
   - Execute session（step 4）：merge 和 wrap-up 之後，在 `main` 上以 `[<slug>] run record: execute` commit；`Merge: manual` 停下或留下 Awaiting OS-bound verification 行時，在停下的那一刻寫，結果記 `manual` 或 `awaiting`。之後接手同一份 spec 的 session 再寫一份自己的。
   - Direct：最後一個 commit 之後，以 `[<slug>] run record: direct` commit，`Route: Direct`。
@@ -80,7 +80,7 @@ Owner 很常用 `/drain`，但 Batch run 一確認就無人值守，到最後一
   - Session title：`[<Device code>] batch · <已完成>/<總數> · <進行中的 slug>`，每個步驟都更新。「已完成」算 merged、manual、failed、skipped。
 - **`drain` 第 1 節分組**：「大到該單獨跑」改成依 Run record 判斷：用這個 repo 過去同一種 `Execute:` 的 spec，每 KB 平均花多少 token，乘上這份 spec 的大小來估；估出來超過過去 spec 總 token 中位數的兩倍，就歸為 Alone，理由寫出估算值。沒有 Run record 時，照現在憑判斷。
 - **`specs-review` 第 5 節估算**：資料來源改成先讀 `docs/runs/` 底下所有 Run record（所有機器的）；一份都沒有，才照現在讀本機 transcript；兩者都沒有，就照現在說明沒有紀錄、信心低。拿掉「永遠不讀別台機器的」那句，因為 Run record 本來就是各台機器寫的。
-- **`workflow.md`**：step 3、step 4 和 Direct 各加一句「結束時寫 Run record」，指向腳本的用法；**Commits** 加上 `[batch-run]` 前綴。這份是 template，會經由 `/sync-workflow` 同步到每個 repo。
+- **`workflow.md`**：step 3、step 4 和 Direct 各加一句「結束時寫 Run record」，指向腳本的用法；**Commits** 的前綴那一條改成通則，取代寫死的 `[specs-review]`：「`[<slug>]` 給功能；skill 自己做的 commit，用那個 skill 指定的前綴（`[specs-review]`、`[rule-audit]`、`[batch-run]`、`[outcome-audit]` 都寫在各自的 skill 裡）；程式要找某個 skill 的 commit，比對前綴加上該 skill 自己的動詞（例如 `[outcome-audit] report:`），因為實作那個 skill 的 spec 用的 slug 常跟前綴同名」。`specs-review` skill 第 3、4 節已經寫了 `[specs-review]`，不用再改。這份是 template，會經由 `/sync-workflow` 同步到每個 repo。
 - **`CONTEXT.md`**：**Run record** 詞條已在 grill 時寫好，隨第一份 commit 的 spec 一起 commit。
 
 ## Testing Decisions
@@ -106,3 +106,4 @@ Owner 很常用 `/drain`，但 Batch run 一確認就無人值守，到最後一
 - Owner 原本的說法：「希望 agent 能自動回報進度」、「對每次 drain 的過程有詳細一點的紀錄，例如耗費的 token 與時間、使用的 model 與 effort」，並且要能給之後的 drain、sdd 和 specs review 參考。把範圍擴大到 drain 以外的 session，也是 Owner 的決定：「這些東西應該不會增加太多工作量，實際記錄下的資料卻是挺珍貴的，也會讓整個 workflow 更加地自律」。
 - 每個步驟都發通知是 Owner 選的；一則 `PushNotification` 只要幾百 token，不構成成本問題。
 - transcript 的欄位（已查過 Claude Code 目前的格式）：assistant 紀錄帶 `message.usage`、`message.model`、`effort`／`perTurnEffort`、`timestamp`、`isSidechain`；subagent 存在 `<session>/subagents/agent-<id>.jsonl`，旁邊的 `.meta.json` 有 `agentType`、`description`、`pickedEffortModel`。格式不是公開的穩定介面，所以腳本要有測試，欄位不見時寫 `—`，不要讓腳本壞掉。
+- Specs review（2026-11-29）：Owner 選了「前綴寫在各自的 skill、`workflow.md` 只留通則」，取代原本「把 `[batch-run]` 加進 **Commits** 的清單」。理由：`[rule-audit]`、`[outcome-audit]` 本來就只寫在自己的 skill／spec 裡，清單寫死會越來越不一致；而且 `[rule-audit]` 的 spec 與實作 commit 已經跟 audit 自己的 commit 撞名過一次。
