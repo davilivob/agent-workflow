@@ -1,4 +1,4 @@
-Status: ready-for-agent
+Status: done
 Merge: ask
 Plan: no
 Execute: inline
@@ -68,7 +68,7 @@ Drift hook 在開 session 時，比照 Rule audit 提醒「該跑了」。
   1. 後來的 spec 或 commit 提到先前的 slug；或另一個 slug 在 merge 後 30 天內改了同一批檔案。同一份 spec 自己分支上的 commit（含 review fixes）不算；merge 之後在 `main` 上記錄或驗證既有工作的 commit 也不算：`[<slug>] run record: ...`（`run-record` spec）、OS-bound verification 的通過或待驗行。
   2. `## Comments` 裡的 `Batch run failed` 行；以 `manual` 停下的 spec。
   3. Self-applied 的 commit（`[specs-review]`、`[rule-audit]` 等）被 revert。
-- **transcript**（只在有的機器上讀）：這個 repo 對應的 `~/.claude/projects/<路徑>/` 底下的 `.jsonl`，路徑換算規則跟 `specs-review` 的估算相同。從中找 Owner 糾正 agent 的訊息，以及 skill 的呼叫紀錄（使用者訊息裡的 `<command-name>`、assistant 的 Skill 工具呼叫）。報告寫明涵蓋了哪台機器、哪段期間。
+- **transcript**（只在有的機器上讀）：這個 repo 對應的 `~/.claude/projects/<路徑>/` 底下的 `.jsonl`，路徑換算規則跟 `specs-review` 的估算相同。從中找 Owner 糾正 agent 的訊息，以及 skill 的呼叫紀錄（使用者訊息裡的 `<command-name>`，或桌面 app 記成純文字的 `/<name>`、assistant 的 Skill 工具呼叫）。報告寫明涵蓋了哪台機器、哪段期間。
 - **對照**：每份 spec 的 `Merge:`、`Plan:`、`Execute:`、Route（沒有 spec、只有 commit 前綴的算 Direct）、大小（KB）；有 Run record 的，加上 model 和 effort。份數太少時照實說「樣本不足」，不硬下結論。
 - **習慣面向**：
   - 新增 skill：30 天內同一類交代出現 3 次以上、而且沒有對應的 skill。
