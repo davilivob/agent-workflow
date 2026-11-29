@@ -15,3 +15,7 @@ A Proposal used to be a file committed straight onto the kit's `main` in `inbox/
 ## Amendment 2026-11-14: Gitea targets
 
 A repo hosted on a self-hosted Gitea (the owner's company repos) is the same rule on another host. `/send-request` files the Request there with `tea`, and the reading side was extended too: each repo has a **Channel**, `tea` when its origin is not on `github.com`, and Continue's Requests group, Triage's Drop and a cross-repo `After:` all go through it (`workflow.md`, **Requests**). The Deploy check's `gh run …` still supports only GitHub Actions. The Request watch, which also read through `gh`, was removed in `remove-request-watch`.
+
+## Amendment 2026-11-29: Request renamed Issue
+
+The term Request is now **Issue**, and `/send-request` is `/send-issue`, which the agent may also invoke itself. Much of what is filed is now a branch the owner set aside to grill later, an Issue to the repo itself, which asks nobody for anything; and it is what the owner used git issues for before working with agents. Renaming only the skill would leave the name and the term apart, so the whole term changed: Continue's group, Triage's verdict and a spec's `Issue: #<n>` line with it. **Proposal** stays, now an Issue to the kit. Filing still commits nothing: an Issue that cannot be sent is a problem with the device, fixed first, with no local file as a fallback. This record keeps its file name and the text above as written.

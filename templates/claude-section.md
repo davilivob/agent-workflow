@@ -6,7 +6,7 @@ Before any work, read `docs/agents/workflow.md` and `docs/agents/project.md`. `w
 
 ### Issue tracker
 
-Issues and specs are markdown files in `.scratch/<feature-slug>/`, one directory per feature. See `docs/agents/issue-tracker.md`.
+Specs are markdown files in `.scratch/<feature-slug>/`, one directory per feature; Issues are GitHub or Gitea issues (`workflow.md` **Issues**). See `docs/agents/issue-tracker.md`.
 
 ### Domain docs
 

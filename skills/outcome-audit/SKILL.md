@@ -100,18 +100,18 @@ Done when: both files are written and every figure in `report.md` matches `metri
 Draw every recommendation from sections 3 to 5, each drafted in full: the exact change and the file it lands in. Leave out one the previous report dropped for a reason that still holds.
 
 - **Where it lands**, by when it is read: every project and every session, `global.md`; the pipeline, `workflow.md`; one skill, that skill; this repo only, `project.md`; a tool that misled, `docs/silent-failures.md`. `global.md`, `workflow.md` and the kit's skills are the kit's.
-- **Every project**: look on purpose for what holds beyond this repo; each such recommendation is a Request to the kit.
+- **Every project**: look on purpose for what holds beyond this repo; each such recommendation is an Issue to the kit.
 - **Verdicts** (`triage.md` **Triage**), the recommended one first:
-  - Apply, Request, Drop: Apply only for a change to this repo, complete, leaving nothing to decide; in the kit, the kit's files are this repo's.
-  - A new skill: Request and Drop only, so a new skill always gets its grill; the Request goes to the repo the skill would live in.
-  - A third-party skill's removal: Request to the kit, its `## Touches` naming `setup.sh`'s `KEEP` list, and Drop.
+  - Apply, Issue, Drop: Apply only for a change to this repo, complete, leaving nothing to decide; in the kit, the kit's files are this repo's.
+  - A new skill: Issue and Drop only, so a new skill always gets its grill; the Issue goes to the repo the skill would live in.
+  - A third-party skill's removal: Issue to the kit, its `## Touches` naming `setup.sh`'s `KEEP` list, and Drop.
 
-Lay out and ask as **Triage** says. Apply: commit it as `[outcome-audit] apply: <what>`, landing as `workflow.md` **Commits** says. Request: filed as `triage.md` says. Drop: its reason goes into the report.
+Lay out and ask as **Triage** says. Apply: commit it as `[outcome-audit] apply: <what>`, landing as `workflow.md` **Commits** says. Issue: filed as `triage.md` says. Drop: its reason goes into the report.
 
-Done when: every recommendation has the owner's verdict, and every Apply is committed and every Request filed.
+Done when: every recommendation has the owner's verdict, and every Apply is committed and every Issue filed.
 
 ## 8. Commit
 
-Write each verdict into **建議與裁決**: Apply's commit short hash, Request's number and URL, Drop's reason. Then commit `report.md` and `metrics.json` together onto `main`, as `workflow.md` **Commits** says for work that is not a branch's own: `[outcome-audit] report: <date>, <n> features, rework <rate>`. That subject is the only one carrying `report:`: the Drift hook and the next audit's period date the last audit by it. The Claim ends with this commit. Push as `global.md` says.
+Write each verdict into **建議與裁決**: Apply's commit short hash, Issue's number and URL, Drop's reason. Then commit `report.md` and `metrics.json` together onto `main`, as `workflow.md` **Commits** says for work that is not a branch's own: `[outcome-audit] report: <date>, <n> features, rework <rate>`. That subject is the only one carrying `report:`: the Drift hook and the next audit's period date the last audit by it. The Claim ends with this commit. Push as `global.md` says.
 
 Done when: the report commit is on `main` and the final message gives its path, the rework rate beside the previous one, and each verdict.

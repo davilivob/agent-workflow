@@ -52,7 +52,7 @@ What a session that plans or executes specs leaves behind about how it went, com
 _Avoid_: log, telemetry, stats
 
 **Outcome audit**:
-A look back over what a repo built: how often a finished feature was later reworked at the owner's word, and whether that tracks how its spec was set up (`Merge:`, `Plan:`, `Execute:`, Route, size, model, effort). Its sources are the specs, plans, commits and Run records, and, on a device that has them, the transcripts. It also looks at the owner's habits: requests typed out again and again that a skill could take over, and skills left unused. It ends with a Triage of its recommendations: what is this repo's and complete is applied on the spot; what belongs to another repo (the kit, for anything every project should follow), or waits for later or a grill, becomes a Request. Started with `/outcome-audit`; the session-open report reminds the owner when one is due.
+A look back over what a repo built: how often a finished feature was later reworked at the owner's word, and whether that tracks how its spec was set up (`Merge:`, `Plan:`, `Execute:`, Route, size, model, effort). Its sources are the specs, plans, commits and Run records, and, on a device that has them, the transcripts. It also looks at the owner's habits: requests typed out again and again that a skill could take over, and skills left unused. It ends with a Triage of its recommendations: what is this repo's and complete is applied on the spot; what belongs to another repo (the kit, for anything every project should follow), or waits for later or a grill, becomes an Issue. Started with `/outcome-audit`; the session-open report reminds the owner when one is due.
 _Avoid_: retro, review, curation audit
 
 **Probe report**:
@@ -67,20 +67,20 @@ _Avoid_: test code, tooling, fixture
 A pass over a repo's own rule layer — never the files the kit carries in — for content in the wrong file, duplicates that disagree or will silently go stale, rules handing the owner work they never asked for, and rules a tool or hook already enforces. It ends in a table the session marks keep, trim or delete itself and applies at once, so the owner overrules any mark by a revert; at most four rows it cannot settle are asked instead. Started with `/rule-audit`; the session-open report reminds the owner when one is due.
 _Avoid_: probe, review, cleanup
 
-**Request**:
-A GitHub or Gitea issue filed in a repo asking it to change something, from another repo or from the repo itself (an audit's finding left for later). It waits there until the owner, after a Triage, applies, drops or grills it. A spec that needs it done first names it in `After:`.
-_Avoid_: issue (that is a local ticket under a spec), ticket, dispatch
+**Issue**:
+A GitHub or Gitea issue filed in a repo asking it to change something, from another repo or from the repo itself (anything the owner set aside for later). It waits there until the owner, after a Triage, applies, drops or grills it. A spec that needs it done first names it in `After:`.
+_Avoid_: Request, ticket, dispatch
 
 **Channel**:
-The CLI a repo's issues are read and written through: `gh` when its origin is on `github.com`, `tea` when it is on any other host (a self-hosted Gitea). A repo lists and closes its Requests, and checks a cross-repo `After:`, through its own Channel; `/send-request` files one through the target's.
+The CLI a repo's issues are read and written through: `gh` when its origin is on `github.com`, `tea` when it is on any other host (a self-hosted Gitea). A repo lists and closes its Issues, and checks a cross-repo `After:`, through its own Channel; `/send-issue` files one through the target's.
 _Avoid_: forge, provider, backend
 
 **Proposal**:
-A Request to the kit, brought back from another repo where it was tried first. A session outside the kit files a Proposal instead of editing the kit.
+An Issue to the kit, brought back from another repo where it was tried first. A session outside the kit files a Proposal instead of editing the kit.
 _Avoid_: feedback, suggestion, inbox
 
 **Triage**:
-Putting items to the owner one at a time — a Request, or a finding of an audit or review that holds a Design decision — each laid out in full with a recommended verdict, for the owner to give one: **Apply** (done on the spot; only for a change to this repo that leaves nothing to decide), **Grill** (decided on the spot, in grill rounds), **Request** (left for later as a Request in the repo it would change; a Request already stays open, marked for a grill) or **Drop** (not done, with the reason recorded). Each skill that triages says which verdicts it offers. The first look at a Request the owner picks is one Triage.
+Putting items to the owner one at a time — an Issue, or a finding of an audit or review that holds a Design decision — each laid out in full with a recommended verdict, for the owner to give one: **Apply** (done on the spot; only for a change to this repo that leaves nothing to decide), **Grill** (decided on the spot, in grill rounds), **Issue** (left for later as an Issue in the repo it would change; an Issue already stays open, marked for a grill) or **Drop** (not done, with the reason recorded). Each skill that triages says which verdicts it offers. The first look at an Issue the owner picks is one Triage.
 _Avoid_: review, screening, verdict pass
 
 **Self-applied**:
@@ -104,7 +104,7 @@ What a repo declares about bringing `main` up to date with its remote, one value
 _Avoid_: sync method, pull mode
 
 **Unknown**:
-The state when something cannot be checked: Drift (the remote could not be reached), a Request's state, a Deploy check that timed out. Never the same as a pass.
+The state when something cannot be checked: Drift (the remote could not be reached), an Issue's state, a Deploy check that timed out. Never the same as a pass.
 _Avoid_: synced, clean
 
 **Retired repo**:

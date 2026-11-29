@@ -1,6 +1,6 @@
 # Issue tracker: Local Markdown
 
-Issues and specs for this repo live as markdown files in `.scratch/`.
+Specs for this repo live as markdown files in `.scratch/`; its Issues (`CONTEXT.md`) are GitHub or Gitea issues, as `workflow.md` **Issues** says.
 
 ## Conventions
 
@@ -17,7 +17,7 @@ Create a new file under `.scratch/<feature-slug>/` (creating the directory if ne
 
 ## When a skill says "fetch the relevant ticket"
 
-Read the file at the referenced path. The user will normally pass the path or the issue number directly.
+Read the file at the referenced path. The user will normally pass the path or the ticket's number directly.
 
 ## Wayfinding operations
 
