@@ -63,7 +63,7 @@ kit 裡至少有四個地方在做同一件事：把一批發現（或一份 Req
 
 - **共用檔 `skills/triage.md`**，形式比照 `skills/unattended-run.md`：每個用到的 skill 開頭要求先讀它，之後只寫自己的差異。分兩節：
   - **Self-applied**：改、commit（一個發現或一組相關發現一個 commit），理由一行寫進 commit message 的 body；結尾報告提醒 Owner 每一條都能 revert。
-  - **Triage**：每件事列出完整內容（Request 草稿則列標題和全文）和建議的裁決；用 `AskUserQuestion`，一件一題、建議的裁決放第一個選項，一次最多 4 題，多的分批問。一題只放該 skill 提供的裁決。
+  - **Triage**：每件事列出完整內容（Request 草稿則列標題和全文）和建議的裁決；用 `AskUserQuestion`，一件一題、建議的裁決放第一個選項，一次最多 4 題，多的分批問。一題只放該 skill 提供的裁決。只提供一種裁決的 skill 不發問（`AskUserQuestion` 每題至少要兩個選項），列出內容後直接照那個裁決做。（執行時更正：原文以為一題可以只放一個選項。）
 - **四種裁決**：
   - **Apply**：當場做完，只限改這個 repo、而且內容完整、沒有剩下的決定。要改別的 repo（包括在 kit 之外改 kit）的，永遠不能 Apply。
   - **Grill**：照 `grilling` 當場一輪一輪問，決定當場寫進對應的檔案。
@@ -83,7 +83,7 @@ kit 裡至少有四個地方在做同一件事：把一批發現（或一份 Req
 
 - 好的測試只看外部行為：skill 問了什麼、選項有哪些、跑完 repo 和 issue 變成什麼樣，不看措辭。
 - **Seam：在 scratchpad 的拋棄式 repo 手動跑**（沿用 `specs-review` 的做法），照這個 worktree 的 skill 檔：
-  - `/specs-review`：埋一條過期句子（應該 Self-applied，commit 帶理由）和一個矛盾（應該 Triage，選項只有 Grill 加上 AskUserQuestion 預設的 Other）。
+  - `/specs-review`：埋一條過期句子（應該 Self-applied，commit 帶理由）和一個矛盾（應該 Triage：specs-review 只提供 Grill，所以不發 `AskUserQuestion`，列出內容後直接進 grill 輪；執行時更正，原文以為一題可以只放 Grill 加上預設的 Other，但 `AskUserQuestion` 每題至少要兩個選項）。
   - `/rule-audit`：確認 keep／trim／delete 直接 commit，ask 的以 Triage 的格式問，而且不超過 4 題。
   - Request 的 Triage：用一份假的 Request 走一次（不送到真的 repo：只跑到發問那一步，回答後確認它會做的動作），選項是 Apply／Request／Drop。
   - `/send-request` 開給自己：目標是拋棄式 repo 自己（它要有一個可以開 issue 的 origin；沒有的話，只跑到草稿那一步，確認沒有停在「同一個 repo」、`From:` 是自己、沒有 `## Tried`）。
