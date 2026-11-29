@@ -27,7 +27,7 @@ Done when: every item of the three sources is a candidate, a value, or identical
 Judge each candidate against all three:
 
 - **Portable**: it depends on none of this repo's stack, paths or tools; it would hold in a Unity repo and a web repo alike.
-- **New**: nothing in the kit's `templates/`, `skills/` or `global.md` already says it. One that an open Proposal already says (`gh issue list -R <the kit's owner/repo> --state open`, as `send-issue` reads it) passes as `duplicate of #<n>`, so this repo's Why still reaches it. One that contradicts a kit rule passes as `replaces <that rule>`; one that sharpens a kit rule passes as `merges <that rule>`.
+- **New**: nothing in the kit's `templates/`, `skills/` or `global.md` already says it. One that an open Proposal already says (`gh issue list -R <the kit's owner/repo> --state open --limit 200`, as `send-issue` reads it) passes as `duplicate of #<n>`, so this repo's Why still reaches it. One that contradicts a kit rule passes as `replaces <that rule>`; one that sharpens a kit rule passes as `merges <that rule>`.
 - **A rule, not a value**: one that is really this repo's value for something every repo decides passes as "the `project.md` template gains a field for this" (`Touches: templates/project.md`).
 
 Done when: every candidate passes, with its `Kind:`, or fails with a one-line reason.
