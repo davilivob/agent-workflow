@@ -88,7 +88,7 @@ What is said in chat that changes what gets built goes into its file in the same
 
 ## "Later" lands in the same turn
 
-Never say something will be handled or grilled later without landing it, in the same turn, where Continue finds it, by its state:
+Whatever you say will be handled or grilled later lands, in the same turn, where Continue finds it, by its state:
 
 - **Not grilled yet**: an Issue in the repo it would change, through `send-issue`; the owner reads its full text before it is sent.
 - **Grilled in full, only execution left**: the owner runs `/to-spec`; an Issue's free form leaves a poorer record than a spec.
