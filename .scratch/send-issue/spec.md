@@ -1,4 +1,4 @@
-Status: ready-for-agent
+Status: done
 Merge: ask
 Plan: no
 Execute: inline
@@ -114,3 +114,8 @@ Owner 在工作中常會岔出一些分支，討論後決定「之後來 grill�
 - 「記一下」本來就有歧義：Owner 要寫 Note 時會說「take notes」；「記一下」可能指 Note、Issue，或 `project.md` 等 repo 文件，所以交給 agent 判斷並講明。
 - 送不出去不設備案的理由（Owner 原話大意）：離線時本來就用不了 Claude，這套工作流本來就需要 `gh`，沒登入就去登入。送不出去代表這台電腦當下有更大的問題，應該先排除。
 - 在 triage 和這份落地之前的過渡期，「不許空頭延後」還沒寫進任何檔案。
+
+## Comments
+
+- 執行時修正的事實：改名完整性的 grep 除了 `_Avoid_` 和 ADR，還會留下 `skills/sync-workflow` 的 `Request watch`：那是已移除功能在其他 repo `project.md` 裡的行名，`/sync-workflow` 要照字面比對才刪得掉，所以刻意保留。outcome-audit 的 `hooks/drift.cjs`、`tests/drift.test.cjs` 沒有 Request 可改，要改的只有 `skills/outcome-audit/SKILL.md`。另外 `templates/issue-tracker.md` 和 `templates/claude-section.md` 原本把 `.scratch/` 的 spec 叫做 Issues，舊 `_Avoid_` 拿掉後會和新術語衝突，一併改寫。
+- `.scratch/drain-stop/spec.md`（尚未執行）仍用 Request：Batch run 的指示是不動它，留給它自己執行時改。
