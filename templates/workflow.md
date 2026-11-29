@@ -112,15 +112,15 @@ One line each: slug, one sentence on what it is, `Merge:`. Whatever another sess
 
 ## Requests
 
-A **Request** is a GitHub or Gitea issue one repo files in another, asking it to change something; a **Proposal** is a Request to the kit. It lives in the repo it asks to change, so filing one commits nothing anywhere. File one with `/send-request`: the owner sees its title and full body, and agrees, before it is sent.
+A **Request** is a GitHub or Gitea issue filed in a repo, asking it to change something, from another repo or from the repo itself (something left for later); a **Proposal** is a Request to the kit. It lives in the repo it asks to change, so filing one commits nothing anywhere. File one with `/send-request`: the owner sees its title and full body, and agrees, before it is sent — at its own review, or at the Triage question that laid out its draft.
 
 A repo's **Channel** is the CLI its issues are read and written through, the only one used, never falling back to the other. Origin on a host other than `github.com` is **Gitea**, through `tea`: `<login>` is the name of the login in `tea logins list` whose URL is that host, and `<slug>` is origin's `<owner>/<repo>`. Any other origin is GitHub, through `gh`. No matching login is Unknown: hand the owner "install tea" and `tea login add --name <host> --url https://<host> --token <token>` (the token, from the Gitea's Settings > Applications, is the owner's to type; add `--insecure` only if the owner says the host's certificate is not trusted).
 
-A Request the owner picks (from Continue, or by its number) gets a **Triage** first, not a grill. In plain words, one short block each: what it says; why (what the source repo ran into); what in this repo it would touch; and a recommended verdict with a one-line reason — any conflict with a rule here or another Request goes in that reason. Ask for the verdict with `AskUserQuestion`, and change nothing until the owner picks:
+A Request the owner picks (from Continue, or by its number) gets a **Triage** first, not a grill, as `~/.claude/kit/skills/triage.md` says, offering Apply, Request and Drop. Its layout, one short block each: what it says; why (what the source repo ran into); what in this repo it would touch; and the recommended verdict with its reason. For a Request, the verdicts are:
 
 - **Apply**: no design decision for the owner, so it is a small change the grill rule exempts. Pick a slug as for Direct and make the change as usual, with verification and no spec. The last commit's message carries `Fixes #<n>`, so the Request closes when that commit is pushed to the default branch (see `global.md` for when to push).
+- **Request**: it stays open, waiting for a grill. Comment on it, listing the decisions the owner has to make: `gh issue comment <n> --body "<the comment>"`; Gitea: `tea comments <n> -r <slug> -l <login> "<the comment>"`. The owner runs `/grill-with-docs <the Request's URL>` by hand; its spec carries `Request: #<n>`.
 - **Drop**: `gh issue close <n> --comment "<the owner's reason>"`; Gitea: `tea comments <n> -r <slug> -l <login> "<the owner's reason>"`, then `tea issues close <n> -r <slug> -l <login>`. The owner's pick is the consent to close it.
-- **Grill**: list the decisions the owner has to make, and stop; the owner runs `/grill-with-docs <the Request's URL>` by hand. Its spec carries `Request: #<n>`.
 
 ## Spec and Plan
 

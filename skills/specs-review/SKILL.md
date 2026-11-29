@@ -4,7 +4,7 @@ description: Run a Specs review before a Batch run, read the specs /drain would 
 disable-model-invocation: true
 ---
 
-A **Specs review** (`CONTEXT.md`) reads the specs a Batch run would take together, before `/drain`, while the owner is still here to answer. It ends with specs that agree with each other and an estimate of the run, not a to-do list. Read `docs/agents/workflow.md` and `docs/agents/project.md` first. Every commit it makes lands on `main` at once, as `workflow.md` **Commits** says for work that is not a branch's own. Set the Session title's Phase to `review`.
+A **Specs review** (`CONTEXT.md`) reads the specs a Batch run would take together, before `/drain`, while the owner is still here to answer. It ends with specs that agree with each other and an estimate of the run, not a to-do list. Read `docs/agents/workflow.md`, `docs/agents/project.md` and `~/.claude/kit/skills/triage.md` first. Every commit it makes lands on `main` at once, as `workflow.md` **Commits** says for work that is not a branch's own. Set the Session title's Phase to `review`.
 
 A `Context size:` line in this conversation saying it has crossed its threshold: before anything else, suggest `/clear` and then `/specs-review` again, since a large batch would otherwise force a compaction mid-review; go on only if the owner says so.
 
@@ -37,8 +37,8 @@ Done when: every finding was confirmed against its file.
 
 Sort each finding by whether it needs a Design decision (`CONTEXT.md`; `workflow.md` **When a grill applies**).
 
-- **No Design decision**, such as a stale sentence, the missing side of an `Overlaps:`, an old name left after a rename the specs already agree on: fix it now, without asking. One commit per finding or per group of related ones, `[specs-review] <what>`, with the one-line reason in the body. The owner overrules any of them by a revert.
-- **A Design decision**, such as which of two contradicting decisions stands, merging two specs, renaming a term: put it to the owner, in section 4.
+- **No Design decision**, such as a stale sentence, the missing side of an `Overlaps:`, an old name left after a rename the specs already agree on: Self-applied (`triage.md`), with the prefix `[specs-review] <what>`.
+- **A Design decision**, such as which of two contradicting decisions stands, merging two specs, renaming a term: Triage (`triage.md`), in section 4.
 
 A relationship between two specs that section 4 may merge waits for that answer: a merge drops the lines naming each other.
 
@@ -48,7 +48,7 @@ Done when: every finding without a Design decision is committed, and the rest ar
 
 ## 4. Grill
 
-Ask the Design decisions round by round, as `grilling` does, the costliest first, your recommendation with each. Write each round's answers straight into the specs, `CONTEXT.md` and ADRs, and commit them that round, `[specs-review] <what was decided>`. The owner accepts them from the diff: no `/to-spec`, and no owner review of the spec as in **The pipeline** step 2.
+The Triage offers Grill only, so each Design decision is laid out and grilled straight away (`triage.md`), the costliest first. Write each round's answers straight into the specs, `CONTEXT.md` and ADRs, and commit them that round, `[specs-review] <what was decided>`. The owner accepts them from the diff: no `/to-spec`, and no owner review of the spec as in **The pipeline** step 2.
 
 **Merging two specs**, once the owner decides they are one piece of work: combine them as `workflow.md` **Spec and Plan** says; ask only the merged spec's `Merge:`. The deleted directory goes through the deletion rule there: list each decision's new home and get the owner's approval before deleting.
 
