@@ -75,7 +75,7 @@ Drift hook 在開 session 時，比照 Rule audit 提醒「該跑了」。
   - 移除 skill：14 天內沒被呼叫過。
   - 範圍：在 kit 裡跑時（git common dir 就是 `~/.claude/kit` 指向的那個），讀這台機器上所有專案的 transcript，評估 kit 的 skill 和 `setup.sh` 的 keep 清單裡那些第三方 skill；在其他 repo 跑時，只評估那個 repo 的 `.claude/skills`，以及 Owner 在那個 repo 裡反覆交代的事。plugin 的 skill 不評估。
   - 報告附上每一項的次數。
-- **產出**：`.scratch/outcome-audit-<YYYY-MM-DD>/report.md`（內文繁體中文）和 `metrics.json`（每份 spec 的訊號，以及總計的重改率、按每種設定分組的數字），以 `[outcome-audit] report: ...` commit 到 `main`，照 `workflow.md` **Commits** 對「不屬於某個分支自己的工作」的規定。照 Probe report 的慣例：`report.md` commit 之前，這個目錄就是 Claim；commit 之後 Claim 結束，`/next` 不會把它當成 Probing。
+- **產出**：`.scratch/outcome-audit-<YYYY-MM-DD>/report.md`（內文繁體中文）和 `metrics.json`（每份 spec 的訊號，以及總計的重改率、按每種設定分組的數字），以 `[outcome-audit] report: ...` commit 到 `main`，照 `workflow.md` **Commits** 對「不屬於某個分支自己的工作」的規定。照 Probe report 的慣例：`report.md` commit 之前，這個目錄就是 Claim；commit 之後 Claim 結束，`/next` 不會把它當成 Probing。`workflow.md` **Continue** 的 Probing 那一行目前只寫 `/soak-tune`、`/ux-probe`，要一併寫上 `/outcome-audit`。
 - **Triage**：每條建議寫成完整草稿（要開 Request 的，就是完整的 Request 標題和內文，照 `send-request` 的格式），走 `skills/triage.md` 的 Triage，提供 Apply、Request、Drop：
   - Apply 只限改這個 repo、而且內容完整的；在 kit 裡跑時，kit 的修改也算這個 repo。
   - 新增 skill 的建議一律只提供 Request（和 Drop）。
