@@ -57,7 +57,7 @@ Owner 很常用 `/drain`，但 Batch run 一確認就無人值守，到最後一
 - **量測腳本**：kit 新增一支 Node 腳本（放在 `bin/`，比照 `bin/drift` 附 Windows 的 `.cmd`），給定一個 session 和要算的範圍，輸出 Run record 的內容。
   - 讀主 session 的 `.jsonl`，以及 `<session>/subagents/agent-<id>.jsonl` 和旁邊的 `.meta.json`。
   - 每則 assistant 訊息的 `message.usage`（input、output、cache read、cache write、`output_tokens_details.thinking_tokens`）、`message.model`、`effort`，以及 `timestamp`。
-  - subagent 的 model、effort、agentType 讀 `.meta.json`，token 和時間讀它自己的 `.jsonl`。
+  - subagent 的 agentType、description（巢狀的還有 `parentAgentId`）讀 `.meta.json`；model、effort、token 和時間讀它自己的 `.jsonl`（`.meta.json` 沒有 effort，它的 `model` 只是要求的別名）。
   - 主 session 是從 `isSidechain: false` 的紀錄算；Context size 的算法跟 `hooks/drift.cjs` 的 `contextSize()` 一樣（input＋cache read＋cache write）；compaction 次數從 transcript 的 compaction 紀錄數。
   - 怎麼找到「這個 session」的 transcript，由 plan 決定，但不能靠「最新修改的檔案」，因為同一個 repo 可能有好幾個 session 同時在跑。
   - Direct 從 Owner 回覆 grill 最後一輪的那則訊息開始算：session 把那則訊息的 timestamp 傳給腳本。
@@ -105,5 +105,5 @@ Owner 很常用 `/drain`，但 Batch run 一確認就無人值守，到最後一
 - 這份推翻了 `specs-review` spec 的 Out of Scope 裡「把估算或 run 的實際數字寫進 repo，用來校正之後的估算」那一條；`specs-review` 已經 merge，這份接手修改它的估算來源。
 - Owner 原本的說法：「希望 agent 能自動回報進度」、「對每次 drain 的過程有詳細一點的紀錄，例如耗費的 token 與時間、使用的 model 與 effort」，並且要能給之後的 drain、sdd 和 specs review 參考。把範圍擴大到 drain 以外的 session，也是 Owner 的決定：「這些東西應該不會增加太多工作量，實際記錄下的資料卻是挺珍貴的，也會讓整個 workflow 更加地自律」。
 - 每個步驟都發通知是 Owner 選的；一則 `PushNotification` 只要幾百 token，不構成成本問題。
-- transcript 的欄位（已查過 Claude Code 目前的格式）：assistant 紀錄帶 `message.usage`、`message.model`、`effort`／`perTurnEffort`、`timestamp`、`isSidechain`；subagent 存在 `<session>/subagents/agent-<id>.jsonl`，旁邊的 `.meta.json` 有 `agentType`、`description`、`pickedEffortModel`。格式不是公開的穩定介面，所以腳本要有測試，欄位不見時寫 `—`，不要讓腳本壞掉。
+- transcript 的欄位（已查過 Claude Code 目前的格式）：assistant 紀錄帶 `message.usage`、`message.model`、`effort`／`perTurnEffort`、`timestamp`、`isSidechain`；subagent 存在 `<session>/subagents/agent-<id>.jsonl`，旁邊的 `.meta.json` 有 `agentType`、`description`、`pickedEffortModel`，巢狀的（subagent 再派的）也在同一個目錄，靠 `parentAgentId` 連回上層；effort 不在 `.meta.json`，在 subagent 自己 `.jsonl` 的 assistant 紀錄上。同一則 assistant 訊息會依 content block 寫成好幾筆紀錄，`message.id` 和 `usage` 都相同，要依 `message.id` 只算一次。compaction 紀錄是 `type: "system"`、`subtype: "compact_boundary"`。格式不是公開的穩定介面，所以腳本要有測試，欄位不見時寫 `—`，不要讓腳本壞掉。
 - Specs review（2026-11-29）：Owner 選了「前綴寫在各自的 skill、`workflow.md` 只留通則」，取代原本「把 `[batch-run]` 加進 **Commits** 的清單」。理由：`[rule-audit]`、`[outcome-audit]` 本來就只寫在自己的 skill／spec 裡，清單寫死會越來越不一致；而且 `[rule-audit]` 的 spec 與實作 commit 已經跟 audit 自己的 commit 撞名過一次。
