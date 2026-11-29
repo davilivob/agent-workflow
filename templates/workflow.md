@@ -97,7 +97,7 @@ Scan `.scratch/*/spec.md` (committed ones only) and list six groups, the last fr
 - Writing the plan: `.scratch/<slug>/plan.md` exists but is not committed.
 - Executing: `git worktree list` shows `.claude/worktrees/<slug>` on a branch (a probe's is detached, and not this kind), or a branch named `<slug>` exists.
 - Queued in a Batch run: `<slug>` is a line of `.scratch/batch-run` in the main checkout, and that file is not committed. `/drain` writes it on start and deletes it at the end.
-- Probing: the main checkout has `.scratch/<slug>/` with no spec and no committed `report.md`. A `/soak-tune` or `/ux-probe` is running there or waits for its next night.
+- Probing: the main checkout has `.scratch/<slug>/` with no spec and no committed `report.md`. A `/soak-tune` or `/ux-probe` is running there or waits for its next night, or an `/outcome-audit` is running there.
 
 The groups:
 
