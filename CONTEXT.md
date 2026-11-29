@@ -56,11 +56,11 @@ What a session that plans or executes specs leaves behind about how it went, com
 _Avoid_: log, telemetry, stats
 
 **Outcome audit**:
-A look back over what a repo built: how often a finished feature was later reworked at the owner's word, and whether that tracks how its spec was set up (`Merge:`, `Plan:`, `Execute:`, Route, size, model, effort). Its sources are the specs, plans, commits and Run records, and, on a device that has them, the transcripts. It also looks at the owner's habits: requests typed out again and again that a skill could take over, and skills left unused. It ends with a Triage of its recommendations: what is this repo's and complete is applied on the spot; what belongs to another repo (the kit, for anything every project should follow), or waits for later or a grill, becomes an Issue. Started with `/outcome-audit`; the session-open report reminds the owner when one is due.
+A look back over what a repo built: how often a finished feature was later reworked at the owner's word, and whether that tracks how its spec was set up (`Merge:`, `Plan:`, `Execute:`, Route, size, model, effort). Its sources are the specs, plans, commits and Run records, and, on a device that has them, the transcripts. It also looks at the owner's habits: requests typed out again and again that a skill could take over, and skills left unused. It ends with a Disposition of its recommendations; what belongs to another repo (the kit, for anything every project should follow) becomes an Issue there. Started with `/outcome-audit`; the session-open report reminds the owner when one is due.
 _Avoid_: retro, review, curation audit
 
 **Probe report**:
-What an unattended probe of a running project leaves behind — `/soak-tune` tuning its parameters under long or heavy load, `/ux-probe` working through its interface as a user would: observations with their evidence, and ranked recommendations unless the owner agreed to numbers only. Never a decision: whatever the owner wants to adopt from it goes through a grill like any other change.
+What an unattended probe of a running project leaves behind — `/soak-tune` tuning its parameters under long or heavy load, `/ux-probe` working through its interface as a user would: observations with their evidence, and ranked recommendations unless the owner agreed to numbers only. Never a decision in itself: it is committed awaiting a Disposition, done in a later session the owner is present for, since agreeing to a probe never covers changing the project.
 _Avoid_: audit, findings, spec
 
 **Probe harness**:
@@ -68,7 +68,7 @@ Code a probe uses to apply load or take measurements — a stress scene, a decis
 _Avoid_: test code, tooling, fixture
 
 **Rule audit**:
-A pass over a repo's own rule layer — never the files the kit carries in — for content in the wrong file, duplicates that disagree or will silently go stale, rules handing the owner work they never asked for, and rules a tool or hook already enforces. It ends in a table the session marks keep, trim or delete itself and applies at once, so the owner overrules any mark by a revert; at most four rows it cannot settle are asked instead. Started with `/rule-audit`; the session-open report reminds the owner when one is due.
+A pass over a repo's own rule layer — never the files the kit carries in — for content in the wrong file, duplicates that disagree or will silently go stale, rules handing the owner work they never asked for, and rules a tool or hook already enforces. It ends with a Disposition of its findings, each marked keep, trim or delete, and a committed report with the size of the rule layer, compared with the last one. Started with `/rule-audit`; the session-open report reminds the owner when one is due.
 _Avoid_: probe, review, cleanup
 
 **Issue**:
@@ -83,12 +83,16 @@ _Avoid_: forge, provider, backend
 An Issue to the kit, brought back from another repo where it was tried first. A session outside the kit files a Proposal instead of editing the kit.
 _Avoid_: feedback, suggestion, inbox
 
+**Disposition**:
+How every finding or recommendation a report puts forward gets an outcome, so none is left to fade, done before it was decided, or grilled when nothing needed deciding. Each goes, in order: to an Issue when it would change another repo; Self-applied when it holds no Design decision and lands complete in this session; to an Issue marked as needing only execution when it holds none but cannot land here; otherwise to a Triage, where the owner gives it Apply, Grill, Issue or Drop. The lowest-ranked items go to the owner as one batch. Every skill whose report carries findings or recommendations ends with one, its outcomes written into that report; an Issue picked from `/next` gets a Triage, not a Disposition.
+_Avoid_: routing, sorting, triage (for the whole tree)
+
 **Triage**:
-Putting items to the owner one at a time — an Issue, or a finding of an audit or review that holds a Design decision — each laid out in full with a recommended verdict, for the owner to give one: **Apply** (done on the spot; only for a change to this repo that leaves nothing to decide), **Grill** (decided on the spot, in grill rounds), **Issue** (left for later as an Issue in the repo it would change; an Issue already stays open, marked for a grill) or **Drop** (not done, with the reason recorded). Each skill that triages says which verdicts it offers. The first look at an Issue the owner picks is one Triage.
+Putting items to the owner one at a time — an Issue, or a finding of an audit or review that holds a Design decision — each laid out in full with a recommended verdict, for the owner to give one: **Apply** (done on the spot; only for a change to this repo that leaves nothing to decide), **Grill** (decided on the spot, in grill rounds), **Issue** (left for later as an Issue in the repo it would change; an Issue already stays open, marked for a grill) or **Drop** (not done, with the reason recorded). Each skill that triages says which verdicts it offers. The first look at an Issue the owner picks is one Triage. Within a Disposition, the branch for whatever holds a Design decision.
 _Avoid_: review, screening, verdict pass
 
 **Self-applied**:
-How a finding that holds no Design decision is handled: the session makes the change and commits it with a one-line reason, and the owner overrules it by a revert. The counterpart of Triage, and needs no owner present.
+How a finding that holds no Design decision is handled: the session makes the change and commits it with a one-line reason, and the owner overrules it by a revert. The counterpart of Triage, and needs no owner present. Within a Disposition, the branch for whatever holds no Design decision and lands complete in this session.
 _Avoid_: auto-fix, silent fix
 
 **OS-bound verification**:
@@ -128,7 +132,7 @@ One piece of knowledge that is useful outside the repo where it was learned, wri
 _Avoid_: lesson (that is a repo's own), memo, inbox entry
 
 **Design decision**:
-A decision only the owner makes: a choice between alternatives that changes existing behaviour (in a repo of rules or docs, the text itself is the behaviour), or one `project.md` lists as always a design decision. A change the owner already gave in full (copy, a single value, a Proposal applied as written) leaves no decision. A grill asks it as a question.
+A decision only the owner makes: a choice between alternatives that changes existing behaviour (in a repo of rules or docs, the text itself is the behaviour), or one `project.md` lists as always a design decision. A change the owner already gave in full (copy, a single value, a Proposal applied as written), or already settled in a commit, spec or ADR, leaves no decision; nor does removing text that only restates what a tool or another rule already does, or moving text without changing what it says. A grill asks it as a question.
 _Avoid_: product decision, big decision
 
 **Technical decision**:
