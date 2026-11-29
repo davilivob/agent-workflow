@@ -69,10 +69,11 @@ Give, each with a one-line basis:
 
 Base it on:
 
-- This repo's past `/drain` sessions on this device: the `.jsonl` files in the directory under `~/.claude/projects/` named after the absolute path of `main`'s checkout (`git worktree list`, its first line) with every character other than a letter, a digit or `-` replaced by `-`; of those, the ones whose first user message carries `<command-name>/drain</command-name>`. From them take the working time and tokens per KB of spec (from each assistant message's `usage` and the timestamps), the context the conducting session started with, and how much it grew per spec. Never another device's.
+- This repo's Run records (`CONTEXT.md`), every one under `docs/runs/`, whichever device wrote it: per KB of spec, each step's wall time and tokens by `Execute:`; from the Batch run records, the conducting session's Context size at start and end, its growth per spec, its compactions and how many specs ran side by side.
+- Only when there is no Run record: this repo's past `/drain` sessions on this device: the `.jsonl` files in the directory under `~/.claude/projects/` named after the absolute path of `main`'s checkout (`git worktree list`, its first line) with every character other than a letter, a digit or `-` replaced by `-`; of those, the ones whose first user message carries `<command-name>/drain</command-name>`. From them take the working time and tokens per KB of spec (from each assistant message's `usage` and the timestamps), the context the conducting session started with, and how much it grew per spec.
 - The specs themselves: how many, their size in KB, their user stories, `Plan:`, `Execute:`, `Worktree:` and `Overlaps:` (what can run side by side), and the verifications `project.md` and each spec name.
 
-No past `/drain` session on this device: estimate from the specs alone, and say there is no history and the confidence is low.
+Neither a Run record nor a past `/drain` session on this device: estimate from the specs alone, and say there is no history and the confidence is low. Each estimate's basis names its source: the Run records, this device's transcripts, or the specs alone.
 
 Then say: `/clear` after this review and start `/drain` fresh, so the conducting session does not spend its context on the review.
 
