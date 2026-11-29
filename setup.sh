@@ -149,7 +149,7 @@ fi
 [ -f "$HOME/.claude/drift-roots" ] || todo "create ~/.claude/drift-roots listing the directories that hold your repos, one per line (e.g. ~/proj; a !<path> line retires a repo or directory), for the drift command"
 if ! command -v drift >/dev/null 2>&1; then
   BIN="$KIT/bin"; [ -z "$WINDOWS" ] || BIN=$(cygpath -w "$BIN")
-  todo "add $BIN to PATH (macOS: in ~/.zshrc; Windows: the user Path environment variable), so the drift command works"
+  todo "add $BIN to PATH (macOS: in ~/.zshrc; Windows: the user Path environment variable), so the drift and run-record commands work"
 fi
 
 # 6. The Device code differs per device too: the Drift check hook hands it to the agent for the Session title.
