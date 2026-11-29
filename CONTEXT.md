@@ -135,6 +135,10 @@ _Avoid_: product decision, big decision
 A decision that changes no existing behaviour. The agent makes it and writes a one-line reason where the work is recorded; the owner may overrule. Deciding it is not leave to act on it.
 _Avoid_: implementation detail, minor decision
 
+**Restatement**:
+The owner telling, in their own words, the whole landscape of a grill so far, so that a gap between what the owner and the agent understand shows before more decisions stack on it. Optional: the agent offers it at a few points of a grill, never presses for it, and turns each gap it finds into a question of the next round.
+_Avoid_: recap (that is the agent's), summary, read-back (that is word for word)
+
 **Session title**:
 The name a session shows in the app's sidebar and in Remote Control: `[<Device code>] <Phase> · <topic>`, the topic being the slug once there is one. The agent sets it as `global.md` says.
 _Avoid_: session name, label
