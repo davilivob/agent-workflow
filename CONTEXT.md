@@ -136,7 +136,7 @@ A decision that changes no existing behaviour. The agent makes it and writes a o
 _Avoid_: implementation detail, minor decision
 
 **Restatement**:
-The owner telling, in their own words, the whole landscape of a grill so far, so that a gap between what the owner and the agent understand shows before more decisions stack on it. Optional: the agent offers it at a few points of a grill, never presses for it, and turns each gap it finds into a question of the next round.
+The owner telling, in their own words, what the agent has laid out — one plan it just proposed, or the whole landscape of a grill so far — so that a gap between what the two understand shows before more decisions stack on it. Optional: in a grill the agent offers it at a few points and never presses for it. The agent answers first whether it is right; a misreading it corrects in other words, and a different wish becomes a question.
 _Avoid_: recap (that is the agent's), summary, read-back (that is word for word)
 
 **Session title**:
