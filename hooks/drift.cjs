@@ -3,7 +3,7 @@
 //   --session  SessionStart hook: reads hook JSON on stdin, checks the session's repo and the kit (~/.claude/kit),
 //              and whether the repo's workflow.md is older than the kit's template; prints context for the agent,
 //              always headed by this device's Device code (from ~/.claude/device) and a reminder to set the Session title;
-//              and, when one is due, a reminder to run a Rule audit (not Drift: never Unknown, silent when it cannot tell).
+//              and, when one is due, a reminder to run a Rule audit or an Outcome audit (not Drift: never Unknown, silent when it cannot tell).
 //   --prompt   UserPromptSubmit hook: a reminder to update the Session title when the Phase or topic changes, and of the reply language;
 //              and, once per step the Context size crosses (~/.claude/compact-state.json), a reminder to make a Compact proposal.
 //   --tool     PostToolUse hook on Bash: that same Context size reminder alone, for a turn with no prompt to carry it, such as a Batch run.
@@ -194,6 +194,31 @@ async function auditNote(top, kit, self) {
   return why.length ? `rule audit: due (${why.join(', ')}); suggest /rule-audit, do not run it` : null;
 }
 
+// An Outcome audit is due: 30 days since the last `[outcome-audit] report:` commit on main, or 10 specs set `Status: done` on main
+// since it (since ever, with none). Only `report:` counts: the spec that built the skill carries the `[outcome-audit]` prefix too.
+// At a line's start: a commit about the skill may quote the prefix mid-subject. skills/outcome-audit/SKILL.md dates it the same way: change both together.
+async function outcomeNote(top) {
+  const last = (await git(top, ['log', '-1', '--grep=^\\[outcome-audit\\] report:', '--format=%H %ct', 'main'])).trim();
+  const done = async (rev) => {
+    const specs = (await git(top, ['ls-tree', '-r', '-z', '--name-only', rev, '--', '.scratch'])).split('\0')
+      .filter((p) => /^\.scratch\/[^/]+\/spec\.md$/.test(p));
+    const texts = specs.length ? await blobs(top, specs.map((p) => `${rev}:${p}`)) : [];
+    return new Set(specs.filter((p, i) => /^Status:[ \t]*done[ \t]*\r?$/m.test(texts[i].split(/\r?\n\r?\n/)[0]))); // the header only
+  };
+  const now = await done('main');
+  const why = [];
+  if (!last) { if (now.size >= 10) why.push(`never run, ${now.size} specs done`); }
+  else {
+    const [sha, at] = last.split(' ');
+    const days = Math.floor((Date.now() / 1000 - Number(at)) / 86400);
+    const then = await done(sha);
+    const since = [...now].filter((p) => !then.has(p)).length;
+    if (days > 30) why.push(`last one ${days} days ago`);
+    if (since >= 10) why.push(`${since} specs done since the last one`);
+  }
+  return why.length ? `outcome audit: due (${why.join(', ')}); suggest /outcome-audit, do not run it` : null;
+}
+
 // The repo's workflow.md against the local kit, by content: an old-format sha (the kit's HEAD then) with today's template passes.
 async function template(top, kit) {
   let first;
@@ -213,13 +238,15 @@ async function session() {
   try { top = (await git(cwd, ['rev-parse', '--show-toplevel'])).trim(); } catch { return null; } // not a repo: nothing to say
   const { kit: real, self } = await kitDir(top);
   const kit = self ? null : real;
-  // In parallel: the kit's fetch shares the session repo's deadline. The Rule audit gets 10 s of it, then says nothing.
-  const audit = Promise.race([auditNote(top, real, self).catch(() => null), new Promise((r) => setTimeout(r, 10000, null).unref())]);
-  const [s, k, t, a] = await Promise.all([inspect(top), kit && inspect(kit), kit && template(top, kit), audit]);
+  // In parallel: the kit's fetch shares the session repo's deadline. Each audit reminder gets 10 s of it, then says nothing.
+  const quiet = (p) => Promise.race([p.catch(() => null), new Promise((r) => setTimeout(r, 10000, null).unref())]);
+  const [s, k, t, a, o] = await Promise.all([inspect(top), kit && inspect(kit), kit && template(top, kit),
+    quiet(auditNote(top, real, self)), quiet(outcomeNote(top))]);
   const blocks = [];
   const r = report(s, policies(top));
   if (t) r.lines.push(t.line);
   if (a) r.lines.push(a);
+  if (o) r.lines.push(o);
   if (r.lines.length) blocks.push(block(`Drift check for ${top}`, r));
   const kr = k && report(k, policies(kit)); // the kit follows its own project.md
   if (kr?.lines.length) blocks.push(block(`Drift check for the kit (${kit})`, kr));
@@ -308,6 +335,9 @@ const ZH = [
   [/never run, rule layer (\d+) characters/, '從沒跑過，規則層 $1 字元'],
   [/last one (\d+) days ago/, '距上次 $1 天'],
   [/rule layer grew (\d+)% since the last one/, '規則層比上次多了 $1%'],
+  [/^- outcome audit: due \((.*)\); suggest \/outcome-audit, do not run it$/, '- 該做 Outcome audit 了（$1），建議跑 /outcome-audit'],
+  [/never run, (\d+) specs done/, '從沒跑過，已有 $1 份 spec done'],
+  [/(\d+) specs done since the last one/, '上次之後又有 $1 份 spec done'],
   [/^- branch (.*?): /, '- 分支 $1：'],
   [/no upstream/, '沒有 upstream'],
   [/behind (\S+) by (\d+)/, '落後 $1 $2 個 commit'],
