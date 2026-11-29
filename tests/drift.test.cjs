@@ -310,6 +310,39 @@ rules(grown, { 'CONTEXT.md': 'x'.repeat(2000) });
 expect(session(grown), ['rule audit: due (rule layer grew 50% since the last one)'], false, 'grown 50% since the audit');
 assert.ok(lastOwner.includes('規則層比上次多了 50%'), lastOwner);
 
+// The Outcome audit reminder: `n` specs under `.scratch/<prefix><i>/`, set `Status: done` in one commit.
+const specs = (dir, prefix, n, msg, daysAgo) => rules(dir, Object.fromEntries(Array.from({ length: n },
+  (_, i) => [`.scratch/${prefix}${i}/spec.md`, `Status: done\r\nMerge: auto\n\n# ${prefix}${i}\n`])), msg, daysAgo);
+const outcome = (text) => text?.split('\n').find((l) => l.includes('outcome audit')) ?? null;
+const oStale = clone('outcome-stale');
+specs(oStale, 'old', 2, 'done', 50);
+rules(oStale, { 'x.txt': 'x' }, '[outcome-audit] report: 2026-01-01', 40);
+assert.strictEqual(outcome(session(oStale)), '- outcome audit: due (last one 40 days ago); suggest /outcome-audit, do not run it', 'last report 40 days ago');
+assert.ok(lastOwner.includes('該做 Outcome audit 了（距上次 40 天），建議跑 /outcome-audit'), lastOwner);
+const oMany = clone('outcome-many');
+specs(oMany, 'before', 3, 'done', 20);
+rules(oMany, { 'y.txt': 'y' }, '[outcome-audit] report: 2026-01-01', 5);
+specs(oMany, 'after', 10, 'done', 1);
+assert.strictEqual(outcome(session(oMany)), '- outcome audit: due (10 specs done since the last one); suggest /outcome-audit, do not run it', '10 specs done since the last report, the 3 before it not counted');
+assert.ok(lastOwner.includes('上次之後又有 10 份 spec done'), lastOwner);
+const oNever = clone('outcome-never');
+specs(oNever, 's', 9, 'done', 3);
+rules(oNever, { '.scratch/open/spec.md': 'Status: ready-for-agent\n\nStatus: done\n' }); // `done` below the header does not count
+assert.strictEqual(outcome(session(oNever)), null, 'never run, 9 specs done: silent');
+specs(oNever, 't', 1, 'done', 0);
+assert.strictEqual(outcome(session(oNever)), '- outcome audit: due (never run, 10 specs done); suggest /outcome-audit, do not run it', 'never run, 10 specs done');
+assert.ok(lastOwner.includes('從沒跑過，已有 10 份 spec done'), lastOwner);
+const oSpecOnly = clone('outcome-spec-only');
+specs(oSpecOnly, 's', 10, 'done', 3);
+rules(oSpecOnly, { '.scratch/outcome-audit/spec.md': 'Status: ready-for-agent\n' }, '[outcome-audit] spec: the skill', 1);
+rules(oSpecOnly, { 'z.txt': 'z' }, '[outcome-audit] Review fixes: report: wording', 0);
+assert.strictEqual(outcome(session(oSpecOnly)), '- outcome audit: due (never run, 10 specs done); suggest /outcome-audit, do not run it', 'only the skill\'s own `[outcome-audit]` commits: still never run');
+const oNotDue = clone('outcome-not-due');
+specs(oNotDue, 'before', 12, 'done', 20);
+rules(oNotDue, { 'w.txt': 'w' }, '[outcome-audit] report: 2026-01-01', 5);
+specs(oNotDue, 'after', 9, 'done', 1);
+assert.strictEqual(session(oNotDue), null, 'report 5 days ago, 9 specs done since: silent');
+
 // The drift command.
 const home = path.join(T, 'home');
 fs.mkdirSync(path.join(home, '.claude'), { recursive: true });
