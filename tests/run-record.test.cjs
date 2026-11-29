@@ -61,6 +61,7 @@ const SUBS = [
   { id: 'a2', meta: { agentType: 'general-purpose', description: 'alpha execute', spawnDepth: 1 }, first: '10:11:00', last: '10:25:00', model: 'claude-opus-5-5', effort: 'high', usage: usage(6, 200, 4000, 500, 60) },
   { id: 'a3', meta: { agentType: 'general-purpose', description: 'Implement Task 1', parentAgentId: 'a2', spawnDepth: 2 }, first: '10:12:00', last: '10:20:00', model: 'claude-sonnet-5-5', effort: 'medium', usage: usage(7, 300, 1000, 100, 30) },
   { id: 'a4', meta: { agentType: 'Explore', description: 'beta execute', spawnDepth: 1 }, first: '10:12:30', last: '10:13:00', model: 'claude-haiku-4-5', usage: usage(2, 20, 100, 10) }, // no effort, no thinking
+  { id: 'a0', meta: null, first: '10:02:00', last: '10:03:00', model: 'claude-opus-5-5', effort: 'high', usage: usage(1, 1, 1, 1) }, // no .meta.json
   { id: 'a5', meta: { agentType: 'general-purpose', description: 'Spec review', spawnDepth: 1 }, first: '10:15:00', last: '10:16:00', model: 'claude-opus-5-5', effort: 'high', usage: usage(1, 1, 1, 1) },
 ];
 const PROJECT = path.join(HOME, '.claude', 'projects', '-tmp-repo');
@@ -68,7 +69,7 @@ const SUBDIR = path.join(PROJECT, 'sess-1', 'subagents');
 fs.mkdirSync(SUBDIR, { recursive: true });
 fs.writeFileSync(path.join(PROJECT, 'sess-1.jsonl'), jsonl(MAIN));
 for (const s of SUBS) {
-  fs.writeFileSync(path.join(SUBDIR, `agent-${s.id}.meta.json`), JSON.stringify(s.meta));
+  if (s.meta) fs.writeFileSync(path.join(SUBDIR, `agent-${s.id}.meta.json`), JSON.stringify(s.meta));
   fs.writeFileSync(path.join(SUBDIR, `agent-${s.id}.jsonl`), jsonl([
     { type: 'assistant', isSidechain: true, ...(s.effort ? { effort: s.effort } : {}), timestamp: T_(s.first),
       message: { id: `s-${s.id}`, role: 'assistant', model: s.model, content: [{ type: 'text', text: 'done' }], usage: s.usage } },
@@ -136,4 +137,38 @@ assert.ok(x.out.trim().endsWith(`2026-11-29-1000-unknown-beta.md`), `no device: 
 const e = fs.readFileSync(x.out.trim(), 'utf8');
 assert.ok(e.includes('- Device: —') && e.includes('- Plan: yes · Execute: sdd · Merge: auto'), e);
 fs.writeFileSync(path.join(HOME, '.claude', 'device'), 'mbp\n');
+// Batch: subagents attributed to specs by the top subagent's description; verify and merge rows by the conductor.
+x = run(['--route', 'batch', '--slug', 'alpha', '--slug', 'beta', '--session', 'sess-1',
+  '--result', 'alpha=merged', '--result', 'beta=failed: tests', '--group', 'alpha=together', '--group', 'beta=alone',
+  '--fixed', 'beta', '--push', 'not pushed: owner chose no push']);
+assert.strictEqual(x.code, 0, `batch: exit 0, got ${x.code}: ${x.err}`);
+assert.ok(x.out.trim().endsWith(path.join('docs', 'runs', '2026-11-29-1000-mbp-batch.md')), `batch: ${x.out}`);
+const b = fs.readFileSync(x.out.trim(), 'utf8');
+const sec = (name) => b.split(/^## /m).find((s) => s.startsWith(name + '\n'));
+for (const line of ['# Run record: batch', '- Route: Batch run', '- Side by side: 2', '- Push: not pushed: owner chose no push',
+  '- Tokens: input 34, output 181, cache read 6600, cache write 750, thinking 12'])
+  assert.ok(b.split('\n').includes(line), `batch: missing "${line}"`);
+const al = sec('alpha').split('\n');
+for (const line of ['- Group: Together', '- Result: merged', '- Spec fact corrected: no', '- Tokens: 8518',
+  '| plan | subagent: alpha plan | claude-opus-5-5 | high | general-purpose | 5m 0s | 5 | 100 | 2000 | 300 | 40 |',
+  '| execute | subagent: alpha execute | claude-opus-5-5 | high | general-purpose | 14m 0s | 6 | 200 | 4000 | 500 | 60 |',
+  '| execute | subagent: Implement Task 1 | claude-sonnet-5-5 | medium | general-purpose | 8m 0s | 7 | 300 | 1000 | 100 | 30 |',
+  '| verify | conductor | — | — | — | 2m 0s | — | — | — | — | — |',
+  '| merge | conductor | — | — | — | 2m 0s | — | — | — | — | — |',
+]) assert.ok(al.includes(line), `alpha: missing "${line}" in:\n${al.join('\n')}`);
+const be = sec('beta').split('\n');
+for (const line of ['- Group: Alone', '- Result: failed: tests', '- Spec fact corrected: yes', '- Tokens: 132',
+  '| execute | subagent: beta execute | claude-haiku-4-5 | — | Explore | 0m 30s | 2 | 20 | 100 | 10 | — |',
+  '| verify | conductor | — | — | — | — | — | — | — | — | — |',
+  '| merge | conductor | — | — | — | — | — | — | — | — | — |',
+]) assert.ok(be.includes(line), `beta: missing "${line}" in:\n${be.join('\n')}`);
+assert.ok(sec('Other subagents')?.includes('| — | subagent: Spec review |'), 'unattributed subagent listed under Other');
+assert.ok(sec('Other subagents').split('\n').includes('| — | subagent: — | claude-opus-5-5 | high | — | 1m 0s | 1 | 1 | 1 | 1 | — |'),
+  `a subagent without .meta.json: ${sec('Other subagents')}`);
+assert.ok(!sec('alpha').includes('Spec review') && !sec('alpha').includes('alpha-2'), 'alpha-2 command is not alpha\'s');
+// Execute route: verify and merge rows by the session.
+x = run(['--route', 'execute', '--slug', 'alpha', '--session', 'sess-1', '--result', 'merged', '--out', path.join(T, 'e.md')]);
+const ex = fs.readFileSync(path.join(T, 'e.md'), 'utf8').split('\n');
+assert.ok(ex.includes('| verify | session | — | — | — | 2m 0s | — | — | — | — | — |'), ex.join('\n'));
+assert.ok(ex.includes('| merge | session | — | — | — | 2m 0s | — | — | — | — | — |'), ex.join('\n'));
 console.log('PASS'); // keep last; Task 2 inserts its assertions above this line

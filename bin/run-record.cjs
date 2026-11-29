@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // The run-record command: measures a Claude Code session from its own transcript and writes a Run record.
-//   --route <plan|execute|direct> --slug <slug>   writes docs/runs/<YYYY-MM-DD-HHMM>-<device>-<slug>.md (or --out) and prints its path;
+//   --route <batch|plan|execute|direct> --slug <slug> [--slug ...]   writes docs/runs/<YYYY-MM-DD-HHMM>-<device>-<slug|batch>.md (or --out) and prints its path;
 //                                                 never overwrites one (exit 1). --since limits it to the records from then on.
 //   --prompts                                     prints the owner's messages, one per line, to pick a --since from.
 // The session comes from --session or CLAUDE_CODE_SESSION_ID, never from "the newest transcript".
@@ -12,7 +12,8 @@ const { execFileSync } = require('child_process');
 
 const DASH = '—';
 const SYNTHETIC = '<synthetic>';
-const ROUTES = { plan: 'Plan', execute: 'Execute', direct: 'Direct' };
+const ROUTES = { batch: 'Batch run', plan: 'Plan', execute: 'Execute', direct: 'Direct' };
+const NO_TOKENS = { input: null, output: null, cacheRead: null, cacheWrite: null, thinking: null };
 
 class Usage extends Error {}
 
@@ -91,6 +92,39 @@ function renderRow(step, by, m, agentType) {
     n(t.input), n(t.output), n(t.cacheRead), n(t.cacheWrite), n(t.thinking)].join(' | ')} |`;
 }
 
+// The main thread's Bash commands: start = the assistant record holding the tool_use, end = the record holding its tool_result.
+function commands(records) {
+  const cmds = new Map();
+  for (const e of records) {
+    const c = e.message?.content;
+    if (!Array.isArray(c)) continue;
+    for (const b of c) {
+      if (e.type === 'assistant' && b?.type === 'tool_use' && b.name === 'Bash' && typeof b.input?.command === 'string' && !cmds.has(b.id))
+        cmds.set(b.id, { command: b.input.command, start: time(e), end: time(e) });
+      if (e.type === 'user' && b?.type === 'tool_result' && cmds.has(b.tool_use_id)) cmds.get(b.tool_use_id).end = time(e);
+    }
+  }
+  return [...cmds.values()].filter((x) => !Number.isNaN(x.start)).sort((x, y) => x.start - y.start);
+}
+
+const esc = (x) => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+const span = (xs) => (xs.length ? { start: xs[0].start, end: Math.max(...xs.map((x) => x.end)), tokens: NO_TOKENS, models: [], efforts: [] } : null);
+
+// The verify and merge spans of one slug; E = the latest end among its subagent rows (null: no verify).
+function verifyMerge(cmds, slug, E) {
+  const token = new RegExp(`(?<![\\w.-])${esc(slug)}(?![\\w-])`);
+  const inWorktree = new RegExp(`worktrees[\\\\/]${esc(slug)}(?![\\w-])`);
+  const isMerge = (c) => /\bgit\b.*\b(merge(-base)?|worktree\s+remove|branch\s+-D)\b/.test(c.command) && token.test(c.command);
+  const merges = cmds.filter(isMerge);
+  const firstMerge = merges[0]?.start ?? Infinity;
+  const verify = E == null ? [] : cmds.filter((c) => c.start > E && c.start < firstMerge && inWorktree.test(c.command) && !isMerge(c));
+  return { verify: span(verify), merge: span(merges) };
+}
+
+// The largest number of spans overlapping at one instant.
+const sideBySide = (spans) => (spans.length ? Math.max(...spans.map((x) => spans.filter((y) => y.start <= x.start && x.start <= y.end).length)) : null);
+
 function parseArgs(argv) {
   const o = { slug: [], result: [], group: [], fixed: [] };
   for (let i = 0; i < argv.length; i++) {
@@ -149,9 +183,15 @@ function main() {
     return 0;
   }
   if (!ROUTES[o.route]) throw new Usage(`--route must be one of ${Object.keys(ROUTES).join(', ')}`);
-  if (o.slug.length !== 1) throw new Usage(`--route ${o.route} takes exactly one --slug`);
-  const slug = o.slug[0];
-  if (!/^[\w.-]+$/.test(slug)) throw new Usage(`not a slug: ${slug}`);
+  const batch = o.route === 'batch';
+  const slugs = [...new Set(o.slug)];
+  if (batch ? !slugs.length : o.slug.length !== 1) throw new Usage(`--route ${o.route} takes ${batch ? 'one or more' : 'exactly one'} --slug`);
+  for (const s of slugs) if (!/^[\w.-]+$/.test(s)) throw new Usage(`not a slug: ${s}`);
+  const results = new Map(batch ? o.result.map((r) => {
+    const i = r.indexOf('=');
+    if (i < 0) throw new Usage(`--result in a Batch run is <slug>=<text>: ${r}`);
+    return [r.slice(0, i), r.slice(i + 1)];
+  }) : [[slugs[0], o.result.at(-1)]]);
   const since = o.since === undefined ? null : Date.parse(o.since);
   if (Number.isNaN(since)) throw new Usage(`--since is not a timestamp: ${o.since}`);
 
@@ -162,19 +202,60 @@ function main() {
   try { device = fs.readFileSync(path.join(os.homedir(), '.claude', 'device'), 'utf8').trim() || null; } catch {}
 
   const inRange = (e) => since == null || time(e) >= since;
-  const m = measure(records.filter((e) => !e.isSidechain && inRange(e)));
+  const main = records.filter((e) => !e.isSidechain && inRange(e));
+  const m = measure(main);
+  const cmds = commands(main);
   const subs = loadSubagents(path.join(path.dirname(transcript), session, 'subagents'), since);
-  const spec = readSpec(repo, slug);
-  const group = o.group.map((g) => g.split('=')).find(([s]) => s === slug)?.[1];
+  const subRow = (step, s) => ({ step, by: `subagent: ${s.meta?.description || DASH}`, m: s.measured, agentType: s.meta?.agentType });
+  const latestEnd = (xs) => { const ends = xs.map((x) => x.end).filter((x) => x != null); return ends.length ? Math.max(...ends) : null; };
+  const vmRows = (slug, by, E) => {
+    const { verify, merge } = verifyMerge(cmds, slug, E);
+    const none = { start: null, tokens: NO_TOKENS, models: [], efforts: [] };
+    return [{ step: 'verify', by, m: verify ?? none }, { step: 'merge', by, m: merge ?? none }];
+  };
+
+  // sections: [{ slug, rows }]; a row is { step, by, m, agentType }
+  const sections = [];
+  let other = [];
+  if (batch) {
+    const byId = new Map(subs.map((s) => [s.id, s]));
+    const top = (s) => { const seen = new Set(); while (s.meta?.parentAgentId && !seen.has(s.id) && byId.has(s.meta.parentAgentId)) { seen.add(s.id); s = byId.get(s.meta.parentAgentId); } return s; };
+    const taken = new Set();
+    for (const slug of slugs) {
+      const rows = [];
+      for (const step of ['plan', 'execute'])
+        for (const s of subs) if (top(s).meta?.description === `${slug} ${step}`) { rows.push(subRow(step, s)); taken.add(s); }
+      const E = latestEnd(rows.map((r) => r.m));
+      sections.push({ slug, rows: [...rows, ...vmRows(slug, 'conductor', E)] });
+    }
+    other = subs.filter((s) => !taken.has(s)).map((s) => subRow(DASH, s));
+  } else {
+    const slug = slugs[0];
+    sections.push({ slug, rows: [{ step: o.route, by: 'session', m, agentType: DASH }, ...subs.map((s) => subRow(o.route, s)),
+      ...(o.route === 'execute' ? vmRows(slug, 'session', latestEnd(subs)) : [])] });
+  }
+  const spans = sections.map(({ rows }) => rows.map((r) => r.m).filter((x) => x.start != null))
+    .filter((xs) => xs.length).map((xs) => ({ start: Math.min(...xs.map((x) => x.start)), end: Math.max(...xs.map((x) => x.end)) }));
+
+  const table = (rows) => ['| Step | By | Model | Effort | Agent type | Wall | Input | Output | Cache read | Cache write | Thinking |',
+    '| --- | --- | --- | --- | --- | --- | ---: | ---: | ---: | ---: | ---: |', ...rows.map((r) => renderRow(r.step, r.by, r.m, r.agentType)), ''];
+  const sectionText = ({ slug, rows }) => {
+    const spec = readSpec(repo, slug);
+    const group = o.group.map((g) => g.split('=')).find(([s]) => s === slug)?.[1];
+    const tokens = rows.reduce((sum, r) => sum + ['input', 'output', 'cacheRead', 'cacheWrite'].reduce((acc, k) => acc + (r.m.tokens[k] || 0), 0), 0);
+    return [`## ${slug}`, '',
+      `- Spec: ${spec ? `${spec.kb} KB` : DASH}`,
+      `- Plan: ${spec?.plan ?? DASH} · Execute: ${spec?.execute ?? DASH} · Merge: ${spec?.merge ?? DASH}`,
+      `- Group: ${{ together: 'Together', alone: 'Alone' }[group] ?? DASH}`,
+      `- Result: ${results.get(slug) ?? DASH}`,
+      `- Spec fact corrected: ${o.fixed.includes(slug) ? 'yes' : 'no'}`,
+      `- Tokens: ${tokens}`, '', ...table(rows)];
+  };
+  const name = batch ? 'batch' : slugs[0];
   const t = m.tokens;
 
-  const rows = [renderRow(o.route, 'session', m, DASH),
-    ...subs.map((s) => renderRow(o.route, `subagent: ${s.meta?.description || DASH}`, s.measured, s.meta?.agentType))];
-  const sectionTokens = [m, ...subs.map((s) => s.measured)]
-    .reduce((sum, x) => sum + ['input', 'output', 'cacheRead', 'cacheWrite'].reduce((a, k) => a + (x.tokens[k] || 0), 0), 0);
-
   const text = [
-    `# Run record: ${slug}`, '',
+    `# Run record: ${name}`, '',
     `- Route: ${ROUTES[o.route]}`,
     `- Session: ${session}`,
     `- Device: ${device ?? DASH}`,
@@ -185,24 +266,15 @@ function main() {
     `- Effort: ${list(m.efforts)}`,
     `- Context size: ${n(m.ctxStart)} → ${n(m.ctxEnd)}`,
     `- Compactions: ${m.compactions}`,
-    `- Side by side: ${DASH}`,
+    `- Side by side: ${batch ? n(sideBySide(spans)) : DASH}`,
     `- Push: ${o.push ?? DASH}`,
     `- Tokens: input ${n(t.input)}, output ${n(t.output)}, cache read ${n(t.cacheRead)}, cache write ${n(t.cacheWrite)}, thinking ${n(t.thinking)}`,
-    '', `## ${slug}`, '',
-    `- Spec: ${spec ? `${spec.kb} KB` : DASH}`,
-    `- Plan: ${spec?.plan ?? DASH} · Execute: ${spec?.execute ?? DASH} · Merge: ${spec?.merge ?? DASH}`,
-    `- Group: ${{ together: 'Together', alone: 'Alone' }[group] ?? DASH}`,
-    `- Result: ${o.result.at(-1) ?? DASH}`,
-    `- Spec fact corrected: ${o.fixed.includes(slug) ? 'yes' : 'no'}`,
-    `- Tokens: ${sectionTokens}`,
-    '',
-    '| Step | By | Model | Effort | Agent type | Wall | Input | Output | Cache read | Cache write | Thinking |',
-    '| --- | --- | --- | --- | --- | --- | ---: | ---: | ---: | ---: | ---: |',
-    ...rows, '',
+    '', ...sections.flatMap(sectionText),
+    ...(other.length ? ['## Other subagents', '', ...table(other)] : []),
   ].join('\n');
 
   const stamp = new Date(m.start ?? Date.now()).toISOString().replace(/^(\d{4}-\d\d-\d\d)T(\d\d):(\d\d).*/, '$1-$2$3');
-  const file = o.out ? path.resolve(o.out) : path.join(repo, 'docs', 'runs', `${stamp}-${device ?? 'unknown'}-${slug}.md`);
+  const file = o.out ? path.resolve(o.out) : path.join(repo, 'docs', 'runs', `${stamp}-${device ?? 'unknown'}-${name}.md`);
   fs.mkdirSync(path.dirname(file), { recursive: true });
   try { fs.writeFileSync(file, text, { flag: 'wx' }); } catch (e) {
     if (e.code !== 'EEXIST') throw e;
