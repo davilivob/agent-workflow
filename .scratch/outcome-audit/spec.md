@@ -65,7 +65,7 @@ Drift hook 在開 session 時，比照 Rule audit 提醒「該跑了」。
 - **新 kit skill `outcome-audit`**：`disable-model-invocation: true`；`setup.sh` 會連結 `skills/` 底下每個目錄。開頭先讀 `docs/agents/workflow.md`、`docs/agents/project.md` 和 `~/.claude/kit/skills/triage.md`。Session title 的 Phase 用 `audit`。
 - **期間**：從上一次 Outcome audit 的 commit 到現在；沒有上一次就是最近 30 天。
 - **重改的訊號**（跟著 git 走，哪台機器都一樣）：
-  1. 後來的 spec 或 commit 提到先前的 slug；或另一個 slug 在 merge 後 30 天內改了同一批檔案。同一份 spec 自己分支上的 commit（含 review fixes）不算。
+  1. 後來的 spec 或 commit 提到先前的 slug；或另一個 slug 在 merge 後 30 天內改了同一批檔案。同一份 spec 自己分支上的 commit（含 review fixes）不算；merge 之後在 `main` 上記錄或驗證既有工作的 commit 也不算：`[<slug>] run record: ...`（`run-record` spec）、OS-bound verification 的通過或待驗行。
   2. `## Comments` 裡的 `Batch run failed` 行；以 `manual` 停下的 spec。
   3. Self-applied 的 commit（`[specs-review]`、`[rule-audit]` 等）被 revert。
 - **transcript**（只在有的機器上讀）：這個 repo 對應的 `~/.claude/projects/<路徑>/` 底下的 `.jsonl`，路徑換算規則跟 `specs-review` 的估算相同。從中找 Owner 糾正 agent 的訊息，以及 skill 的呼叫紀錄（使用者訊息裡的 `<command-name>`、assistant 的 Skill 工具呼叫）。報告寫明涵蓋了哪台機器、哪段期間。
