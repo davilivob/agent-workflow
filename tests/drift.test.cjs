@@ -336,6 +336,7 @@ const oSpecOnly = clone('outcome-spec-only');
 specs(oSpecOnly, 's', 10, 'done', 3);
 rules(oSpecOnly, { '.scratch/outcome-audit/spec.md': 'Status: ready-for-agent\n' }, '[outcome-audit] spec: the skill', 1);
 rules(oSpecOnly, { 'z.txt': 'z' }, '[outcome-audit] Review fixes: report: wording', 0);
+rules(oSpecOnly, { 'v.txt': 'v' }, '[specs-review] outcome-audit: the Drift reminder reads only `[outcome-audit] report:` commits', 0);
 assert.strictEqual(outcome(session(oSpecOnly)), '- outcome audit: due (never run, 10 specs done); suggest /outcome-audit, do not run it', 'only the skill\'s own `[outcome-audit]` commits: still never run');
 const oNotDue = clone('outcome-not-due');
 specs(oNotDue, 'before', 12, 'done', 20);

@@ -10,7 +10,7 @@ An **Outcome audit** (`CONTEXT.md`) looks back over what this repo built and end
 
 ## 1. Period and Claim
 
-- **Previous audit**: `git log main -1 -F --grep='[outcome-audit] report:' --format='%H %cI'`. Only `report:` counts: other `[outcome-audit]` commits belong to the spec that built this skill. Read that commit's `report.md` and `metrics.json` (`git show --name-only <sha>`), the dropped recommendations and their reasons above all.
+- **Previous audit**: `git log main -1 --grep='^\[outcome-audit\] report:' --format='%H %cI'`. Only `report:` at a line's start counts: other `[outcome-audit]` commits belong to the spec that built this skill, and a commit about the skill may quote the prefix mid-line. Read that commit's `report.md` and `metrics.json` (`git show --name-only <sha>`), the dropped recommendations and their reasons above all.
 - **Period**: from that commit to now; with none, the last 30 days.
 - **Claim**: create `.scratch/outcome-audit-<YYYY-MM-DD>/` in `main`'s checkout (`git worktree list`, its first line) now. Until its `report.md` is committed it is the Claim, and `/next` lists it as probing. Already there with no committed `report.md`: another session is running an audit; stop and tell the owner. With a committed one: append `-2` (`-3`, ...).
 
@@ -31,7 +31,7 @@ Done when: every feature has its merge, files and setup.
 From git alone, so every device finds the same. Per feature:
 
 1. **Named**: a commit after the merge (`git log <merge>..main -E --grep='(^|[^[:alnum:]-])<slug>([^[:alnum:]-]|$)'`), or a spec added after it (`git log <merge>..main --diff-filter=A --name-only -- '.scratch/*/spec.md'`) whose text names the slug as a word. Not rework: the feature's own branch commits, review fixes included (the range leaves them out, as ancestors of the merge); `[<slug>] run record: ...`; an OS-bound verification's pass or awaiting line; a mention that only builds on the feature, such as an `After:` or `Overlaps:` line. Open every candidate and keep it only when it changes or fixes what the feature built.
-2. **Likely**: another slug's commit within 30 days after the merge that changes one of the feature's files. Kept apart from Named, with the files.
+2. **Likely**: a commit of another slug, not already Named for this feature, within 30 days after the merge, that changes one of the feature's files. Kept apart from Named, with the files.
 
 Over the period, for every spec, merged or not:
 
