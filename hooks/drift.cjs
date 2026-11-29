@@ -196,7 +196,7 @@ async function auditNote(top, kit, self) {
 
 // An Outcome audit is due: 30 days since the last `[outcome-audit] report:` commit on main, or 10 specs set `Status: done` on main
 // since it (since ever, with none). Only `report:` counts: the spec that built the skill carries the `[outcome-audit]` prefix too.
-// At a line's start: a commit about the skill may quote the prefix mid-subject.
+// At a line's start: a commit about the skill may quote the prefix mid-subject. skills/outcome-audit/SKILL.md dates it the same way: change both together.
 async function outcomeNote(top) {
   const last = (await git(top, ['log', '-1', '--grep=^\\[outcome-audit\\] report:', '--format=%H %ct', 'main'])).trim();
   const done = async (rev) => {
