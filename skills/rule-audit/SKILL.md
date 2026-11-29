@@ -62,13 +62,13 @@ Done when: the table and the "stays" list are in chat.
 
 You mark every row yourself; the owner asked to be asked little, so no grill. Two copies that disagree: keep the one that the latest commit, spec or ADR on it settled (`git log -S`), or failing that the one matching what the Guard, the Drift hook or the skill actually does, and trim the other to a pointer. Unsure between trim and keep: keep, since a kept rule costs only characters, a wrong delete costs behaviour. Every delete, trim and keep is Self-applied (`triage.md`), so the owner overrules any of them afterwards with a revert.
 
-Mark **ask** only where a wrong guess is costly and no source settles it: two copies that disagree on a decision with neither the record nor the tools siding with one, or a rule about the owner boundary, a push or a deploy. At most four per audit, the costliest first; the rest you decide. Each ask goes through Triage (`triage.md`) in one `AskUserQuestion` call, laid out with the mark you recommend (for two copies, which one stays), offering Apply (that mark), Request and Drop (the rule stays as it is, as a keep carrying the owner's reason); the other way round comes through Other.
+Mark **ask** only where a wrong guess is costly and no source settles it: two copies that disagree on a decision with neither the record nor the tools siding with one, or a rule about the owner boundary, a push or a deploy. At most four per audit, the costliest first; the rest you decide. Each ask goes through Triage (`triage.md`) in one `AskUserQuestion` call, laid out with the mark you recommend (for two copies, which one stays), offering Apply (that mark), Issue and Drop (the rule stays as it is, as a keep carrying the owner's reason); the other way round comes through Other.
 
 Done when: every row has a mark and its reason, and every ask has the owner's answer.
 
 ## 6. Apply
 
-Apply every row not marked ask right after the table, without waiting; each ask, once answered, as its verdict says: Apply as the recommended mark, Drop as a keep, Request as `triage.md` says, with no commit here.
+Apply every row not marked ask right after the table, without waiting; each ask, once answered, as its verdict says: Apply as the recommended mark, Drop as a keep, Issue as `triage.md` says, with no commit here.
 
 - **Delete, trim**: one commit per item or per group of related items, `[rule-audit] <delete|trim>: <item>`, the reason in the body. Commits land as `workflow.md` **Commits** says.
 - **Keep, deliberate**: add one short line where it stands saying why it stays as it is, so the next audit does not report it; commit it as `[rule-audit] keep: <item>`.

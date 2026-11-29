@@ -24,7 +24,7 @@ const COMMIT =
 
 const KIT_EDIT =
   'Guard: a session outside the kit does not edit the kit (workflow.md, Project lessons). ' +
-  'Do not retry; file a Proposal with /send-request to the kit instead.';
+  'Do not retry; file a Proposal with /send-issue to the kit instead.';
 const KB_EDIT =
   'Guard: a session outside the Knowledge base writes into it only Notes, into its inbox (global.md). ' +
   'Do not retry elsewhere in it; write the Note into the inbox, or leave the change to a session in the Knowledge base.';
