@@ -63,7 +63,7 @@ Drift hook 在開 session 時，比照 Rule audit 提醒「該跑了」。
 ## Implementation Decisions
 
 - **新 kit skill `outcome-audit`**：`disable-model-invocation: true`；`setup.sh` 會連結 `skills/` 底下每個目錄。開頭先讀 `docs/agents/workflow.md`、`docs/agents/project.md` 和 `~/.claude/kit/skills/triage.md`。Session title 的 Phase 用 `audit`。
-- **期間**：從上一次 Outcome audit 的 commit 到現在；沒有上一次就是最近 30 天。
+- **期間**：從上一次 Outcome audit 的 commit（`[outcome-audit] report:`）到現在；沒有上一次就是最近 30 天。
 - **重改的訊號**（跟著 git 走，哪台機器都一樣）：
   1. 後來的 spec 或 commit 提到先前的 slug；或另一個 slug 在 merge 後 30 天內改了同一批檔案。同一份 spec 自己分支上的 commit（含 review fixes）不算；merge 之後在 `main` 上記錄或驗證既有工作的 commit 也不算：`[<slug>] run record: ...`（`run-record` spec）、OS-bound verification 的通過或待驗行。
   2. `## Comments` 裡的 `Batch run failed` 行；以 `manual` 停下的 spec。
@@ -83,13 +83,13 @@ Drift hook 在開 session 時，比照 Rule audit 提醒「該跑了」。
   - 被採用的結論照它被用到的時機分流：每個專案、每個 session → `global.md`；pipeline → `workflow.md`；某個 skill 用得到的 → 那個 skill；只有這個 repo → `project.md`；工具誤導人的 → `docs/silent-failures.md`。
   - Drop 的理由寫進報告；下一次 audit 會先讀上一份報告，避免重提。
   - Triage 結束後，把每條的裁決（Apply 的 commit、Request 的編號、Drop 的理由）補進 `report.md`，再一起 commit。
-- **開 session 時的提醒**：在 Drift hook 裡比照 Rule audit 的提醒加一條：距離上一個 `[outcome-audit]` commit 超過 30 天，或之後 `main` 上有 10 份以上 spec 變成 `Status: done`；從沒跑過的話，`main` 上有 10 份以上 `done` 的 spec 就提醒。一行字，建議跑 `/outcome-audit`，不自己跑。算不出來時不出聲（跟 Rule audit 一樣，不是 Drift，不會 Unknown）。中文翻譯也比照 Rule audit 加一條。
+- **開 session 時的提醒**：在 Drift hook 裡比照 Rule audit 的提醒加一條：距離上一個 `[outcome-audit] report:` commit 超過 30 天，或之後 `main` 上有 10 份以上 spec 變成 `Status: done`；從沒跑過的話，`main` 上有 10 份以上 `done` 的 spec 就提醒。一行字，建議跑 `/outcome-audit`，不自己跑。算不出來時不出聲（跟 Rule audit 一樣，不是 Drift，不會 Unknown）。中文翻譯也比照 Rule audit 加一條。只認 `[outcome-audit] report:`，不認任何 `[outcome-audit]`：這份 spec 自己的 spec 和實作 commit 也帶 `[outcome-audit]`，認了就會把功能 merge 當成跑過一次 audit。
 - **`CONTEXT.md`**：**Outcome audit** 詞條已在 grill 時寫好，隨第一份 commit 的 spec 一起 commit。
 
 ## Testing Decisions
 
 - 好的測試只看外部行為：hook 印了什麼、skill 問了什麼、跑完 repo 和 issue 變成什麼樣。
-- **Seam 1：Drift hook 的提醒**，沿用 `tests/drift.test.cjs` 現有的 Rule audit 提醒測試：在拋棄式 repo 建出「上一次 `[outcome-audit]` 超過 30 天」、「之後有 10 份 `done` 的 spec」、「從沒跑過但有 10 份 `done`」、「都沒到期」四種狀態，確認前三種印出提醒、最後一種不印。
+- **Seam 1：Drift hook 的提醒**，沿用 `tests/drift.test.cjs` 現有的 Rule audit 提醒測試：在拋棄式 repo 建出「上一次 `[outcome-audit] report:` 超過 30 天」、「之後有 10 份 `done` 的 spec」、「從沒跑過但有 10 份 `done`」、「只有 `[outcome-audit] spec:` 之類的 commit、但有 10 份 `done`」、「都沒到期」五種狀態，確認前四種印出提醒、最後一種不印。
 - **Seam 2：在 scratchpad 的拋棄式 repo 手動跑 `/outcome-audit`**：建幾份 spec 和 commit，刻意埋一個「後來的 spec 提到先前 slug」的重改、一個 30 天內改同一批檔案的重改、一個同一份 spec 自己的 review fix（不能算進去）、一條 `Batch run failed`、一個被 revert 的 `[specs-review]` commit。確認報告數字正確、`metrics.json` 寫出來了、建議以 Triage 提出且選項符合規則（新增 skill 只有 Request 和 Drop）、裁決補進了報告、commit 帶 `[outcome-audit]`。再在這台機器的 kit 裡跑一次到 Triage 那一步，看習慣面向給出的次數合不合理；回答 Drop，不送出任何 Request。
 - 再跑 `project.md` 的 Verification 指令。
 
