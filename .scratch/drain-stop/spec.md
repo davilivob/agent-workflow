@@ -2,7 +2,6 @@ Status: ready-for-agent
 Merge: ask
 Plan: no
 Execute: inline
-Overlaps: send-issue — low: 兩份都改 `drain` skill 和 `CONTEXT.md`，但區塊不同（這份在 section 3 加一段「Owner stop」、section 4 補結果值和 final message 的一句、改 **Batch run** 詞條；send-issue 把 Request 改名成 Issue，碰的是 section 1 的排除清單和 Request 系列詞條）
 Overlaps: drain-join — medium: 兩份都改 `drain` section 4 的 final message 那一段，也都改 `CONTEXT.md` **Batch run** 詞條的同一行；後 merge 的那份兩邊的新增都保留，解完跑 Verification 指令
 
 # drain-stop

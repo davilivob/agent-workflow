@@ -3,7 +3,6 @@ Merge: ask
 Plan: no
 Execute: inline
 Overlaps: drain-stop — medium: 兩份都改 `drain` section 4 的 final message 那一段，也都改 `CONTEXT.md` **Batch run** 詞條的同一行；意圖可分開。後 merge 的那份解衝突：兩邊的新增都保留（drain-stop 的 Owner stop、讓出的 spec 和接手那一句；這份的中途加入、Join check 擋下的 spec），解完跑 Verification 指令
-Overlaps: send-issue — medium: send-issue 把 `drain` section 1 排除清單裡的 Requests 改名成 Issues，這份改的是緊鄰的「In the run」那一行，相鄰的行會讓 git 衝突。後 merge 的那份解衝突：保留 send-issue 的改名，加上這份的規則；解完跑 Verification 指令，再 `grep -nw 'Request\|Requests' skills/drain/SKILL.md` 確認沒有把舊名帶回來
 
 # drain-join
 
