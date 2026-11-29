@@ -40,7 +40,7 @@ The path a grilled change takes to `main`: **Direct** (no spec; the grill sessio
 _Avoid_: path, track, mode
 
 **Batch run**:
-One session conducting every spec a repo has ready, once the owner has confirmed the list: specs the run judges safe to run together are planned and executed side by side, each on its own branch, and merged into `main` one at a time; the rest wait their turn. Unless the owner keeps it to that list, a spec committed while it runs joins once a Join check passes. It asks nothing more until the end: a spec it cannot finish stays on its branch while the rest go on. Started with `/drain`.
+One session conducting every spec a repo has ready, once the owner has confirmed the list: specs the run judges safe to run together are planned and executed side by side, each on its own branch, and merged into `main` one at a time; the rest wait their turn. Unless the owner keeps it to that list, a spec committed while it runs joins once a Join check passes. It asks nothing more until the end: a spec it cannot finish stays on its branch while the rest go on. The owner can stop it from its session: it starts nothing more, the spec holding the main checkout yields it and waits on its branch for the next run, and the rest finish. Started with `/drain`.
 _Avoid_: drain (that is the command), sweep, queue, autopilot
 
 **Specs review**:
