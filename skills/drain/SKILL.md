@@ -29,15 +29,15 @@ Done when: every spec under `.scratch/` that is not `done` is either in the orde
 
 Write the list first: the order, in its two groups, Together and Alone, each Alone spec with its reason (with `Worktree: no`, say instead that the run goes one spec at a time because the repo has one checkout); one sentence per spec; how each `Merge:` will be handled (`auto` and `ask` merge, `manual` stays on its branch with its evidence, and whatever depends on it is skipped); what is left out and why; the In progress slugs. A `Context size:` line past 200k already in this conversation: say the run would end before its first spec (section 3's Context limit) and that a `/clear` or `/compact` first avoids it. Two or more specs in the run: one line suggesting `/specs-review` first; it blocks nothing. Then the **blockers** the owner can clear now, only listed, never enforced: uncommitted files in `main`'s checkout (`git -C <that checkout> status --porcelain`), marking those a spec in the run will touch, and the preconditions `project.md`'s Verification states (a program to close, a hub to open). Then one `AskUserQuestion`:
 
-- Start or stop. This is the only moment the owner can name an In progress slug to take over: it joins the order, continuing on its existing branch.
+- Start or stop. Start is two options, in this order: 「開始，run 中途 commit 的 spec 經 Join check 後也加入，`Merge: ask` 照樣 merge」, marked the default, and 「開始，只跑這份清單」. Section 3 says what each lets join. This is the only moment the owner can name an In progress slug to take over: it joins the order, continuing on its existing branch.
 - Regrouping goes through Other in the same question: the owner moves specs between Together and Alone in words, and that answer wins over your grouping.
-- With a `.scratch/batch-run` already there, start means taking over that run as well; say so in the option. Without that, never overwrite the file.
+- With a `.scratch/batch-run` already there, start means taking over that run as well; say so in both start options. Without that, never overwrite the file.
 - Push at the end, by the repo's Push policy and Deploy paths:
   - Deploy paths named: don't push; push only if no Deploy path is touched (the default); push even if one is touched. Under `Push: auto`, that last option says it deploys to production with nobody confirming.
   - No Deploy paths: push or don't.
   - `Push: owner`: not asked; the command is handed over at the end.
 
-The owner's answer is the sentence `workflow.md` **Say where the authorization came from** quotes. If the owner picks stop, change nothing.
+The owner's answer, the start option as picked, is the sentence `workflow.md` **Say where the authorization came from** quotes. If the owner picks stop, change nothing.
 
 On start, write the order to `.scratch/batch-run` in `main`'s checkout, one slug per line. Never commit it. It is the run's Claim: another session's `/next` lists those slugs as In progress instead of offering them. Rewrite it whenever the order changes in section 3.
 
@@ -49,9 +49,26 @@ Done when: the owner answered, the authorization line is written, and, on start,
 
 **Slots**: at most 3 specs in flight. A spec holds a slot from the start of its plan (or its execution, with no plan) until it is merged, left as `manual`, failed or skipped. Whenever a slot frees, fill it straight away with the next spec in the order that can start: a Together spec while no Alone one runs; an Alone spec only once nothing else is in flight, and while it runs nothing new starts. A spec waiting for its verification or merge still holds its slot. With `Worktree: no`, one slot: one spec at a time, as before.
 
-**Progress**: load `PushNotification` once, before the first spec starts (as `unattended-run.md` **End** says), and send one line at each of these: a spec's plan committed; a spec's execution handed back; each verification's result, with the reason when it fails; a spec merged, left as `manual`, failed or skipped, with the reason; `main` broken, at once. A load or a send that fails stops nothing; the final message lists what was not sent. At each of these steps and whenever a slot fills, set the Session title to `[<Device code>] batch · <done>/<total> · <slugs in flight>`, done counting merged, `manual`, failed and skipped specs.
+**Progress**: load `PushNotification` once, before the first spec starts (as `unattended-run.md` **End** says), and send one line at each of these: a spec's plan committed; a spec's execution handed back; each verification's result, with the reason when it fails; a spec merged, left as `manual`, failed or skipped, with the reason; a spec joined mid-run, `加入 <slug>（中途 commit，<short sha>）`, the sha of the commit that added its spec; a candidate kept out, `沒加入 <slug>：<reason>`; `main` broken, at once. A load or a send that fails stops nothing; the final message lists what was not sent. At each of these steps and whenever a slot fills, set the Session title to `[<Device code>] batch · <done>/<total> · <slugs in flight>`, done counting merged, `manual`, failed and skipped specs.
 
-After each merge, redo the lookups of section 1 and add what the merge unblocked; never an In progress slug. This run's own `.scratch/batch-run` lines are not In progress to it. A spec that depends on a failed, skipped or `manual` one is skipped, with that reason. Rely on git, not on memory: `.scratch/batch-run` is a Claim, not a state file, and a re-run or a compaction reads the same branches and specs. The groups are not stored: after a compaction, judge them again from the specs, keeping any regrouping the owner gave in section 2 that is still in view.
+**Lookups**: whenever a slot frees, the last spec in the order's included, redo the lookups of section 1; never take an In progress slug or a spec not committed. This run's own `.scratch/batch-run` lines are not In progress to it. Who joins:
+
+- A spec section 1 held back because its blocker is in the run: once that blocker merges, with no Join check, under either start option. The owner saw it on the list.
+- Under the default start option, also every other Ready or Needs a plan spec not in the order, however it became ready (committed mid-run, unblocked by a spec in the run or by work outside it): a **candidate**, which joins only by passing a Join check (below). Under 「開始，只跑這份清單」 no candidate joins, not even one a spec in the run unblocked.
+- A slug the owner says in this session not to add (「<slug> 不要加」) never joins; the final message lists it as Owner said not to add. Answer the owner's other words and keep running.
+
+A spec that joins goes after the current order; several joining in one lookup are ordered among themselves as section 1 orders them, and each is Together or Alone by section 1's rules, judged against the specs in the run. Rewrite `.scratch/batch-run`. Its `Merge: ask` counts as `auto` like the list's: the start option said so. No cap on how many join; the Context limit bounds the run.
+
+**Join check** (`CONTEXT.md`), one per candidate: a background subagent with the description `<slug> join check` looks for the six findings of `specs-review` section 2 between the candidate and every spec in this run's order (a merged one as `main` has it, one in flight as its spec reads), `CONTEXT.md` and the ADRs under `docs/adr/` that touch what the candidate changes, and opens the file behind each finding to confirm the text. An `After:` or `Overlaps:` written only on the candidate's side is no finding: the candidate was written later, and the spec merging later resolves the conflict (`workflow.md` step 4); one a run spec wrote and the candidate lacks is. When every finding needs no Design decision and changes only the candidate's spec, it makes those changes in `main`'s checkout, uncommitted; otherwise it changes nothing. It hands back only its verdict and findings, each marked whether it needs a Design decision and which spec it would change. Then:
+
+- No finding: it joins.
+- Only findings the subagent fixed: Self-applied (`triage.md`). Commit the candidate's spec on `main` at once, before any other git operation there, as `[batch-run] join check: <what>`, the one-line reason in the body; then it joins.
+- Any finding that needs a Design decision or would change another spec: it stays out, reason 「等 Specs review：<finding>」.
+- The subagent fails or does not hand back: it stays out, with that reason.
+
+A spec already in the run is never edited by a Join check, and carries on and merges whatever a candidate conflicts with: the owner confirmed it, not the candidate.
+
+A spec that depends on a failed, skipped or `manual` one is skipped, with that reason. Rely on git, not on memory: `.scratch/batch-run` is a Claim, not a state file, and a re-run or a compaction reads the same branches and specs. The groups are not stored: after a compaction, judge them again from the specs, keeping any regrouping the owner gave in section 2 that is still in view.
 
 Subagents run in the background; you are woken as each finishes and take only its summary. Every git operation that lands on `main`, and opening each worktree and branch, is yours, one at a time, so that no two writers race on `main` or git's locks.
 
@@ -63,9 +80,9 @@ Subagents run in the background; you are woken as each finishes and take only it
 
 **Failed** means a subagent could not finish its step, a verification did not pass, a merge could not be done, or the spec's decisions must change. The spec stops alone, and the others in flight carry on: commit any progress on its branch, add one line to its `## Comments` there, `- Batch run failed: <reason>`, set `Status` back if it says `done`, and commit. With `Worktree: no`, `git switch main`. No merge. The branch left behind is a Claim, so the next `/drain` lists it as In progress. With no branch yet, the reason goes in the final message only.
 
-**Context limit** (`unattended-run.md`): checked whenever a slot frees, after the lookups if a merge freed it and before starting the next spec. Reached: every spec not started is **Left for the next run**, which is not failed, skips nothing and leaves no line anywhere. Every spec in flight finishes and merges as usual first; never cut one short for this. Then the run goes to section 4. `main` broken still wins.
+**Context limit** (`unattended-run.md`): checked whenever a slot frees, after the lookups and before starting a Join check or the next spec. Reached: no Join check starts, and every spec not started, and every candidate not yet joined, is **Left for the next run**, which is not failed, skips nothing and leaves no line anywhere. Every spec in flight finishes and merges as usual first; never cut one short for this. Then the run goes to section 4. `main` broken still wins.
 
-Done when: every spec in the order is merged, waiting as `manual`, failed, skipped or Left for the next run, or `main` broke and every spec in flight has handed back.
+Done when: the lookup after the last spec found no candidate left to check, every spec in the order is merged, waiting as `manual`, failed, skipped or Left for the next run, and every candidate joined or stayed out with its reason; or `main` broke and every spec in flight has handed back.
 
 ## 4. Finish
 
@@ -80,6 +97,6 @@ The notification, as **End** says, right before the push or at the end when noth
 - Where the Rebase rule would ask: do not push, and say why.
 - After a push: the Deploy check and Production check, as `workflow.md` says.
 
-**The final message**, last: each spec's result (merged; `manual` with its evidence; failed or skipped with the reason; Left for the next run; after `main` broke, where each spec in flight stopped on its branch); which specs ran side by side; the Awaiting OS-bound verification list, and whether what was pushed includes a change still awaiting one; the push result; the Run record's path, or why there is none; the notifications not sent, if any. It opens with the commit list and push line, as **End** says. A Compact proposal, if one is due, goes here and nowhere earlier in the run. After the Context limit one is always due and ends the message, as `global.md` says, naming `/drain` as what to run after it for the specs left.
+**The final message**, last: each spec's result (merged; `manual` with its evidence; failed or skipped with the reason; Left for the next run; after `main` broke, where each spec in flight stopped on its branch); each spec that joined mid-run marked 中途加入, with the short sha of the commit that added its spec; each candidate that stayed out, with its reason (等 Specs review and the finding, Owner said not to add, the Join check failed, Left for the next run); the `[batch-run] join check:` commits, which the owner can revert on their word (`triage.md`); which specs ran side by side; the Awaiting OS-bound verification list, and whether what was pushed includes a change still awaiting one; the push result; the Run record's path, or why there is none; the notifications not sent, if any. It opens with the commit list and push line, as **End** says. A Compact proposal, if one is due, goes here and nowhere earlier in the run. After the Context limit one is always due and ends the message, as `global.md` says, naming `/drain` as what to run after it for the specs left.
 
-Done when: the Run record is committed or its failure noted, the push, if any, has concluded with its checks, and the final message covers every spec from section 1.
+Done when: the Run record is committed or its failure noted, the push, if any, has concluded with its checks, and the final message covers every spec from section 1 and every candidate section 3 found.
