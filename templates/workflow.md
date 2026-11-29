@@ -38,7 +38,7 @@ Direct, step by step: pick a slug; commit what the grill wrote to `CONTEXT.md` a
 
 ## The pipeline
 
-Step 1 is every Route's; steps 2–4 are Inline's and SDD's. One new session per step, except in a **Batch run** (`/drain`), where one session conducts every step of every spec, because a chain of sessions stalls partway through a long batch. When the specs a `/drain` would take were written in separate grills, run a **Specs review** (`/specs-review`) first: a recommendation, not a gate, so nothing records that one ran and `/drain` does not check. Sessions share nothing but files: whatever the next session needs to know goes into the spec. No handoff document, unless a session is interrupted halfway.
+Step 1 is every Route's; steps 2–4 are Inline's and SDD's. One new session per step, except in a **Batch run** (`/drain`), where one session conducts every step of every spec, because a chain of sessions stalls partway through a long batch. When the specs a `/drain` would take were written in separate grills, run a **Specs review** (`/specs-review`) first: a recommendation, not a gate. It ends with a `[specs-review] reviewed:` commit, which `/drain` reads only to leave out its suggestion when no spec changed since; it never blocks a run. Sessions share nothing but files: whatever the next session needs to know goes into the spec. No handoff document, unless a session is interrupted halfway.
 
 When one grill splits into several specs, or a new spec intersects another spec that has not merged yet, write the relationship at the top of the spec. A Direct change in progress counts too: a slug with a Claim but no spec. First decide which kind it is:
 
