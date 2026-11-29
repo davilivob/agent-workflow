@@ -42,6 +42,15 @@ const MAIN = [
   a('m1', '10:00:05', usage(10, 50, 1000, 200, 5)),
   a('m1', '10:00:06', usage(10, 50, 1000, 200, 5)), // same message.id: counted once
   'not json',
+  // --prompts only, before 10:10:00 and with no usage: no other value moves
+  u('10:05:00', '<command-name>/drain</command-name>\n<command-message>drain</command-message>\n<command-args>alpha beta</command-args>'),
+  { type: 'user', isSidechain: false, message: { role: 'user', content: 'no timestamp' } },
+  { type: 'assistant', isSidechain: false, timestamp: T_('10:08:00'), message: { id: 'q1', role: 'assistant',
+    content: [{ type: 'tool_use', id: 'ask1', name: 'AskUserQuestion', input: {} }, { type: 'tool_use', id: 'ask2', name: 'AskUserQuestion', input: {} }] } },
+  { type: 'user', isSidechain: false, timestamp: T_('10:08:10'), message: { role: 'user',
+    content: [{ type: 'tool_result', tool_use_id: 'ask1', content: [{ type: 'text', text: 'Merge?="ask"\n\n  Plan?="no"' }] }] } },
+  { type: 'user', isSidechain: false, timestamp: T_('10:08:20'), message: { role: 'user',
+    content: [{ type: 'tool_result', tool_use_id: 'ask2', content: 'Push?="yes"' }] } },
   u('10:10:00', 'owner last-round reply'),
   a('m2', '10:10:05', usage(20, 70, 3000, 400, 7)),
   { type: 'system', subtype: 'compact_boundary', isSidechain: false, timestamp: T_('10:20:00') },
@@ -94,9 +103,11 @@ let x = run(['--route', 'plan', '--slug', 'alpha']);
 assert.strictEqual(x.code, 2, `no session: exit 2, got ${x.code}: ${x.err}`); assert.ok(x.err.includes('run-record: '), `no session: ${x.err}`);
 // Unknown session: exit 2.
 assert.strictEqual(run(['--route', 'plan', '--slug', 'alpha', '--session', 'nope']).code, 2, 'unknown session: exit 2');
-// --prompts: owner messages only, raw timestamps, tab-separated.
+// --prompts: owner messages, AskUserQuestion answers and slash commands, raw timestamps, tab-separated; none without a timestamp.
 x = run(['--prompts'], { CLAUDE_CODE_SESSION_ID: 'sess-1' });
-assert.strictEqual(x.out, '2026-11-29T10:00:00.000Z\tstart the batch\n2026-11-29T10:10:00.000Z\towner last-round reply\n', `prompts: ${x.out}${x.err}`);
+assert.strictEqual(x.out, ['2026-11-29T10:00:00.000Z\tstart the batch', '2026-11-29T10:05:00.000Z\t/drain alpha beta',
+  '2026-11-29T10:08:10.000Z\t(answer) Merge?="ask" Plan?="no"', '2026-11-29T10:08:20.000Z\t(answer) Push?="yes"',
+  '2026-11-29T10:10:00.000Z\towner last-round reply', ''].join('\n'), `prompts: ${x.out}${x.err}`);
 // Direct from the owner's last-round reply, session id from the env.
 x = run(['--route', 'direct', '--slug', 'gamma', '--since', '2026-11-29T10:10:00.000Z', '--result', 'merged', '--out', path.join(T, 'd.md')], { CLAUDE_CODE_SESSION_ID: 'sess-1' });
 assert.strictEqual(x.code, 0, `direct: exit 0, got ${x.code}: ${x.err}`); assert.strictEqual(x.out.trim(), path.join(T, 'd.md'), 'direct: prints the path');

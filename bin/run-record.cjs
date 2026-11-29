@@ -2,7 +2,7 @@
 // The run-record command: measures a Claude Code session from its own transcript and writes a Run record.
 //   --route <batch|plan|execute|direct> --slug <slug> [--slug ...]   writes docs/runs/<YYYY-MM-DD-HHMM>-<device>-<slug|batch>.md (or --out) and prints its path;
 //                                                 never overwrites one (exit 1). --since limits it to the records from then on.
-//   --prompts                                     prints the owner's messages, one per line, to pick a --since from.
+//   --prompts                                     prints the owner's messages, AskUserQuestion answers and slash commands, one per line, to pick a --since from.
 // The session comes from --session or CLAUDE_CODE_SESSION_ID, never from "the newest transcript".
 // The transcript format is not a public interface: every field it lacks prints `—`, and none crashes the script.
 const fs = require('fs');
@@ -151,13 +151,26 @@ function findTranscript(id) {
   return null;
 }
 
-function ownerText(e) {
+const flat = (x) => x.replace(/\s+/g, ' ').trim();
+
+// One --prompts line for an owner record: a typed message, an AskUserQuestion answer (`asks`: its tool_use ids) or a slash command.
+function ownerText(e, asks) {
   if (e.type !== 'user' || e.isSidechain || e.isMeta) return null;
   const c = e.message?.content;
+  const answer = Array.isArray(c) ? c.find((b) => b?.type === 'tool_result' && asks.has(b.tool_use_id)) : null;
+  if (answer) {
+    const r = answer.content;
+    return `(answer) ${flat(typeof r === 'string' ? r : Array.isArray(r) ? r.filter((b) => b?.type === 'text').map((b) => b.text).join(' ') : '').slice(0, 80)}`;
+  }
   const text = typeof c === 'string' ? c : Array.isArray(c) ? c.find((b) => b?.type === 'text')?.text : null;
   if (typeof text !== 'string') return null;
-  const t = text.replace(/\s+/g, ' ').trim();
-  // shortcut: an owner message starting with "<" is hidden; match on something else if that bites
+  const t = flat(text);
+  if (t.startsWith('<command-')) {
+    const name = /<command-name>([\s\S]*?)<\/command-name>/.exec(text)?.[1];
+    const args = /<command-args>([\s\S]*?)<\/command-args>/.exec(text)?.[1] ?? '';
+    if (name) return flat(`/${flat(name).replace(/^\//, '')} ${args}`).slice(0, 80);
+  }
+  // shortcut: any other owner message starting with "<" is hidden; match on something else if that bites
   return t && !t.startsWith('<') ? t.slice(0, 80) : null;
 }
 
@@ -179,7 +192,9 @@ function main() {
   const records = readJsonl(transcript);
 
   if (o.prompts) {
-    for (const e of records) { const t = ownerText(e); if (t !== null) process.stdout.write(`${e.timestamp}\t${t}\n`); }
+    const asks = new Set(records.filter((e) => e.type === 'assistant' && !e.isSidechain && Array.isArray(e.message?.content))
+      .flatMap((e) => e.message.content).filter((b) => b?.type === 'tool_use' && b.name === 'AskUserQuestion').map((b) => b.id));
+    for (const e of records) { const t = ownerText(e, asks); if (t !== null && e.timestamp) process.stdout.write(`${e.timestamp}\t${t}\n`); }
     return 0;
   }
   if (!ROUTES[o.route]) throw new Usage(`--route must be one of ${Object.keys(ROUTES).join(', ')}`);
