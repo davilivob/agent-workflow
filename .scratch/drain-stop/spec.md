@@ -45,8 +45,8 @@ Batch run 一確認就無人值守，到最後一則訊息前都不問也不等 
 ## Implementation Decisions
 
 - **`drain` skill, section 3：新增一段 Owner stop**，和 Context limit 並列。
-  - 觸發：Owner 在這個 session 裡的話明確要 run 停下或讓出 main checkout。看意思，不設口令。其他話照常回答、run 繼續，不反問。理由：Owner 正在打字，不需要再設一道關卡；但只要不是明確的停，就不該打斷 run（Unattended 不變）。
-  - 不再開新 spec：還沒開始的 spec 是 **Left for the next run**，和 Context limit 一樣不算失敗、不跳過任何東西、不留任何行。
+  - 觸發：Owner 在這個 session 裡的話明確要 run 停下或讓出 main checkout。看意思，不設口令。其他話照常回答、run 繼續，不反問；`drain-join` 的「<slug> 不要加」不是停，照它的規則辦。理由：Owner 正在打字，不需要再設一道關卡；但只要不是明確的停，就不該打斷 run（Unattended 不變）。
+  - 不再開新 spec，也不再開始 Join check、不再加入 spec（`drain-join`）：還沒開始的 spec 和 Join check 的候選都是 **Left for the next run**，和 Context limit 一樣不算失敗、不跳過任何東西、不留任何行。
   - 占著 main checkout 的 spec（只會有一份，`Worktree: no` 的 repo 就是唯一那一份）：對它的 subagent 送訊息要它收尾，不硬砍：跑完目前那一個指令、把進度 commit 在分支上（`[<slug>] wip: stopped by owner`）、交回。conductor 自己正在跑的 Verification 也跑完才收。之後 conductor 確認 main checkout 乾淨，再切回 `main`。理由：硬砍會留下 lock（Entropy 的 `UnityLockfile` 就是一例），也可能 commit 不連貫的狀態。
   - 讓出的 spec 不加 `## Comments` 行，`Status` 不動（如果分支上已經是 `done`，就跟 failed 一樣改回來）。理由：它不是失敗；分支本身就是 Claim，下一輪 `/drain` 在 section 2 可以點名接手、沿分支繼續。
   - worktree 裡的 spec：照常做完、驗證、merge。
