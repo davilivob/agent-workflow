@@ -204,7 +204,7 @@ async function outcomeNote(top) {
     const specs = (await git(top, ['ls-tree', '-r', '-z', '--name-only', rev, '--', '.scratch'])).split('\0')
       .filter((p) => /^\.scratch\/[^/]+\/spec\.md$/.test(p));
     const texts = specs.length ? await blobs(top, specs.map((p) => `${rev}:${p}`)) : [];
-    return new Set(specs.filter((p, i) => /^Status:[ \t]*done[ \t]*\r?$/m.test(texts[i].split(/\r?\n\r?\n/)[0]))); // the header only
+    return new Set(specs.filter((p, i) => /^Status:[ \t]*done[ \t]*\r?$/m.test(texts[i].split(/\r?\n\r?\n/)[0]))); // the header only; outcome-audit section 2 **Merge** reads it the same way: change both together
   };
   const now = await done('main');
   const why = [];
