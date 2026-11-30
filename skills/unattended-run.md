@@ -42,13 +42,25 @@ What `/soak-tune` and `/ux-probe` share; their result is a **Probe report** (`~/
 
 - **設定與範圍**: the project and commit, where it ran, how it started, what was agreed and the budget, how much the run did, in the budget's unit, any Probe harness, and the authorization line.
 - **觀察**: each with its evidence.
-- **建議**: ranked, each with the change or value, its expected effect and how confident you are (high, medium, low) and why. Recommendations only: never apply one. Whatever the owner adopts goes through a grill like any other change. Agreed to numbers only: this section says only that the owner withheld recommendations in Agree.
+- **建議**: ranked, each with the change or value, its expected effect and how confident you are (high, medium, low) and why. The run never applies one itself; each is disposed of later, in a session the owner is present for (**Disposition**). Agreed to numbers only: this section says only that the owner withheld recommendations in Agree.
 - **沒驗證到的地方**: what was not reached or measured, doubts that would have been questions, anything that could not be done.
+- **處置**: the single line `待處置` at the report commit; the Disposition below fills it. A report agreed to numbers only has no recommendations, so its line is `無建議`, never `待處置`, and it never shows under **Awaiting disposition** in `/next`.
 
-A run that could not start keeps the four sections: the failure and its output under 觀察, 建議 saying what would let it start.
+A run that could not start keeps the five sections: the failure and its output under 觀察, 建議 saying what would let it start (so its 處置 is `待處置` if it lists any).
 
 Commit the report and what the skill adds beside it as `workflow.md` **Commits** says, message `[<slug>] report: ...`. Raw data goes with it when it totals 1 MB or less; otherwise leave it uncommitted and give its location and size in the report.
 
-**Wrap-up**, every night: End (above), then the push as `global.md`'s Push policy says. The notification, right before any push: the run ended, and the report's path (`progress.md`'s on a night that is not the last). The final message, after the commit list and push line: the report's path and its top recommendations, or its numbers. On a night that is not the last: `progress.md`'s path and, as the next step, `/<skill> <topic>，接續 <slug>：<what was not run>`, never one of the report's recommendations.
+**Disposition**: only for a report whose 處置 is `待處置`. It is done when the owner picks the report from `/next` (**Awaiting disposition**), in that session, never by the run that wrote it, as `~/.claude/kit/skills/triage.md` **Disposition** says; this section adds only what is the probe's own:
+
+- **Previous report**: the newest committed `report.md` of the same skill, found by the `[<slug>] report:` commits whose slug starts with `<skill>-` (`soak-tune-` or `ux-probe-`), not counting this one (none: skip).
+- **Lowest tier**: recommendations with confidence `low`.
+- **Self-applied** happens in this session, commits `[<slug>] self-applied: <what>`.
+- **Triage** offers Apply, Grill, Issue, Drop.
+- **Overtaken by `main`**: the report may be picked days later. Before the tree, check each recommendation against `main` (`git log <report commit>..main` over the files it names). One already done, or no longer true, is recommended **Drop**, naming the commit or the reason that overtook it; it is never applied again.
+- The filled 處置 replaces `待處置` in `.scratch/<slug>/report.md` and is committed onto `main` as `workflow.md` **Commits** says: `[<slug>] disposition: <n> items`, `<n>` the number of recommendations.
+
+Done when: every recommendation has an outcome and the `disposition:` commit is made, after which the report no longer shows under **Awaiting disposition**.
+
+**Wrap-up**, every night: End (above), then the push as `global.md`'s Push policy says. The notification, right before any push: the run ended, and the report's path (`progress.md`'s on a night that is not the last). The final message, after the commit list and push line: the report's path and its top recommendations, or its numbers; on the last night also, as the next step, `/next`, then pick this report to dispose of it (a report with `無建議` has none). On a night that is not the last: `progress.md`'s path and, as the next step, `/<skill> <topic>，接續 <slug>：<what was not run>`, never one of the report's recommendations.
 
 Done when: the report (`progress.md` on a night that is not the last) and what the skill adds are committed, the worktree is gone or the project files restored, nothing the run started is still running, and the notification is sent or its failure reported.
