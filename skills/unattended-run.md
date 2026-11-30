@@ -8,6 +8,8 @@ Once the owner has agreed, no `AskUserQuestion` and no waiting on the owner: wha
 
 **Context limit**: before starting each new unit of work (a spec, a round, a task), look for a `Context size:` line in this conversation saying past 200k or more (the Context size hook injects one after a Bash call; a 150k line changes nothing here). If there is one, start no more: what is in flight finishes as usual, and what was not started is reported as the skill says.
 
+**Network break**: a subagent that ends with an error from the API or the network instead of its own report (`API Error: Can't reach the API server`, `ENOTFOUND`, `server_error` and the like; not its own context spent, a tool error inside its work, or its own report that it cannot go on) has not failed. Being woken by it means the API answers again, so resume that same subagent at once, without first looking at its branch or worktree: send it (`SendMessage`) that it stopped on <the error>, and to carry on from where it stopped and hand back as its brief says. It keeps its transcript, so nothing is lost. At most twice per subagent; a third break is a failure, as the skill says. Each subagent resumed gets one line (`/drain`: the final message; a probe: the report's 設定與範圍): its slug and step, or its task, and how many times.
+
 ## End
 
 - **Deploy paths**: before any push, compare the files with the Deploy paths as `workflow.md` says, but do not ask: the agreement answered it. Where the agreement does not cover a push touching one (a probe always; `/drain` with "only if no Deploy path is touched"), do not push (a probe does not offer to either), and list in the final message the matching files and the Deploy paths they match.
