@@ -1,10 +1,10 @@
 ---
 name: outcome-audit
-description: Run an Outcome audit of this repo, find features reworked after they merged, compare rework with how their specs were set up, look at the owner's habits, and put each recommendation to the owner through Triage.
+description: Run an Outcome audit of this repo, find features reworked after they merged, compare rework with how their specs were set up, look at the owner's habits, and give each recommendation a Disposition.
 disable-model-invocation: true
 ---
 
-An **Outcome audit** (`~/.claude/kit/CONTEXT.md`) looks back over what this repo built and ends with the owner's verdict on every recommendation, in a committed report the next audit compares against. Read `docs/agents/workflow.md`, `docs/agents/project.md` and `~/.claude/kit/skills/triage.md` first. Set the Session title's Phase to `audit`. Until section 7 it writes only in its own report directory; what changes beyond it is what the owner's verdicts say.
+An **Outcome audit** (`~/.claude/kit/CONTEXT.md`) looks back over what this repo built and ends with an outcome for every recommendation, in a committed report the next audit compares against. Read `docs/agents/workflow.md`, `docs/agents/project.md` and `~/.claude/kit/skills/triage.md` first. Set the Session title's Phase to `audit`. Until section 7 it writes only in its own report directory; what changes beyond it is what its Disposition says.
 
 **In the kit**: this repo's git common dir is the one `~/.claude/kit` resolves to (`git rev-parse --git-common-dir` in both, resolved). Sections 4, 5 and 7 differ there.
 
@@ -36,7 +36,7 @@ From git alone, so every device finds the same. Per feature:
 Over the period, for every spec, merged or not:
 
 3. **Not landed cleanly**: a `- Batch run failed:` line added in the period to a spec's `## Comments`, on `main` or on a local branch named after its slug; a Run record of the period giving a slug `Result: manual` or `failed: ...`; with no Run record, a local branch named after a slug, not merged into `main`, with its last commit in the period, while the spec on `main` is not `done`: say whether its spec and branch show it stopped as `manual`, failed, or is still being executed (a Claim, not a signal).
-4. **Reverted Self-applied**: a commit carrying a Self-applied prefix (`[specs-review]`, `[rule-audit]`, and any other `workflow.md` **Commits** or `project.md` names for a skill applying findings on its own), later reverted: the commits `git log main --grep='^Revert "\[' --format='%H %s'` lists whose prefix is one of those, each matched to the original by its `This reverts commit <sha>` line. Each with what it changed.
+4. **Reverted Self-applied**: an original commit is one whose subject matches `^\[[^]]+\] (self-applied|delete|trim|keep):`, plus, from before `self-applied:` existed, a `[specs-review]` commit other than `reviewed:`. Later reverted: the commits `git log main --grep='^Revert "\[' --format='%H %s'` lists that revert one of those, each matched to the original by its `This reverts commit <sha>` line. Each with what it changed.
 
 Done when: every feature has its signals, each Named one confirmed against its commit or spec.
 
@@ -72,7 +72,7 @@ Write two files in the directory.
 - **對照**: the rework rate per value of `Merge:`, `Plan:`, `Execute:`, Route, size (`<4 KB`, `4–8 KB`, `>8 KB`), model and effort. A value with fewer than 5 features says 樣本不足 and draws no conclusion.
 - **習慣**: section 5's items with their counts.
 - **與上次比較**: each `totals` figure beside the previous `metrics.json`'s; the first audit says there is none.
-- **建議與裁決**: section 7's items.
+- **處置**: filled as `~/.claude/kit/skills/triage.md` **處置** says: section 7's items, one line each.
 - **沒看到的地方**: other devices, features with no Run record, anything a script could not parse.
 
 `metrics.json` (a feature is reworked when it has a Named signal; `rework_rate` is reworked over features, 0 with none):
@@ -95,23 +95,20 @@ Write two files in the directory.
 
 Done when: both files are written and every figure in `report.md` matches `metrics.json`.
 
-## 7. Recommendations
+## 7. Disposition
 
-Draw every recommendation from sections 3 to 5, each drafted in full: the exact change and the file it lands in. Leave out one the previous report dropped for a reason that still holds.
+Draw every recommendation from sections 3 to 5, each drafted in full: the exact change and the file it lands in. Every one goes through the Disposition of `~/.claude/kit/skills/triage.md` (**Previous report**, **The tree**, **Deciding "no Design decision"**, **Issues of branches 1 and 3**, **Default**, **Lowest tier**, **處置**); it is not restated here. The previous report's Drops are already read in section 1: leave out one whose reason still holds.
 
 - **Where it lands**, by when it is read: every project and every session, `global.md`; the pipeline, `workflow.md`; one skill, that skill; this repo only, `project.md`; a tool that misled, `docs/silent-failures.md`. `global.md`, `workflow.md` and the kit's skills are the kit's.
-- **Every project**: look on purpose for what holds beyond this repo; each such recommendation is an Issue to the kit.
-- **Verdicts** (`triage.md` **Triage**), the recommended one first:
-  - Apply, Issue, Drop: Apply only for a change to this repo, complete, leaving nothing to decide; in the kit, the kit's files are this repo's.
-  - A new skill: Issue and Drop only, so a new skill always gets its grill; the Issue goes to the repo the skill would live in.
-  - A third-party skill's removal: Issue to the kit, its `## Touches` naming `setup.sh`'s `KEEP` list, and Drop.
+- **Every project**: look on purpose for what holds beyond this repo; each such recommendation is an Issue to the kit (the tree's branch 1).
+- **Self-applied commits**: `[outcome-audit] self-applied: <what>`.
+- **Verdicts** Triage offers: Apply, Issue, Drop, no Grill (this narrows the tree's Triage). An item holding a Design decision is recommended Issue. A new skill: Issue (to the repo it would live in) or Drop. A third-party skill's removal: Issue to the kit, its `## Touches` naming `setup.sh`'s `KEEP` list, or Drop. Apply commits: `[outcome-audit] apply: <what>`.
+- **Lowest tier**: a recommendation drawn from a single signal.
 
-Lay out and ask as **Triage** says. Apply: commit it as `[outcome-audit] apply: <what>`, landing as `workflow.md` **Commits** says. Issue: filed as `triage.md` says. Drop: its reason goes into the report.
-
-Done when: every recommendation has the owner's verdict, and every Apply is committed and every Issue filed.
+Done when: every recommendation has an outcome, every Self-applied and Apply is committed, and every Issue is filed or drafted as `triage.md` says.
 
 ## 8. Commit
 
-Write each verdict into **建議與裁決**: Apply's commit short hash, Issue's number and URL, Drop's reason. Then commit `report.md` and `metrics.json` together onto `main`, as `workflow.md` **Commits** says for work that is not a branch's own: `[outcome-audit] report: <date>, <n> features, rework <rate>`. That subject is the only one carrying `report:`: the Drift hook and the next audit's period date the last audit by it. The Claim ends with this commit. Push as `global.md` says.
+Write each outcome into **處置** as `triage.md` says. Then commit `report.md` and `metrics.json` together onto `main`, as `workflow.md` **Commits** says for work that is not a branch's own: `[outcome-audit] report: <date>, <n> features, rework <rate>`. That subject is the only one carrying `report:`: the Drift hook and the next audit's period date the last audit by it. The Claim ends with this commit. Push as `global.md` says.
 
-Done when: the report commit is on `main` and the final message gives its path, the rework rate beside the previous one, and each verdict.
+Done when: the report commit is on `main` and the final message gives its path, the rework rate beside the previous one, and each outcome, with a word that any Self-applied change can be reverted on the owner's word.
