@@ -314,6 +314,12 @@ rules(specOnly, { 'CLAUDE.md': 'x'.repeat(9000) }, '[rule-audit] spec: the skill
 rules(specOnly, { 'a.txt': 'a' }, '[rule-audit] review fixes: trim: wording', 1);
 rules(specOnly, { 'b.txt': 'b' }, '[specs-review] rule-audit: [rule-audit] keep: quoted mid-subject', 0);
 expect(session(specOnly), ['rule audit: due (never run, rule layer 9000 characters)'], false, "only the skill's own `[rule-audit]` commits: still never run");
+const reportOnly = clone('audit-report-only');
+rules(reportOnly, { 'CLAUDE.md': 'x'.repeat(9000) }, '[rule-audit] report: 2026-12-01, 3 findings, rule layer 9000', 5);
+assert.strictEqual(session(reportOnly), null, 'a `[rule-audit] report:` commit alone dates the audit');
+const reportLate = clone('audit-report-late');
+rules(reportLate, { 'CLAUDE.md': 'x'.repeat(100) }, '[rule-audit] report: old', 40);
+expect(session(reportLate), ['rule audit: due (last one 40 days ago)'], false, 'dated by `report:`, 40 days ago');
 
 // The Outcome audit reminder: `n` specs under `.scratch/<prefix><i>/`, set `Status: done` in one commit.
 const specs = (dir, prefix, n, msg, daysAgo) => rules(dir, Object.fromEntries(Array.from({ length: n },
