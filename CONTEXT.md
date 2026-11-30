@@ -31,6 +31,10 @@ _Avoid_: CI check, post-deploy check
 Looking at the Production URL after a Deploy check succeeds, as a visitor would and with reads only: the page loads, the console is clean, and a visible change shows. Distinct from the Deploy check, because a deploy can succeed while production stays broken.
 _Avoid_: smoke test, post-deploy check
 
+**Eye check**:
+Looking, before reporting as done a change the owner will see, hear or open, at the changed part itself: reached the way the owner reaches it, where the owner will look at it, after the change has taken effect. Measured instead where the agent cannot perceive it (sound); reported as not seen, never as done, where this device cannot reach it. A Production check is the Eye check of a deployed site.
+_Avoid_: visual check, smoke test, verification (that is the repo's verification command)
+
 **Claim**:
 The visible trace that a session is working on a slug: an uncommitted `plan.md` while a plan is being written, a worktree or branch named after the slug while it is executed, a line of the uncommitted `.scratch/batch-run` while a Batch run has it queued, a `.scratch/<slug>/` in the main checkout with no committed `report.md` while a probe runs or waits to be resumed, or an Outcome audit or an `/arch-audit` runs.
 _Avoid_: lock, reservation
