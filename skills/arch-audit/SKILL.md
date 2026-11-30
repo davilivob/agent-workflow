@@ -15,7 +15,7 @@ Done when: the previous report (or none) and the directory are written in chat.
 
 ## 2. Explore and HTML report
 
-As the upstream skill says. The HTML stays in the temp directory.
+As the upstream skill says, except that the HTML's text is in Traditional Chinese; the `/codebase-design` vocabulary, `CONTEXT.md` terms, file paths and the strength badges (`Strong`, `Worth exploring`, `Speculative`) stay in English. The HTML stays in the temp directory.
 
 Done when: the HTML is open and its absolute path is in chat.
 
