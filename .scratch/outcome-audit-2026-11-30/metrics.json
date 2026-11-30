@@ -1,0 +1,1979 @@
+{
+ "date": "2026-11-30",
+ "period": {
+  "from": "2026-10-31T17:10:40+08:00",
+  "to": "2026-11-30T17:10:40+08:00",
+  "main": "087b373e47a70f00d39d4f81c3f5faf85d8b1d88"
+ },
+ "transcripts": {
+  "device": "studio",
+  "from": "2026-08-24T09:58:56.802Z",
+  "to": "2026-11-30T09:17:09.107Z",
+  "projects": 27
+ },
+ "features": [
+  {
+   "slug": "arch-audit",
+   "merged": "2026-11-30T15:37:34+08:00",
+   "route": "inline",
+   "merge": "ask",
+   "plan": "no",
+   "execute": "inline",
+   "kb": 4.5,
+   "model": "claude-opus-5-5",
+   "effort": "high",
+   "named": [],
+   "likely": []
+  },
+  {
+   "slug": "cross-device-sync",
+   "merged": "2026-10-14T13:24:03+08:00",
+   "route": "sdd",
+   "merge": "ask",
+   "plan": "yes",
+   "execute": "sdd",
+   "kb": 13.4,
+   "model": null,
+   "effort": null,
+   "named": [],
+   "likely": [
+    "batch-run-claim",
+    "compact-proposal",
+    "drain",
+    "drain-context-stop",
+    "merge-default-auto",
+    "rule-audit",
+    "rule-audit-asks",
+    "skill-dedupe",
+    "soak-tune"
+   ]
+  },
+  {
+   "slug": "cross-repo-requests",
+   "merged": "2026-10-14T12:50:16+08:00",
+   "route": "inline",
+   "merge": "ask",
+   "plan": "no",
+   "execute": "inline",
+   "kb": 8.5,
+   "model": null,
+   "effort": null,
+   "named": [],
+   "likely": [
+    "batch-run-claim",
+    "drain",
+    "drain-context-stop",
+    "merge-default-auto",
+    "rule-audit",
+    "rule-audit-asks",
+    "skill-dedupe"
+   ]
+  },
+  {
+   "slug": "deploy-check",
+   "merged": "2026-10-14T14:11:52+08:00",
+   "route": "inline",
+   "merge": "ask",
+   "plan": "no",
+   "execute": "inline",
+   "kb": 10.0,
+   "model": null,
+   "effort": null,
+   "named": [],
+   "likely": [
+    "batch-run-claim",
+    "drain",
+    "merge-default-auto",
+    "rule-audit",
+    "rule-audit-asks",
+    "skill-dedupe"
+   ]
+  },
+  {
+   "slug": "deploy-ec2-template",
+   "merged": "2026-10-14T13:49:15+08:00",
+   "route": "inline",
+   "merge": "ask",
+   "plan": "no",
+   "execute": "inline",
+   "kb": 9.3,
+   "model": null,
+   "effort": null,
+   "named": [],
+   "likely": [
+    "batch-run-claim",
+    "drain",
+    "merge-default-auto",
+    "rule-audit",
+    "rule-audit-asks",
+    "skill-dedupe"
+   ]
+  },
+  {
+   "slug": "disposition",
+   "merged": "2026-11-30T14:04:48+08:00",
+   "route": "sdd",
+   "merge": "ask",
+   "plan": "yes",
+   "execute": "sdd",
+   "kb": 14.5,
+   "model": "claude-opus-5-5",
+   "effort": "high",
+   "named": [],
+   "likely": [
+    "arch-audit",
+    "outcome-audit-precision",
+    "triage-1130"
+   ]
+  },
+  {
+   "slug": "drain",
+   "merged": "2026-11-06T13:26:49+08:00",
+   "route": "inline",
+   "merge": "ask",
+   "plan": "no",
+   "execute": "inline",
+   "kb": 13.2,
+   "model": null,
+   "effort": null,
+   "named": [],
+   "likely": [
+    "arch-audit",
+    "batch-run-claim",
+    "clear-next-step",
+    "disposition",
+    "drain-context-stop",
+    "drain-join",
+    "drain-parallel",
+    "drain-stop",
+    "forms-of-address",
+    "lesson-on-correction",
+    "outcome-audit",
+    "outcome-audit-precision",
+    "probe-device-runs",
+    "push-ask-no-offer",
+    "python-uv",
+    "remove-request-watch",
+    "reply-language",
+    "request-gitea-tea",
+    "restatement",
+    "review-mark",
+    "rule-audit",
+    "rule-audit-asks",
+    "rule-audit-date",
+    "run-record",
+    "scratch-delete-check",
+    "send-issue",
+    "send-request-gitea",
+    "skill-dedupe",
+    "soak-tune",
+    "specs-review",
+    "triage",
+    "triage-1130",
+    "zhuyin-typo"
+   ]
+  },
+  {
+   "slug": "drain-join",
+   "merged": "2026-11-29T23:17:40+08:00",
+   "route": "inline",
+   "merge": "ask",
+   "plan": "no",
+   "execute": "inline",
+   "kb": 15.2,
+   "model": "claude-opus-5-5",
+   "effort": "high",
+   "named": [],
+   "likely": [
+    "drain-stop",
+    "review-mark",
+    "rule-audit",
+    "triage-1130"
+   ]
+  },
+  {
+   "slug": "drain-parallel",
+   "merged": "2026-11-13T00:50:11+08:00",
+   "route": "inline",
+   "merge": "ask",
+   "plan": "no",
+   "execute": "inline",
+   "kb": 8.4,
+   "model": null,
+   "effort": null,
+   "named": [],
+   "likely": [
+    "arch-audit",
+    "clear-next-step",
+    "disposition",
+    "drain-join",
+    "drain-stop",
+    "probe-device-runs",
+    "remove-request-watch",
+    "request-gitea-tea",
+    "restatement",
+    "review-mark",
+    "rule-audit",
+    "rule-audit-asks",
+    "rule-audit-decides",
+    "rule-audit-four-asks",
+    "run-record",
+    "send-issue",
+    "send-request-gitea",
+    "skill-dedupe",
+    "specs-review",
+    "triage",
+    "triage-1130"
+   ]
+  },
+  {
+   "slug": "drain-stop",
+   "merged": "2026-11-29T23:39:59+08:00",
+   "route": "inline",
+   "merge": "ask",
+   "plan": "no",
+   "execute": "inline",
+   "kb": 10.2,
+   "model": "claude-opus-5-5",
+   "effort": "high",
+   "named": [],
+   "likely": [
+    "rule-audit",
+    "triage-1130"
+   ]
+  },
+  {
+   "slug": "drift-check",
+   "merged": "2026-10-12T19:51:32+08:00",
+   "route": "inline",
+   "merge": "ask",
+   "plan": "no",
+   "execute": "inline",
+   "kb": 14.3,
+   "model": null,
+   "effort": null,
+   "named": [],
+   "likely": [
+    "batch-run-claim",
+    "compact-proposal",
+    "drain",
+    "drain-context-stop"
+   ]
+  },
+  {
+   "slug": "knowledge-base",
+   "merged": "2026-10-30T16:09:50+08:00",
+   "route": "inline",
+   "merge": "ask",
+   "plan": "no",
+   "execute": "inline",
+   "kb": 10.7,
+   "model": null,
+   "effort": null,
+   "named": [],
+   "likely": [
+    "batch-run-claim",
+    "clear-next-step",
+    "compact-proposal",
+    "drain",
+    "drain-context-stop",
+    "lesson-on-correction",
+    "merge-default-auto",
+    "probe-device-runs",
+    "push-ask-no-offer",
+    "python-uv",
+    "remove-request-watch",
+    "reply-language",
+    "request-gitea-tea",
+    "rule-audit",
+    "rule-audit-asks",
+    "scratch-delete-check",
+    "send-request-gitea",
+    "setup-test-linux",
+    "soak-tune",
+    "zhuyin-typo"
+   ]
+  },
+  {
+   "slug": "outcome-audit",
+   "merged": "2026-11-29T22:33:21+08:00",
+   "route": "inline",
+   "merge": "ask",
+   "plan": "no",
+   "execute": "inline",
+   "kb": 13.5,
+   "model": null,
+   "effort": null,
+   "named": [
+    "61f8d67",
+    "eb5f7ff",
+    "331960c",
+    "8549693",
+    "953a09f"
+   ],
+   "likely": [
+    "arch-audit",
+    "restatement",
+    "review-mark",
+    "rule-audit",
+    "rule-audit-date",
+    "send-issue"
+   ]
+  },
+  {
+   "slug": "probe-device-runs",
+   "merged": "2026-11-16T14:52:49+08:00",
+   "route": "inline",
+   "merge": "ask",
+   "plan": "no",
+   "execute": "inline",
+   "kb": 15.5,
+   "model": null,
+   "effort": null,
+   "named": [],
+   "likely": [
+    "arch-audit",
+    "disposition",
+    "lesson-on-correction",
+    "outcome-audit",
+    "probe-context-limit",
+    "restatement",
+    "review-mark",
+    "rule-audit",
+    "run-record",
+    "scratch-delete-check",
+    "send-issue",
+    "specs-review",
+    "triage",
+    "ux-probe-pane",
+    "ux-probe-work-budget"
+   ]
+  },
+  {
+   "slug": "remove-request-watch",
+   "merged": "2026-11-14T18:47:40+08:00",
+   "route": "inline",
+   "merge": "auto",
+   "plan": "no",
+   "execute": "inline",
+   "kb": 7.7,
+   "model": null,
+   "effort": null,
+   "named": [],
+   "likely": [
+    "arch-audit",
+    "clear-next-step",
+    "disposition",
+    "drain-join",
+    "drain-stop",
+    "lesson-on-correction",
+    "outcome-audit",
+    "outcome-audit-precision",
+    "probe-device-runs",
+    "reply-language",
+    "request-gitea-tea",
+    "restatement",
+    "review-mark",
+    "rule-audit",
+    "rule-audit-date",
+    "run-record",
+    "scratch-delete-check",
+    "send-issue",
+    "skill-aliases",
+    "specs-review",
+    "triage"
+   ]
+  },
+  {
+   "slug": "request-gitea-tea",
+   "merged": "2026-11-14T18:52:33+08:00",
+   "route": "inline",
+   "merge": "auto",
+   "plan": "no",
+   "execute": "inline",
+   "kb": 8.5,
+   "model": null,
+   "effort": null,
+   "named": [],
+   "likely": [
+    "arch-audit",
+    "clear-next-step",
+    "disposition",
+    "drain-join",
+    "drain-stop",
+    "lesson-on-correction",
+    "outcome-audit",
+    "probe-device-runs",
+    "restatement",
+    "review-mark",
+    "rule-audit",
+    "run-record",
+    "scratch-delete-check",
+    "send-issue",
+    "specs-review",
+    "triage"
+   ]
+  },
+  {
+   "slug": "request-watch",
+   "merged": "2026-10-21T15:41:16+08:00",
+   "route": "sdd",
+   "merge": "ask",
+   "plan": "yes",
+   "execute": "sdd",
+   "kb": 11.0,
+   "model": null,
+   "effort": null,
+   "named": [
+    "3acff70"
+   ],
+   "likely": [
+    "batch-run-claim",
+    "compact-proposal",
+    "drain",
+    "drain-context-stop",
+    "merge-default-auto",
+    "probe-device-runs",
+    "push-ask-no-offer",
+    "reply-language",
+    "request-gitea-tea",
+    "rule-audit",
+    "rule-audit-asks",
+    "send-request-gitea",
+    "skill-dedupe"
+   ]
+  },
+  {
+   "slug": "rule-audit",
+   "merged": "2026-11-13T00:59:03+08:00",
+   "route": "inline",
+   "merge": "ask",
+   "plan": "no",
+   "execute": "inline",
+   "kb": 11.8,
+   "model": null,
+   "effort": null,
+   "named": [
+    "85dea60",
+    "f918121",
+    "d102d3a",
+    "c739316",
+    "a1cce3e",
+    "ce2f766",
+    "9da2a90"
+   ],
+   "likely": [
+    "arch-audit",
+    "clear-next-step",
+    "drain-join",
+    "drain-stop",
+    "forms-of-address",
+    "outcome-audit",
+    "outcome-audit-precision",
+    "probe-device-runs",
+    "push-ask-no-offer",
+    "python-uv",
+    "remove-request-watch",
+    "reply-language",
+    "request-gitea-tea",
+    "restatement",
+    "send-issue",
+    "send-request-gitea",
+    "soak-tune",
+    "specs-review",
+    "triage-1130",
+    "zhuyin-typo"
+   ]
+  },
+  {
+   "slug": "run-record",
+   "merged": "2026-11-29T22:04:34+08:00",
+   "route": "sdd",
+   "merge": "ask",
+   "plan": "yes",
+   "execute": "sdd",
+   "kb": 15.5,
+   "model": null,
+   "effort": null,
+   "named": [],
+   "likely": [
+    "arch-audit",
+    "disposition",
+    "drain-join",
+    "drain-stop",
+    "outcome-audit",
+    "restatement",
+    "review-mark",
+    "rule-audit",
+    "send-issue",
+    "skill-aliases",
+    "triage",
+    "triage-1130"
+   ]
+  },
+  {
+   "slug": "send-issue",
+   "merged": "2026-11-29T22:45:54+08:00",
+   "route": "inline",
+   "merge": "ask",
+   "plan": "no",
+   "execute": "inline",
+   "kb": 15.2,
+   "model": null,
+   "effort": null,
+   "named": [],
+   "likely": [
+    "arch-audit",
+    "disposition",
+    "drain-join",
+    "drain-stop",
+    "outcome-audit-precision",
+    "restatement",
+    "review-mark",
+    "rule-audit",
+    "rule-audit-date",
+    "triage-1130"
+   ]
+  },
+  {
+   "slug": "soak-tune",
+   "merged": "2026-11-13T01:14:05+08:00",
+   "route": "inline",
+   "merge": "ask",
+   "plan": "no",
+   "execute": "inline",
+   "kb": 9.0,
+   "model": null,
+   "effort": null,
+   "named": [
+    "4eb9765",
+    "b3b5683",
+    "68d4aa6"
+   ],
+   "likely": [
+    "clear-next-step",
+    "forms-of-address",
+    "push-ask-no-offer",
+    "python-uv",
+    "restatement",
+    "send-issue",
+    "skill-dedupe",
+    "triage-1130",
+    "zhuyin-typo"
+   ]
+  },
+  {
+   "slug": "specs-review",
+   "merged": "2026-11-29T19:49:02+08:00",
+   "route": "inline",
+   "merge": "ask",
+   "plan": "no",
+   "execute": "inline",
+   "kb": 14.0,
+   "model": null,
+   "effort": null,
+   "named": [
+    "42b146e",
+    "fb1bf87",
+    "ee9b83e",
+    "c1f5caa",
+    "d102d3a",
+    "f7c6593"
+   ],
+   "likely": [
+    "arch-audit",
+    "drain-join",
+    "drain-stop",
+    "outcome-audit",
+    "restatement",
+    "rule-audit",
+    "send-issue"
+   ]
+  },
+  {
+   "slug": "sync-policy",
+   "merged": "2026-10-18T22:59:12+08:00",
+   "route": "inline",
+   "merge": "ask",
+   "plan": "no",
+   "execute": "inline",
+   "kb": 11.8,
+   "model": null,
+   "effort": null,
+   "named": [],
+   "likely": [
+    "batch-run-claim",
+    "clear-next-step",
+    "compact-proposal",
+    "drain",
+    "drain-context-stop",
+    "merge-default-auto",
+    "probe-device-runs",
+    "push-ask-no-offer",
+    "remove-request-watch",
+    "reply-language",
+    "request-gitea-tea",
+    "rule-audit",
+    "rule-audit-asks",
+    "send-request-gitea",
+    "skill-dedupe",
+    "soak-tune",
+    "zhuyin-typo"
+   ]
+  },
+  {
+   "slug": "triage",
+   "merged": "2026-11-29T22:13:37+08:00",
+   "route": "inline",
+   "merge": "ask",
+   "plan": "no",
+   "execute": "inline",
+   "kb": 10.7,
+   "model": null,
+   "effort": null,
+   "named": [],
+   "likely": [
+    "arch-audit",
+    "disposition",
+    "outcome-audit",
+    "restatement",
+    "review-mark",
+    "rule-audit",
+    "rule-audit-date",
+    "send-issue"
+   ]
+  },
+  {
+   "slug": "ux-probe",
+   "merged": "2026-11-13T01:20:15+08:00",
+   "route": "inline",
+   "merge": "ask",
+   "plan": "no",
+   "execute": "inline",
+   "kb": 8.7,
+   "model": null,
+   "effort": null,
+   "named": [
+    "97be163",
+    "f0bb352",
+    "2d167d9",
+    "4eb9765",
+    "b3b5683",
+    "1b01ca7"
+   ],
+   "likely": [
+    "skill-dedupe",
+    "ux-probe-visual"
+   ]
+  },
+  {
+   "slug": "agent-push-pull",
+   "merged": "2026-10-12T22:20:05+08:00",
+   "route": "direct",
+   "merge": "—",
+   "plan": "—",
+   "execute": "—",
+   "kb": 0,
+   "model": null,
+   "effort": null,
+   "named": [],
+   "likely": [
+    "batch-run-claim",
+    "compact-proposal",
+    "drain",
+    "drain-context-stop",
+    "merge-default-auto"
+   ]
+  },
+  {
+   "slug": "batch-run-claim",
+   "merged": "2026-11-08T01:54:56+08:00",
+   "route": "direct",
+   "merge": "—",
+   "plan": "—",
+   "execute": "—",
+   "kb": 0,
+   "model": null,
+   "effort": null,
+   "named": [],
+   "likely": [
+    "arch-audit",
+    "disposition",
+    "drain-context-stop",
+    "drain-join",
+    "drain-parallel",
+    "drain-stop",
+    "lesson-on-correction",
+    "outcome-audit",
+    "outcome-audit-precision",
+    "probe-device-runs",
+    "push-ask-no-offer",
+    "remove-request-watch",
+    "reply-language",
+    "request-gitea-tea",
+    "restatement",
+    "review-mark",
+    "rule-audit",
+    "rule-audit-asks",
+    "rule-audit-date",
+    "run-record",
+    "scratch-delete-check",
+    "send-issue",
+    "send-request-gitea",
+    "skill-dedupe",
+    "specs-review",
+    "triage",
+    "triage-1130"
+   ]
+  },
+  {
+   "slug": "branch-delete-main",
+   "merged": "2026-10-12T18:32:36+08:00",
+   "route": "direct",
+   "merge": "—",
+   "plan": "—",
+   "execute": "—",
+   "kb": 0,
+   "model": null,
+   "effort": null,
+   "named": [],
+   "likely": [
+    "batch-run-claim",
+    "drain",
+    "merge-default-auto"
+   ]
+  },
+  {
+   "slug": "chat-lands-in-a-file-the-same-turn",
+   "merged": "2026-10-12T19:04:27+08:00",
+   "route": "direct",
+   "merge": "—",
+   "plan": "—",
+   "execute": "—",
+   "kb": 0,
+   "model": null,
+   "effort": null,
+   "named": [],
+   "likely": [
+    "batch-run-claim",
+    "drain",
+    "merge-default-auto"
+   ]
+  },
+  {
+   "slug": "clear-next-step",
+   "merged": "2026-11-16T13:34:06+08:00",
+   "route": "direct",
+   "merge": "—",
+   "plan": "—",
+   "execute": "—",
+   "kb": 0,
+   "model": null,
+   "effort": null,
+   "named": [],
+   "likely": [
+    "arch-audit",
+    "disposition",
+    "drain-join",
+    "drain-stop",
+    "forms-of-address",
+    "probe-device-runs",
+    "python-uv",
+    "restatement",
+    "send-issue",
+    "specs-review",
+    "triage",
+    "triage-1130"
+   ]
+  },
+  {
+   "slug": "clear-title",
+   "merged": "2026-10-24T17:58:34+08:00",
+   "route": "direct",
+   "merge": "—",
+   "plan": "—",
+   "execute": "—",
+   "kb": 0,
+   "model": null,
+   "effort": null,
+   "named": [],
+   "likely": [
+    "batch-run-claim",
+    "clear-next-step",
+    "compact-proposal",
+    "drain",
+    "drain-context-stop",
+    "push-ask-no-offer",
+    "remove-request-watch",
+    "reply-language",
+    "rule-audit",
+    "rule-audit-asks",
+    "soak-tune",
+    "zhuyin-typo"
+   ]
+  },
+  {
+   "slug": "commit-on-its-own-branch",
+   "merged": "2026-10-12T19:01:22+08:00",
+   "route": "direct",
+   "merge": "—",
+   "plan": "—",
+   "execute": "—",
+   "kb": 0,
+   "model": null,
+   "effort": null,
+   "named": [],
+   "likely": [
+    "batch-run-claim",
+    "drain",
+    "merge-default-auto"
+   ]
+  },
+  {
+   "slug": "compact-proposal",
+   "merged": "2026-11-01T00:26:30+08:00",
+   "route": "direct",
+   "merge": "—",
+   "plan": "—",
+   "execute": "—",
+   "kb": 0,
+   "model": null,
+   "effort": null,
+   "named": [],
+   "likely": [
+    "batch-run-claim",
+    "clear-next-step",
+    "disposition",
+    "drain",
+    "drain-context-stop",
+    "forms-of-address",
+    "outcome-audit",
+    "outcome-audit-precision",
+    "push-ask-no-offer",
+    "python-uv",
+    "remove-request-watch",
+    "reply-language",
+    "restatement",
+    "rule-audit",
+    "rule-audit-asks",
+    "rule-audit-date",
+    "send-issue",
+    "soak-tune",
+    "triage-1130",
+    "zhuyin-typo"
+   ]
+  },
+  {
+   "slug": "deploy-path-allowlist",
+   "merged": "2026-10-13T19:39:41+08:00",
+   "route": "direct",
+   "merge": "—",
+   "plan": "—",
+   "execute": "—",
+   "kb": 0,
+   "model": null,
+   "effort": null,
+   "named": [],
+   "likely": [
+    "batch-run-claim",
+    "drain",
+    "merge-default-auto"
+   ]
+  },
+  {
+   "slug": "drain-context-stop",
+   "merged": "2026-11-09T15:27:10+08:00",
+   "route": "direct",
+   "merge": "—",
+   "plan": "—",
+   "execute": "—",
+   "kb": 0,
+   "model": null,
+   "effort": null,
+   "named": [],
+   "likely": [
+    "arch-audit",
+    "disposition",
+    "drain-join",
+    "drain-parallel",
+    "drain-stop",
+    "outcome-audit",
+    "outcome-audit-precision",
+    "push-ask-no-offer",
+    "remove-request-watch",
+    "reply-language",
+    "review-mark",
+    "rule-audit",
+    "rule-audit-asks",
+    "rule-audit-date",
+    "run-record",
+    "send-issue",
+    "setup-test-linux",
+    "skill-aliases",
+    "skill-dedupe",
+    "specs-review",
+    "triage-1130"
+   ]
+  },
+  {
+   "slug": "drift-template-scan",
+   "merged": "2026-10-14T14:47:19+08:00",
+   "route": "direct",
+   "merge": "—",
+   "plan": "—",
+   "execute": "—",
+   "kb": 0,
+   "model": null,
+   "effort": null,
+   "named": [],
+   "likely": [
+    "batch-run-claim",
+    "compact-proposal",
+    "drain",
+    "drain-context-stop",
+    "rule-audit",
+    "rule-audit-asks"
+   ]
+  },
+  {
+   "slug": "forms-of-address",
+   "merged": "2026-11-29T20:38:28+08:00",
+   "route": "direct",
+   "merge": "—",
+   "plan": "—",
+   "execute": "—",
+   "kb": 0,
+   "model": null,
+   "effort": null,
+   "named": [],
+   "likely": [
+    "restatement",
+    "send-issue",
+    "triage-1130"
+   ]
+  },
+  {
+   "slug": "hand-over-only-after-a-refusal",
+   "merged": "2026-10-12T18:58:54+08:00",
+   "route": "direct",
+   "merge": "—",
+   "plan": "—",
+   "execute": "—",
+   "kb": 0,
+   "model": null,
+   "effort": null,
+   "named": [],
+   "likely": [
+    "batch-run-claim",
+    "drain",
+    "merge-default-auto"
+   ]
+  },
+  {
+   "slug": "handover-in-owners-shell",
+   "merged": "2026-10-12T18:55:41+08:00",
+   "route": "direct",
+   "merge": "—",
+   "plan": "—",
+   "execute": "—",
+   "kb": 0,
+   "model": null,
+   "effort": null,
+   "named": [],
+   "likely": [
+    "batch-run-claim",
+    "drain",
+    "merge-default-auto"
+   ]
+  },
+  {
+   "slug": "inbox",
+   "merged": "2026-10-13T19:30:00+08:00",
+   "route": "direct",
+   "merge": "—",
+   "plan": "—",
+   "execute": "—",
+   "kb": 0,
+   "model": null,
+   "effort": null,
+   "named": [],
+   "likely": []
+  },
+  {
+   "slug": "inbox-triage",
+   "merged": "2026-10-12T18:17:53+08:00",
+   "route": "direct",
+   "merge": "—",
+   "plan": "—",
+   "execute": "—",
+   "kb": 0,
+   "model": null,
+   "effort": null,
+   "named": [],
+   "likely": [
+    "batch-run-claim",
+    "compact-proposal",
+    "drain",
+    "drain-context-stop"
+   ]
+  },
+  {
+   "slug": "lesson-on-correction",
+   "merged": "2026-11-24T18:27:40+08:00",
+   "route": "direct",
+   "merge": "—",
+   "plan": "—",
+   "execute": "—",
+   "kb": 0,
+   "model": null,
+   "effort": null,
+   "named": [],
+   "likely": [
+    "arch-audit",
+    "disposition",
+    "outcome-audit",
+    "restatement",
+    "review-mark",
+    "rule-audit",
+    "run-record",
+    "send-issue",
+    "specs-review",
+    "triage"
+   ]
+  },
+  {
+   "slug": "merge-default-auto",
+   "merged": "2026-11-06T02:10:23+08:00",
+   "route": "direct",
+   "merge": "—",
+   "plan": "—",
+   "execute": "—",
+   "kb": 0,
+   "model": null,
+   "effort": null,
+   "named": [],
+   "likely": [
+    "arch-audit",
+    "batch-run-claim",
+    "disposition",
+    "drain",
+    "lesson-on-correction",
+    "outcome-audit",
+    "probe-device-runs",
+    "remove-request-watch",
+    "request-gitea-tea",
+    "restatement",
+    "review-mark",
+    "rule-audit",
+    "rule-audit-asks",
+    "run-record",
+    "scratch-delete-check",
+    "send-issue",
+    "send-request-gitea",
+    "specs-review",
+    "triage"
+   ]
+  },
+  {
+   "slug": "outcome-audit-precision",
+   "merged": "2026-11-30T17:02:11+08:00",
+   "route": "direct",
+   "merge": "—",
+   "plan": "—",
+   "execute": "—",
+   "kb": 0,
+   "model": "claude-opus-5-5",
+   "effort": "high",
+   "named": [],
+   "likely": []
+  },
+  {
+   "slug": "plan-waits-for-after",
+   "merged": "2026-10-12T18:38:09+08:00",
+   "route": "direct",
+   "merge": "—",
+   "plan": "—",
+   "execute": "—",
+   "kb": 0,
+   "model": null,
+   "effort": null,
+   "named": [],
+   "likely": [
+    "batch-run-claim",
+    "drain",
+    "merge-default-auto"
+   ]
+  },
+  {
+   "slug": "probe-context-limit",
+   "merged": "2026-11-17T17:25:29+08:00",
+   "route": "direct",
+   "merge": "—",
+   "plan": "—",
+   "execute": "—",
+   "kb": 0,
+   "model": null,
+   "effort": null,
+   "named": [],
+   "likely": [
+    "disposition",
+    "rule-audit",
+    "ux-probe-pane",
+    "ux-probe-work-budget"
+   ]
+  },
+  {
+   "slug": "prompt-language",
+   "merged": "2026-10-31T02:45:27+08:00",
+   "route": "direct",
+   "merge": "—",
+   "plan": "—",
+   "execute": "—",
+   "kb": 0,
+   "model": null,
+   "effort": null,
+   "named": [],
+   "likely": [
+    "batch-run-claim",
+    "compact-proposal",
+    "drain",
+    "drain-context-stop",
+    "outcome-audit",
+    "push-ask-no-offer",
+    "remove-request-watch",
+    "reply-language",
+    "rule-audit",
+    "rule-audit-asks",
+    "rule-audit-date"
+   ]
+  },
+  {
+   "slug": "push-ask-no-offer",
+   "merged": "2026-11-14T15:51:05+08:00",
+   "route": "direct",
+   "merge": "—",
+   "plan": "—",
+   "execute": "—",
+   "kb": 0,
+   "model": null,
+   "effort": null,
+   "named": [],
+   "likely": [
+    "clear-next-step",
+    "disposition",
+    "forms-of-address",
+    "outcome-audit",
+    "outcome-audit-precision",
+    "python-uv",
+    "remove-request-watch",
+    "reply-language",
+    "restatement",
+    "rule-audit",
+    "rule-audit-date",
+    "send-issue",
+    "triage-1130"
+   ]
+  },
+  {
+   "slug": "python-uv",
+   "merged": "2026-11-24T18:27:40+08:00",
+   "route": "direct",
+   "merge": "—",
+   "plan": "—",
+   "execute": "—",
+   "kb": 0,
+   "model": null,
+   "effort": null,
+   "named": [],
+   "likely": [
+    "forms-of-address",
+    "restatement",
+    "send-issue",
+    "triage-1130"
+   ]
+  },
+  {
+   "slug": "reply-language",
+   "merged": "2026-11-16T19:27:49+08:00",
+   "route": "direct",
+   "merge": "—",
+   "plan": "—",
+   "execute": "—",
+   "kb": 0,
+   "model": null,
+   "effort": null,
+   "named": [],
+   "likely": [
+    "arch-audit",
+    "disposition",
+    "outcome-audit",
+    "outcome-audit-precision",
+    "rule-audit-date",
+    "run-record",
+    "setup-test-linux",
+    "skill-aliases"
+   ]
+  },
+  {
+   "slug": "report-push",
+   "merged": "2026-10-23T01:20:24+08:00",
+   "route": "direct",
+   "merge": "—",
+   "plan": "—",
+   "execute": "—",
+   "kb": 0,
+   "model": null,
+   "effort": null,
+   "named": [],
+   "likely": [
+    "clear-next-step",
+    "compact-proposal",
+    "drain",
+    "push-ask-no-offer",
+    "rule-audit",
+    "soak-tune",
+    "zhuyin-typo"
+   ]
+  },
+  {
+   "slug": "response-language",
+   "merged": "2026-10-12T19:35:11+08:00",
+   "route": "direct",
+   "merge": "—",
+   "plan": "—",
+   "execute": "—",
+   "kb": 0,
+   "model": null,
+   "effort": null,
+   "named": [],
+   "likely": [
+    "drain-context-stop"
+   ]
+  },
+  {
+   "slug": "restatement",
+   "merged": "2026-11-29T23:51:34+08:00",
+   "route": "direct",
+   "merge": "—",
+   "plan": "—",
+   "execute": "—",
+   "kb": 0,
+   "model": "claude-opus-5-5",
+   "effort": "high",
+   "named": [],
+   "likely": [
+    "arch-audit",
+    "disposition",
+    "rule-audit",
+    "triage-1130"
+   ]
+  },
+  {
+   "slug": "retired-repos",
+   "merged": "2026-10-12T22:36:31+08:00",
+   "route": "direct",
+   "merge": "—",
+   "plan": "—",
+   "execute": "—",
+   "kb": 0,
+   "model": null,
+   "effort": null,
+   "named": [],
+   "likely": [
+    "batch-run-claim",
+    "compact-proposal",
+    "drain",
+    "drain-context-stop"
+   ]
+  },
+  {
+   "slug": "review-mark",
+   "merged": "2026-11-29T23:39:16+08:00",
+   "route": "direct",
+   "merge": "—",
+   "plan": "—",
+   "execute": "—",
+   "kb": 0,
+   "model": "claude-opus-5-5",
+   "effort": "high",
+   "named": [],
+   "likely": [
+    "arch-audit",
+    "disposition",
+    "restatement",
+    "rule-audit",
+    "triage-1130"
+   ]
+  },
+  {
+   "slug": "rule-audit-asks",
+   "merged": "2026-11-13T02:05:55+08:00",
+   "route": "direct",
+   "merge": "—",
+   "plan": "—",
+   "execute": "—",
+   "kb": 0,
+   "model": null,
+   "effort": null,
+   "named": [],
+   "likely": [
+    "arch-audit",
+    "disposition",
+    "drain-join",
+    "drain-stop",
+    "lesson-on-correction",
+    "outcome-audit",
+    "outcome-audit-precision",
+    "probe-context-limit",
+    "probe-device-runs",
+    "push-ask-no-offer",
+    "remove-request-watch",
+    "reply-language",
+    "request-gitea-tea",
+    "restatement",
+    "review-mark",
+    "rule-audit",
+    "rule-audit-date",
+    "rule-audit-decides",
+    "rule-audit-four-asks",
+    "run-record",
+    "scratch-delete-check",
+    "send-issue",
+    "send-request-gitea",
+    "specs-review",
+    "triage",
+    "triage-1130",
+    "ux-probe-pane",
+    "ux-probe-visual",
+    "ux-probe-work-budget"
+   ]
+  },
+  {
+   "slug": "rule-audit-date",
+   "merged": "2026-11-30T00:02:23+08:00",
+   "route": "direct",
+   "merge": "—",
+   "plan": "—",
+   "execute": "—",
+   "kb": 0,
+   "model": null,
+   "effort": null,
+   "named": [],
+   "likely": [
+    "disposition",
+    "outcome-audit-precision",
+    "rule-audit"
+   ]
+  },
+  {
+   "slug": "rule-audit-decides",
+   "merged": "2026-11-13T02:23:23+08:00",
+   "route": "direct",
+   "merge": "—",
+   "plan": "—",
+   "execute": "—",
+   "kb": 0,
+   "model": null,
+   "effort": null,
+   "named": [],
+   "likely": [
+    "arch-audit",
+    "clear-next-step",
+    "disposition",
+    "drain-join",
+    "drain-stop",
+    "probe-device-runs",
+    "remove-request-watch",
+    "request-gitea-tea",
+    "restatement",
+    "rule-audit",
+    "rule-audit-date",
+    "rule-audit-four-asks",
+    "send-issue",
+    "send-request-gitea",
+    "specs-review",
+    "triage"
+   ]
+  },
+  {
+   "slug": "rule-audit-four-asks",
+   "merged": "2026-11-13T02:35:32+08:00",
+   "route": "direct",
+   "merge": "—",
+   "plan": "—",
+   "execute": "—",
+   "kb": 0,
+   "model": null,
+   "effort": null,
+   "named": [],
+   "likely": [
+    "arch-audit",
+    "clear-next-step",
+    "disposition",
+    "drain-join",
+    "drain-stop",
+    "probe-device-runs",
+    "remove-request-watch",
+    "request-gitea-tea",
+    "restatement",
+    "rule-audit",
+    "rule-audit-date",
+    "send-issue",
+    "send-request-gitea",
+    "specs-review",
+    "triage"
+   ]
+  },
+  {
+   "slug": "say-where-authorization",
+   "merged": "2026-10-12T18:41:49+08:00",
+   "route": "direct",
+   "merge": "—",
+   "plan": "—",
+   "execute": "—",
+   "kb": 0,
+   "model": null,
+   "effort": null,
+   "named": [],
+   "likely": [
+    "batch-run-claim",
+    "drain",
+    "merge-default-auto"
+   ]
+  },
+  {
+   "slug": "scratch-delete-check",
+   "merged": "2026-11-24T18:27:40+08:00",
+   "route": "direct",
+   "merge": "—",
+   "plan": "—",
+   "execute": "—",
+   "kb": 0,
+   "model": null,
+   "effort": null,
+   "named": [],
+   "likely": [
+    "arch-audit",
+    "disposition",
+    "outcome-audit",
+    "restatement",
+    "review-mark",
+    "rule-audit",
+    "run-record",
+    "send-issue",
+    "specs-review",
+    "triage"
+   ]
+  },
+  {
+   "slug": "send-request",
+   "merged": "2026-10-30T16:02:18+08:00",
+   "route": "direct",
+   "merge": "—",
+   "plan": "—",
+   "execute": "—",
+   "kb": 0,
+   "model": null,
+   "effort": null,
+   "named": [
+    "9161793",
+    "1950240",
+    "d102d3a",
+    "c739316",
+    ".scratch/request-gitea-tea/spec.md"
+   ],
+   "likely": [
+    "batch-run-claim",
+    "drain",
+    "lesson-on-correction",
+    "merge-default-auto",
+    "probe-device-runs",
+    "push-ask-no-offer",
+    "remove-request-watch",
+    "rule-audit",
+    "rule-audit-asks",
+    "scratch-delete-check",
+    "send-request-gitea-comment",
+    "skill-dedupe"
+   ]
+  },
+  {
+   "slug": "send-request-gitea",
+   "merged": "2026-11-14T15:12:53+08:00",
+   "route": "direct",
+   "merge": "—",
+   "plan": "—",
+   "execute": "—",
+   "kb": 0,
+   "model": null,
+   "effort": null,
+   "named": [],
+   "likely": [
+    "arch-audit",
+    "clear-next-step",
+    "disposition",
+    "drain-join",
+    "drain-stop",
+    "lesson-on-correction",
+    "outcome-audit",
+    "probe-device-runs",
+    "remove-request-watch",
+    "request-gitea-tea",
+    "restatement",
+    "review-mark",
+    "rule-audit",
+    "run-record",
+    "scratch-delete-check",
+    "send-issue",
+    "send-request-gitea-comment",
+    "specs-review",
+    "triage"
+   ]
+  },
+  {
+   "slug": "send-request-gitea-comment",
+   "merged": "2026-11-14T15:20:59+08:00",
+   "route": "direct",
+   "merge": "—",
+   "plan": "—",
+   "execute": "—",
+   "kb": 0,
+   "model": null,
+   "effort": null,
+   "named": [],
+   "likely": [
+    "request-gitea-tea",
+    "triage"
+   ]
+  },
+  {
+   "slug": "session-title",
+   "merged": "2026-10-12T22:48:22+08:00",
+   "route": "direct",
+   "merge": "—",
+   "plan": "—",
+   "execute": "—",
+   "kb": 0,
+   "model": null,
+   "effort": null,
+   "named": [],
+   "likely": [
+    "batch-run-claim",
+    "compact-proposal",
+    "drain",
+    "drain-context-stop"
+   ]
+  },
+  {
+   "slug": "session-title-reminder",
+   "merged": "2026-10-18T15:45:25+08:00",
+   "route": "direct",
+   "merge": "—",
+   "plan": "—",
+   "execute": "—",
+   "kb": 0,
+   "model": null,
+   "effort": null,
+   "named": [],
+   "likely": [
+    "batch-run-claim",
+    "compact-proposal",
+    "drain",
+    "drain-context-stop",
+    "push-ask-no-offer",
+    "remove-request-watch",
+    "reply-language",
+    "rule-audit",
+    "rule-audit-asks"
+   ]
+  },
+  {
+   "slug": "setup-check-hooks",
+   "merged": "2026-10-13T19:32:23+08:00",
+   "route": "direct",
+   "merge": "—",
+   "plan": "—",
+   "execute": "—",
+   "kb": 0,
+   "model": null,
+   "effort": null,
+   "named": [],
+   "likely": [
+    "drain-context-stop"
+   ]
+  },
+  {
+   "slug": "setup-test-linux",
+   "merged": "2026-11-26T16:03:35+08:00",
+   "route": "direct",
+   "merge": "—",
+   "plan": "—",
+   "execute": "—",
+   "kb": 0,
+   "model": null,
+   "effort": null,
+   "named": [],
+   "likely": []
+  },
+  {
+   "slug": "silent-failures",
+   "merged": "2026-10-12T19:32:29+08:00",
+   "route": "direct",
+   "merge": "—",
+   "plan": "—",
+   "execute": "—",
+   "kb": 0,
+   "model": null,
+   "effort": null,
+   "named": [],
+   "likely": [
+    "batch-run-claim",
+    "drain",
+    "merge-default-auto"
+   ]
+  },
+  {
+   "slug": "silent-failures-field-notes",
+   "merged": "2026-10-12T19:04:55+08:00",
+   "route": "direct",
+   "merge": "—",
+   "plan": "—",
+   "execute": "—",
+   "kb": 0,
+   "model": null,
+   "effort": null,
+   "named": [],
+   "likely": [
+    "batch-run-claim",
+    "drain",
+    "merge-default-auto"
+   ]
+  },
+  {
+   "slug": "skill-aliases",
+   "merged": "2026-11-30T00:07:09+08:00",
+   "route": "direct",
+   "merge": "—",
+   "plan": "—",
+   "execute": "—",
+   "kb": 0,
+   "model": "claude-opus-5-5",
+   "effort": "high",
+   "named": [],
+   "likely": [
+    "arch-audit"
+   ]
+  },
+  {
+   "slug": "skill-dedupe",
+   "merged": "2026-11-13T01:41:31+08:00",
+   "route": "direct",
+   "merge": "—",
+   "plan": "—",
+   "execute": "—",
+   "kb": 0,
+   "model": null,
+   "effort": null,
+   "named": [],
+   "likely": [
+    "disposition",
+    "drain-join",
+    "drain-stop",
+    "probe-context-limit",
+    "probe-device-runs",
+    "push-ask-no-offer",
+    "remove-request-watch",
+    "review-mark",
+    "rule-audit",
+    "rule-audit-asks",
+    "run-record",
+    "send-issue",
+    "specs-review",
+    "triage-1130",
+    "ux-probe-pane",
+    "ux-probe-visual",
+    "ux-probe-work-budget"
+   ]
+  },
+  {
+   "slug": "sync-remote-check",
+   "merged": "2026-10-12T18:32:16+08:00",
+   "route": "direct",
+   "merge": "—",
+   "plan": "—",
+   "execute": "—",
+   "kb": 0,
+   "model": null,
+   "effort": null,
+   "named": [],
+   "likely": [
+    "drain"
+   ]
+  },
+  {
+   "slug": "technical-decisions-are-the-agents",
+   "merged": "2026-10-12T21:59:38+08:00",
+   "route": "direct",
+   "merge": "—",
+   "plan": "—",
+   "execute": "—",
+   "kb": 0,
+   "model": null,
+   "effort": null,
+   "named": [],
+   "likely": [
+    "batch-run-claim",
+    "compact-proposal",
+    "drain",
+    "drain-context-stop",
+    "merge-default-auto"
+   ]
+  },
+  {
+   "slug": "title-hooks",
+   "merged": "2026-10-24T23:07:48+08:00",
+   "route": "direct",
+   "merge": "—",
+   "plan": "—",
+   "execute": "—",
+   "kb": 0,
+   "model": null,
+   "effort": null,
+   "named": [],
+   "likely": [
+    "batch-run-claim",
+    "clear-next-step",
+    "compact-proposal",
+    "drain",
+    "drain-context-stop",
+    "drain-parallel",
+    "probe-device-runs",
+    "push-ask-no-offer",
+    "remove-request-watch",
+    "reply-language",
+    "request-gitea-tea",
+    "rule-audit",
+    "rule-audit-asks",
+    "rule-audit-decides",
+    "rule-audit-four-asks",
+    "send-request-gitea",
+    "soak-tune",
+    "zhuyin-typo"
+   ]
+  },
+  {
+   "slug": "triage-1130",
+   "merged": "2026-11-30T15:58:28+08:00",
+   "route": "direct",
+   "merge": "—",
+   "plan": "—",
+   "execute": "—",
+   "kb": 0,
+   "model": null,
+   "effort": null,
+   "named": [],
+   "likely": [
+    "outcome-audit-precision"
+   ]
+  },
+  {
+   "slug": "trim-keep-list",
+   "merged": "2026-10-07T18:37:54+08:00",
+   "route": "direct",
+   "merge": "—",
+   "plan": "—",
+   "execute": "—",
+   "kb": 0,
+   "model": null,
+   "effort": null,
+   "named": [],
+   "likely": []
+  },
+  {
+   "slug": "ux-probe-pane",
+   "merged": "2026-11-17T17:33:08+08:00",
+   "route": "direct",
+   "merge": "—",
+   "plan": "—",
+   "execute": "—",
+   "kb": 0,
+   "model": null,
+   "effort": null,
+   "named": [],
+   "likely": [
+    "ux-probe-work-budget"
+   ]
+  },
+  {
+   "slug": "ux-probe-visual",
+   "merged": "2026-11-14T03:08:46+08:00",
+   "route": "direct",
+   "merge": "—",
+   "plan": "—",
+   "execute": "—",
+   "kb": 0,
+   "model": null,
+   "effort": null,
+   "named": [],
+   "likely": [
+    "probe-context-limit",
+    "probe-device-runs",
+    "ux-probe-pane",
+    "ux-probe-work-budget"
+   ]
+  },
+  {
+   "slug": "ux-probe-work-budget",
+   "merged": "2026-11-20T13:40:03+08:00",
+   "route": "direct",
+   "merge": "—",
+   "plan": "—",
+   "execute": "—",
+   "kb": 0,
+   "model": null,
+   "effort": null,
+   "named": [],
+   "likely": [
+    "disposition",
+    "rule-audit"
+   ]
+  },
+  {
+   "slug": "windows-tests",
+   "merged": "2026-10-07T18:41:18+08:00",
+   "route": "direct",
+   "merge": "—",
+   "plan": "—",
+   "execute": "—",
+   "kb": 0,
+   "model": null,
+   "effort": null,
+   "named": [],
+   "likely": []
+  },
+  {
+   "slug": "zhuyin-typo",
+   "merged": "2026-11-14T15:44:22+08:00",
+   "route": "direct",
+   "merge": "—",
+   "plan": "—",
+   "execute": "—",
+   "kb": 0,
+   "model": null,
+   "effort": null,
+   "named": [],
+   "likely": [
+    "clear-next-step",
+    "forms-of-address",
+    "push-ask-no-offer",
+    "python-uv",
+    "restatement",
+    "send-issue",
+    "triage-1130"
+   ]
+  }
+ ],
+ "not_landed": [],
+ "totals": {
+  "features": 82,
+  "reworked": 7,
+  "rework_rate": 0.0854,
+  "likely": 678,
+  "batch_failed": 0,
+  "manual": 0,
+  "reverted_self_applied": 0,
+  "corrections": 88
+ },
+ "by": {
+  "merge": {
+   "ask": {
+    "features": 23,
+    "reworked": 6
+   },
+   "auto": {
+    "features": 2,
+    "reworked": 0
+   },
+   "—": {
+    "features": 57,
+    "reworked": 1
+   }
+  },
+  "plan": {
+   "no": {
+    "features": 21,
+    "reworked": 5
+   },
+   "yes": {
+    "features": 4,
+    "reworked": 1
+   },
+   "—": {
+    "features": 57,
+    "reworked": 1
+   }
+  },
+  "execute": {
+   "inline": {
+    "features": 21,
+    "reworked": 5
+   },
+   "sdd": {
+    "features": 4,
+    "reworked": 1
+   },
+   "—": {
+    "features": 57,
+    "reworked": 1
+   }
+  },
+  "route": {
+   "inline": {
+    "features": 21,
+    "reworked": 5
+   },
+   "sdd": {
+    "features": 4,
+    "reworked": 1
+   },
+   "direct": {
+    "features": 57,
+    "reworked": 1
+   }
+  },
+  "size": {
+   "4–8 KB": {
+    "features": 2,
+    "reworked": 0
+   },
+   ">8 KB": {
+    "features": 23,
+    "reworked": 6
+   },
+   "direct (no spec)": {
+    "features": 57,
+    "reworked": 1
+   }
+  },
+  "model": {
+   "claude-opus-5-5": {
+    "features": 8,
+    "reworked": 0
+   },
+   "—": {
+    "features": 74,
+    "reworked": 7
+   }
+  },
+  "effort": {
+   "high": {
+    "features": 8,
+    "reworked": 0
+   },
+   "—": {
+    "features": 74,
+    "reworked": 7
+   }
+  }
+ }
+}
