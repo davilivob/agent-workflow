@@ -1,11 +1,35 @@
 # Triage
 
-How a skill handles the items it puts before the owner: findings of an audit or review, or an Issue. A finding that holds no Design decision (`~/.claude/kit/CONTEXT.md`; `workflow.md` **When a grill applies**) is **Self-applied**; one that holds one, and every Issue, goes through **Triage**. Each skill points here, says which of its items take which and which verdicts its Triage offers, and adds only what is its own.
+How a skill handles the items it puts before the owner: findings of an audit or review, or an Issue. Every finding or recommendation of a report goes through a **Disposition** (below): one that holds no Design decision (`~/.claude/kit/CONTEXT.md`; `workflow.md` **When a grill applies**) is **Self-applied**; one that holds one, and every Issue, goes through **Triage**. Each skill points here, says which of its items take which and which verdicts its Triage offers, and adds only what is its own.
+
+## Disposition
+
+Every skill whose report carries findings or recommendations ends with one Disposition, its outcomes written into that report. An Issue picked from `/next` gets a Triage, not a Disposition.
+
+**Previous report**: before the tree, read the previous report of the same skill (each skill says where it is); leave out an item whose Drop reason there still holds.
+
+**The tree**: each item takes the first branch that fits.
+
+1. It would change another repo (the kit, or workbot from outside the kit; in the kit, the kit's files are this repo's): **Issue** there, a Proposal for the kit.
+2. It holds no Design decision, and lands complete in this session and this repo with verification passing: **Self-applied**.
+3. It holds no Design decision but cannot land here: **Issue** in this repo, its `## What` opening with `沒有要決定的，只差執行。`.
+4. Otherwise: **Triage**, offering Apply, Grill, Issue, Drop (each skill may narrow them).
+5. The **Lowest tier**'s Triage items, two or more, go as one batch.
+
+**Deciding "no Design decision"**: the extended Design decision in `~/.claude/kit/CONTEXT.md`. Follow what the latest commit, spec or ADR settled (`git log -S`), failing that what the Guard, the Drift hook or the skill actually does. Text that only restates a tool or another rule, or a move that keeps the meaning, is no decision. A rule about the owner, the owner boundary, a push or a deploy with no record behind it is a decision. Unsure between doing more and doing less, do less: a kept line costs characters, a wrong change costs behaviour. The owner overrules any Self-applied by a revert.
+
+**Issues of branches 1 and 3**: drafted as section 2 of `~/.claude/kit/skills/send-issue/SKILL.md` says and reviewed as its section 3 says, in the same `AskUserQuestion` calls as the Triage questions.
+
+**Default**: an item holding a Design decision is recommended Issue, Grill second, so one report does not become stacked grills; a skill may change it.
+
+**Lowest tier**: each skill names which of its own ranks is lowest, keeping its own ranking words, or names none. Two or more Triage items there: lay each out in one line, and the combined Issue's full draft, then one `AskUserQuestion` question with options `全部 Drop`, `合成一個 Issue`, `逐條問`. `逐條問` puts each through Triage as usual. One item: an ordinary Triage question.
+
+**處置**: every report has a section `處置`, one line per item: the item, then its outcome: Self-applied or Apply with the commit short hash, Issue with number and URL, Grill with the spec slug or the commits it landed, Drop with the reason. A report committed before its Disposition carries the single line `待處置`; a report with no items carries `無建議`.
 
 ## Self-applied
 
 - Make the change now, without asking.
-- One commit per finding or per group of related ones, with the prefix the skill names and the one-line reason in the message body. Commits land as `workflow.md` **Commits** says.
+- One commit per finding or per group of related ones, with the prefix the skill names, the message `[<prefix>] self-applied: <what>` (rule-audit's `delete:`, `trim:`, `keep:` aside) and the one-line reason in the message body. Commits land as `workflow.md` **Commits** says.
 - The final report tells the owner that any of them can be reverted on their word.
 
 ## Triage
