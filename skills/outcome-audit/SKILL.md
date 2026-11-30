@@ -18,9 +18,9 @@ Done when: the period, the previous audit (or none) and the directory are writte
 
 ## 2. Features
 
-Every feature merged in the period: each `.scratch/<slug>/spec.md` whose merge falls in it, and each Direct change whose last commit does: a `[<slug>]` prefix at a subject's start with no `.scratch/<slug>/spec.md`, other than the skill prefixes `workflow.md` **Commits** names and those `project.md` lists; its merge is its last commit. Also those merged in the 30 days before the period: their rework window reaches into it, and only signals inside the period count for them, so no two audits count the same rework.
+Every feature merged in the period: each `.scratch/<slug>/spec.md` whose merge falls in it, and each Direct change whose last commit does: a `[<slug>]` prefix at a subject's start with no `.scratch/<slug>/spec.md`, other than the skill prefixes `workflow.md` **Commits** names and those `project.md` lists; its merge is its last commit. Not a Direct change: a probe, whose `.scratch/<slug>/` on `main` has a committed `report.md` or `progress.md` (a probe still between nights has only the latter), as **Claim** recognises one; and a slug whose **Files** (below) is empty, such as a grill split into other slugs' specs, which built nothing under its own. Also those merged in the 30 days before the period: their rework window reaches into it, and only signals inside the period count for them, so no two audits count the same rework.
 
-- **Merge**: the first line of `git log main --first-parent --diff-merges=first-parent --reverse -s --format='%H %cI' -S'Status: done' -- .scratch/<slug>/spec.md`.
+- **Merge**: the first commit `git log main --first-parent --diff-merges=first-parent --reverse -s --format='%H %cI' -G'^Status: done' -- .scratch/<slug>/spec.md` lists whose spec has `Status: done` in its header, the lines before the first blank one: `git show <sha>:.scratch/<slug>/spec.md | sed '/^$/q' | grep -q '^Status: done'`. Only the header counts, because a spec or plan may quote that line in its text.
 - **Files**: what the feature's own work changed, leaving out its `spec:`, `context:` and `run record:` commits and `.scratch/`, since those carry `CONTEXT.md`, ADRs and records nearly every feature touches: `git log <merge> --format='%H %s' --grep='^\[<slug>\]' | grep -vE '^[0-9a-f]+ \[<slug>\] (spec|context|run record):' | cut -d' ' -f1 | xargs git show --format= --name-only | grep -v '^\.scratch/' | sort -u`.
 - **Setup**, from the spec as merged: `Merge:`, `Plan:`, `Execute:` (missing ones default as `workflow.md` step 2 says), Route (Direct, Inline for `Execute: inline`, SDD otherwise), size in KB (`git show <merge>:.scratch/<slug>/spec.md | wc -c`, over 1024). With a Run record for the slug in `docs/runs/`, its Model and Effort (a Batch run's: the slug's rows); without one, `—`. The audit runs the same without any Run record.
 
@@ -30,8 +30,8 @@ Done when: every feature has its merge, files and setup.
 
 From git alone, so every device finds the same. Per feature:
 
-1. **Named**: a commit after the merge (`git log <merge>..main -E --grep='(^|[^[:alnum:]-])<slug>([^[:alnum:]-]|$)'`), or a spec added after it (`git log <merge>..main --diff-filter=A --name-only -- '.scratch/*/spec.md'`) whose text names the slug as a word. Not rework: the feature's own branch commits, review fixes included (the range leaves them out, as ancestors of the merge); `[<slug>] run record: ...`; an OS-bound verification's pass or awaiting line; a mention that only builds on the feature, such as an `After:` or `Overlaps:` line. Open every candidate and keep it only when it changes or fixes what the feature built.
-2. **Likely**: a commit of another slug, not already Named for this feature, within 30 days after the merge, that changes one of the feature's files. Kept apart from Named, with the files.
+1. **Named**: a commit after the merge (`git log <merge>..main -E --grep=<pattern>`), or a spec added after it (`git log <merge>..main --diff-filter=A --name-only -- '.scratch/*/spec.md'`) whose text matches the same pattern (`grep -E`). A slug with a `-` matches as a word: `'(^|[^[:alnum:]-])<slug>([^[:alnum:]-]|$)'`. A slug without one is a single word (`web`, `rereview`) that turns up in ordinary text, so it matches only as `[<slug>]`, `` `<slug>` `` or `.scratch/<slug>`: ``'\[<slug>\]|`<slug>`|\.scratch/<slug>([^[:alnum:]-]|$)'``. Not rework: the feature's own branch commits, review fixes included (the range leaves them out, as ancestors of the merge); `[<slug>] run record: ...`; an OS-bound verification's pass or awaiting line; a mention that only builds on the feature, such as an `After:` or `Overlaps:` line. Open every candidate and keep it only when it changes or fixes what the feature built.
+2. **Likely**: another slug, not already Named for this feature, with a commit within 30 days after the merge that changes one of the feature's files. One entry per slug, with the files, however many commits it took. With 10 or more features in section 2, leave out the shared files: those more than half of them have in their **Files**, which nearly every feature touches and which would drown the rest. Kept apart from Named.
 
 Over the period, for every spec, merged or not:
 
@@ -73,7 +73,7 @@ Write two files in the directory.
 - **習慣**: section 5's items with their counts.
 - **與上次比較**: each `totals` figure beside the previous `metrics.json`'s; the first audit says there is none.
 - **處置**: filled as `~/.claude/kit/skills/triage.md` **處置** says: section 7's items, one line each.
-- **沒看到的地方**: other devices, features with no Run record, anything a script could not parse.
+- **沒看到的地方**: other devices, features with no Run record, the shared files Likely left out, anything a script could not parse.
 
 `metrics.json` (a feature is reworked when it has a Named signal; `rework_rate` is reworked over features, 0 with none):
 
@@ -84,7 +84,7 @@ Write two files in the directory.
   "transcripts": { "device": "<code or null>", "from": "<ISO or null>", "to": "<ISO or null>", "projects": 0 },
   "features": [
     { "slug": "", "merged": "<ISO>", "route": "direct|inline|sdd", "merge": "", "plan": "", "execute": "", "kb": 0,
-      "model": null, "effort": null, "named": ["<sha or spec path>"], "likely": ["<sha>"] }
+      "model": null, "effort": null, "named": ["<sha or spec path>"], "likely": ["<slug>"] }
   ],
   "not_landed": [ { "slug": "", "kind": "batch_failed|manual|failed", "source": "<branch, spec or Run record>" } ],
   "totals": { "features": 0, "reworked": 0, "rework_rate": 0, "likely": 0, "batch_failed": 0, "manual": 0,
