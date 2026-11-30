@@ -52,7 +52,7 @@ Done when: every finding has an outcome, and every Triage finding is listed for 
 
 The Triage offers **Grill (recommended, first)**, **Issue** and **Drop**, overriding `triage.md` **Default** and its Apply: the Design decisions are made now, while the owner is here, so the Batch run starts on specs that agree. Lay each finding out and ask as `triage.md` **Triage** says, the costliest first; one answered Grill is grilled straight away (`triage.md`), round by round. Write each round's answers straight into the specs, `CONTEXT.md` and ADRs, and commit them that round, `[specs-review] <what was decided>`. The owner accepts them from the diff: no `/to-spec`, and no owner review of the spec as in **The pipeline** step 2.
 
-A spec whose finding was set aside as Issue or Drop stays in scope only if the owner says so; say in chat which it is, and leave it out of the `reviewed:` commit's slugs when it is out.
+A spec whose finding was set aside as Issue or Drop is not covered by this review unless the owner says so: say in chat which it is, and leave it out of the `reviewed:` commit's slugs. `/drain` still runs it unless the owner holds it back.
 
 **Merging two specs**, once the owner decides they are one piece of work: combine them as `workflow.md` **Spec and Plan** says; ask only the merged spec's `Merge:`. The deleted directory goes through the deletion rule there: list each decision's new home and get the owner's approval before deleting.
 

@@ -36,7 +36,7 @@ From git alone, so every device finds the same. Per feature:
 Over the period, for every spec, merged or not:
 
 3. **Not landed cleanly**: a `- Batch run failed:` line added in the period to a spec's `## Comments`, on `main` or on a local branch named after its slug; a Run record of the period giving a slug `Result: manual` or `failed: ...`; with no Run record, a local branch named after a slug, not merged into `main`, with its last commit in the period, while the spec on `main` is not `done`: say whether its spec and branch show it stopped as `manual`, failed, or is still being executed (a Claim, not a signal).
-4. **Reverted Self-applied**: an original commit is one whose subject matches `^\[[^]]+\] (self-applied|delete|trim|keep):`, plus, from before `self-applied:` existed, a `[specs-review]` commit other than `reviewed:`. Later reverted: the commits `git log main --grep='^Revert "\[' --format='%H %s'` lists that revert one of those, each matched to the original by its `This reverts commit <sha>` line. Each with what it changed.
+4. **Reverted Self-applied**: an original commit is one whose subject matches `^\[[^]]+\] (self-applied|delete|trim|keep|join check):`, plus, from before `self-applied:` existed, a `[specs-review]` commit other than `reviewed:`. Later reverted: the commits `git log main --grep='^Revert "\[' --format='%H %s'` lists that revert one of those, each matched to the original by its `This reverts commit <sha>` line. Each with what it changed.
 
 Done when: every feature has its signals, each Named one confirmed against its commit or spec.
 

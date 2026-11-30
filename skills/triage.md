@@ -29,7 +29,7 @@ Every skill whose report carries findings or recommendations ends with one Dispo
 ## Self-applied
 
 - Make the change now, without asking.
-- One commit per finding or per group of related ones, with the prefix the skill names, the message `[<prefix>] self-applied: <what>` (rule-audit's `delete:`, `trim:`, `keep:` aside) and the one-line reason in the message body. Commits land as `workflow.md` **Commits** says.
+- One commit per finding or per group of related ones, with the prefix the skill names, the message `[<prefix>] self-applied: <what>` (rule-audit's `delete:`, `trim:`, `keep:` and drain's Join check, `[batch-run] join check:`, aside) and the one-line reason in the message body. Commits land as `workflow.md` **Commits** says.
 - The final report tells the owner that any of them can be reverted on their word.
 
 ## Triage

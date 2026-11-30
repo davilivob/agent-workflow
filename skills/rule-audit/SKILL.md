@@ -52,7 +52,7 @@ Done when: every finding left was confirmed against its file.
 
 ## 4. Table
 
-One row per finding: kind; where (file and the first few words); characters; where it should go; why, citing the yardstick it fails; whether moving or deleting it breaks a pointer elsewhere; the mark: **delete**, **trim**, **keep** or **ask**, with a one-line reason. The mark is the recommended change; the row's outcome is filled in section 6. The table goes into `report.md` (section 6) and is posted in chat.
+One row per finding: kind; where (file and the first few words); characters; where it should go; why, citing the yardstick it fails; whether moving or deleting it breaks a pointer elsewhere; the mark: **delete**, **trim**, or **keep**, with a one-line reason. The mark is the recommended change; the row's outcome is filled in section 6. The table goes into `report.md` (section 6) and is posted in chat.
 
 Order by how likely the rule is to make someone act wrongly: duplicates that disagree on something that affects a decision, then dead pointers, then references by number, then plain misplacement. After the table, the list from section 3 under "Looks wrong, stays".
 

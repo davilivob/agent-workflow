@@ -44,7 +44,7 @@ What `/soak-tune` and `/ux-probe` share; their result is a **Probe report** (`~/
 - **觀察**: each with its evidence.
 - **建議**: ranked, each with the change or value, its expected effect and how confident you are (high, medium, low) and why. The run never applies one itself; each is disposed of later, in a session the owner is present for (**Disposition**). Agreed to numbers only: this section says only that the owner withheld recommendations in Agree.
 - **沒驗證到的地方**: what was not reached or measured, doubts that would have been questions, anything that could not be done.
-- **處置**: the single line `待處置` at the report commit; the Disposition below fills it. A report agreed to numbers only has no recommendations, so its line is `無建議`, never `待處置`, and it never shows under **Awaiting disposition** in `/next`.
+- **處置**: the single line `待處置` at the report commit; the Disposition below fills it. `待處置` only when 建議 lists any recommendation; a report with none (including one agreed to numbers only) has the line `無建議`, never `待處置`, and never shows under **Awaiting disposition** in `/next`.
 
 A run that could not start keeps the five sections: the failure and its output under 觀察, 建議 saying what would let it start (so its 處置 is `待處置` if it lists any).
 
