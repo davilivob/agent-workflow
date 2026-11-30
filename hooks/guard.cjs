@@ -20,7 +20,7 @@ const PUSH_OWNER =
 const COMMIT =
   'Guard: on the main checkout `git commit` must take paths — other sessions share the index (global.md). ' +
   "Retry as `git commit <paths> -F - <<'EOF'` with the message in the heredoc, or `git commit -m <msg> -- <paths>`. " +
-  'An amend that only rewrites the message takes `--only`.';
+  'An amend that only rewrites the message, or an `--allow-empty` commit, takes `--only`.';
 
 const KIT_EDIT =
   'Guard: a session outside the kit does not edit the kit (workflow.md, Project lessons). ' +
@@ -191,7 +191,7 @@ function gitCall(seg) {
 }
 
 function commitShape(args) {
-  const s = { paths: false, all: false, amend: false, only: false };
+  const s = { paths: false, all: false, amend: false, empty: false, only: false };
   for (let i = 0; i < args.length; i++) {
     const a = args[i];
     if (a === '--') { s.paths = s.paths || i + 1 < args.length; break; }
@@ -199,6 +199,7 @@ function commitShape(args) {
       const name = a.split('=')[0];
       if (name === '--all') s.all = true;
       else if (name === '--amend') s.amend = true;
+      else if (name === '--allow-empty') s.empty = true;
       else if (name === '--only') s.only = true;
       else if (name === '--pathspec-from-file') s.paths = true;
       if (VALUE_LONG.has(name) && !a.includes('=')) i++;
@@ -247,7 +248,8 @@ function checkBash(command, cwd) {
     }
     if (call.sub !== 'commit') continue;
     const s = commitShape(call.args);
-    if ((s.paths && !s.all) || (s.amend && s.only)) continue;
+    // --only with --amend or --allow-empty needs no paths and commits nothing staged (git-commit(1)).
+    if ((s.paths && !s.all) || ((s.amend || s.empty) && s.only)) continue;
     try { if (pathlessOk(dir, call.globals)) continue; } catch { continue; }
     return ['deny', COMMIT];
   }

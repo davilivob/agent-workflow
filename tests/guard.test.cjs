@@ -118,6 +118,8 @@ expect(bash(main, 'git commit -am msg'), 'deny', '-am');
 expect(bash(main, 'git commit --all -m msg a.txt'), 'deny', '--all with a path');
 expect(bash(main, 'git commit --amend --no-edit'), 'deny', '--amend');
 expect(bash(main, 'git commit --amend --only -m msg'), 'none', '--amend --only');
+expect(bash(main, 'git commit --allow-empty --only -F -'), 'none', '--allow-empty --only');
+expect(bash(main, 'git commit --allow-empty -m msg'), 'deny', '--allow-empty without --only');
 expect(bash(main, 'git add a.txt && git commit -m msg'), 'deny', 'pathless commit after &&');
 expect(bash(merging, 'git commit --no-edit'), 'none', 'merge in progress');
 
