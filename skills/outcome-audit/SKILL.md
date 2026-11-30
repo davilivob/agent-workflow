@@ -11,7 +11,7 @@ An **Outcome audit** (`~/.claude/kit/CONTEXT.md`) looks back over what this repo
 ## 1. Period and Claim
 
 - **Previous audit**: `git log main -1 --grep='^\[outcome-audit\] report:' --format='%H %cI'`. Only `report:` at a line's start counts: other `[outcome-audit]` commits belong to the spec that built this skill, and a commit about the skill may quote the prefix mid-line. The Drift hook (`hooks/drift.cjs`, `outcomeNote`) dates the last audit by the same match: change both together. Read that commit's `report.md` and `metrics.json` (`git show --name-only <sha>` lists them, `git show <sha>:<path>` reads them), the dropped recommendations and their reasons above all.
-- **Period**: from that commit to now; with none, the last 30 days.
+- **Period**: the commits `<from>..main`, where `<from>` is the previous `metrics.json`'s `period.main`, the `main` commit that audit started at, so commits that landed while it ran are not lost; a `metrics.json` without that field: the previous audit's commit. Anything dated counts from `<from>`'s commit time to now. With no previous audit, the last 30 days. Note `git rev-parse main` now: it is this audit's `period.main`.
 - **Claim**: create `.scratch/outcome-audit-<YYYY-MM-DD>/` in `main`'s checkout (`git worktree list`, its first line) now. Until its `report.md` is committed it is the Claim, and `/next` lists it as probing. Already there with no committed `report.md`: another session is running an audit; stop and tell the owner. With a committed one: append `-2` (`-3`, ...).
 
 Done when: the period, the previous audit (or none) and the directory are written in chat.
@@ -80,7 +80,7 @@ Write two files in the directory.
 ```json
 {
   "date": "YYYY-MM-DD",
-  "period": { "from": "<ISO>", "to": "<ISO>" },
+  "period": { "from": "<ISO>", "to": "<ISO>", "main": "<sha of main when this audit started>" },
   "transcripts": { "device": "<code or null>", "from": "<ISO or null>", "to": "<ISO or null>", "projects": 0 },
   "features": [
     { "slug": "", "merged": "<ISO>", "route": "direct|inline|sdd", "merge": "", "plan": "", "execute": "", "kb": 0,
