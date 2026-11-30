@@ -1,6 +1,6 @@
 ---
 name: specs-review
-description: Run a Specs review before a Batch run, read the specs /drain would take together, fix what needs no Design decision, grill the owner on the rest, and estimate the run.
+description: Run a Specs review before a Batch run, read the specs /drain would take together, put every finding through the Disposition, grill the owner on what holds a Design decision, and estimate the run.
 disable-model-invocation: true
 ---
 
@@ -33,32 +33,36 @@ Open the file behind every finding and confirm the text is there; drop what does
 
 Done when: every finding was confirmed against its file.
 
-## 3. Fix
+## 3. Disposition
 
-Sort each finding by whether it needs a Design decision (`~/.claude/kit/CONTEXT.md`; `workflow.md` **When a grill applies**).
+Every finding goes through the Disposition of `~/.claude/kit/skills/triage.md` (**Previous report**, **The tree**, **Deciding "no Design decision"**, **Issues of branches 1 and 3**, **Default**, **處置**); it is not restated here. Before the tree, read the previous report: the body of the newest `[specs-review] reviewed:` commit (`git log -1 --format=%B --grep='^\[specs-review\] reviewed:' main`; none: skip), and leave out a finding whose Drop reason there still holds.
 
-- **No Design decision**, such as a stale sentence, the missing side of an `Overlaps:`, an old name left after a rename the specs already agree on: Self-applied (`triage.md`), with the prefix `[specs-review] <what>`.
-- **A Design decision**, such as which of two contradicting decisions stands, merging two specs, renaming a term: Triage (`triage.md`), in section 4.
+- **Self-applied**: a stale sentence, the missing side of an `Overlaps:`, an old name left after a rename the specs already agree on. Commit `[specs-review] self-applied: <what>`, the one-line reason in the body.
+- **Issue** (branch 1): a finding whose fix is in another repo.
+- **No lowest tier**: every finding that goes to Triage is asked on its own, never batched.
+- **Verdicts** Triage offers, and the **Default**, are section 4's.
 
 A relationship between two specs that section 4 may merge waits for that answer: a merge drops the lines naming each other.
 
 No finding at all, or none that needs a decision: say the specs are ready to drain, and go to section 5.
 
-Done when: every finding without a Design decision is committed, and the rest are listed for section 4.
+Done when: every finding has an outcome, and every Triage finding is listed for section 4.
 
 ## 4. Grill
 
-The Triage offers Grill only, so each Design decision is laid out and grilled straight away (`triage.md`), the costliest first. Write each round's answers straight into the specs, `CONTEXT.md` and ADRs, and commit them that round, `[specs-review] <what was decided>`. The owner accepts them from the diff: no `/to-spec`, and no owner review of the spec as in **The pipeline** step 2.
+The Triage offers **Grill (recommended, first)**, **Issue** and **Drop**, overriding `triage.md` **Default** and its Apply: the Design decisions are made now, while the owner is here, so the Batch run starts on specs that agree. Lay each finding out and ask as `triage.md` **Triage** says, the costliest first; one answered Grill is grilled straight away (`triage.md`), round by round. Write each round's answers straight into the specs, `CONTEXT.md` and ADRs, and commit them that round, `[specs-review] <what was decided>`. The owner accepts them from the diff: no `/to-spec`, and no owner review of the spec as in **The pipeline** step 2.
+
+A spec whose finding was set aside as Issue or Drop stays in scope only if the owner says so; say in chat which it is, and leave it out of the `reviewed:` commit's slugs when it is out.
 
 **Merging two specs**, once the owner decides they are one piece of work: combine them as `workflow.md` **Spec and Plan** says; ask only the merged spec's `Merge:`. The deleted directory goes through the deletion rule there: list each decision's new home and get the owner's approval before deleting.
 
 Then say the specs are ready to drain.
 
-Done when: every Design decision is answered and committed.
+Done when: every Design decision is answered, and each Grill committed.
 
 ## 5. Estimate
 
-Redo section 1 if section 3 or 4 changed the scope or the order. Then record the review, with or without findings, so `drain` can tell which specs it covered: on `main`, `git commit --allow-empty --only -F -` (`--only` keeps whatever another session staged out of it), the message `[specs-review] reviewed: <the slugs now in scope, comma-separated>`.
+Redo section 1 if section 3 or 4 changed the scope or the order. Then record the review, with or without findings, so `drain` can tell which specs it covered: on `main`, `git commit --allow-empty --only -F -` (`--only` keeps whatever another session staged out of it), the message `[specs-review] reviewed: <the slugs now in scope, comma-separated>`, and as its body the `處置` section of `triage.md`: one line per finding, with its outcome (Self-applied with the commit short hash, Issue with number and URL, Grill with the commits it landed, Drop with the reason); no finding: the single line `無建議`. There is no report file, so the next Specs review reads these lines (section 3).
 
 In chat only; never written to a file. Estimate the run `drain` would make of the specs as they now stand, in section 1's order and groups (`drain` section 3, **Slots**).
 
@@ -79,4 +83,4 @@ Neither a Run record nor a past `/drain` session on this device: estimate from t
 
 Then say: `/clear` after this review and start `/drain` fresh, so the conducting session does not spend its context on the review.
 
-Done when: the `reviewed:` commit is on `main`, and the four estimates, each with its basis, are in chat.
+Done when: the `reviewed:` commit, its body carrying the `處置` lines, is on `main`, and the four estimates, each with its basis, are in chat.
