@@ -29,6 +29,8 @@ assert.deepStrictEqual(lines(run(['list', '--all'], T)), []);
 // The fixture.
 const enc = (p) => p.replace(/[^A-Za-z0-9-]/g, '-');
 const DIR = path.join(PROJECTS, enc(REPO));
+assert.ok(DIR.endsWith('-my-repo-v1-2'), DIR); // not only what enc() says
+fs.mkdirSync(path.join(PROJECTS, 'an-empty-project'), { recursive: true });
 const WT = path.join(PROJECTS, `${enc(REPO)}--claude-worktrees-alpha`);
 const ELSE = path.join(PROJECTS, enc(OTHER));
 const LOOKALIKE = path.join(PROJECTS, `${enc(REPO)}-2`); // another repo whose path starts the same

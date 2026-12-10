@@ -51,20 +51,23 @@ function main() {
   // oldest file first: of a message in several transcripts, the earlier session is the one that said it
   const age = new Map(files.map((f) => { try { return [f, fs.statSync(f).mtimeMs]; } catch { return [f, 0]; } }));
   for (const file of [...files].sort((x, y) => age.get(x) - age.get(y))) {
-    const records = T.read(file);
-    const asks = T.askIds(records);
-    for (const e of records) {
+    const asks = T.askIds(T.records(file)); // two streamed passes: a transcript can be too large to hold
+    for (const e of T.records(file)) {
       if (!e.timestamp || !inRange(e)) continue;
       const m = T.ownerMessage(e, asks);
       const key = m && `${e.timestamp}\t${m.text}`;
       if (m && !prompts.has(key)) prompts.set(key, { timestamp: e.timestamp, session: T.sessionId(file), m });
     }
     if (o.sub !== 'skills') continue;
-    for (const f of [file, ...T.subagents(file)])
-      for (const e of f === file ? records : T.records(f))
-        if (inRange(e)) for (const c of T.skillCalls(e)) calls.set(c.id ?? `${f}\t${calls.size}`, c.skill);
+    for (const f of [file, ...T.subagents(file)]) {
+      for (const e of T.records(f)) {
+        if (!inRange(e)) continue;
+        // a call with no id cannot be told from its copy: each one counts
+        for (const c of T.skillCalls(e)) calls.set(c.id ?? `${f}\t${calls.size}`, c.skill);
+      }
+    }
   }
-  const owner = [...prompts.values()].sort((x, y) => T.time(x) - T.time(y) || (x.timestamp < y.timestamp ? -1 : 1));
+  const owner = [...prompts.values()].sort((x, y) => T.time(x) - T.time(y));
   if (o.sub === 'prompts') return print(owner.map((p) => `${p.timestamp}\t${p.session}\t${T.promptLine(p.m)}`));
 
   const counts = new Map(); // `<owner|agent>\t<name>` → count

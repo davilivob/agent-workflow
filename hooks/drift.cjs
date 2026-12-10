@@ -433,8 +433,8 @@ function english(text) {
 function turnTexts(transcript) {
   const main = transcripts.tail(transcript).filter((e) => !e.isSidechain);
   return main.slice(main.findLastIndex(transcripts.startsTurn) + 1)
-    .flatMap((e) => (e.type === 'assistant' && Array.isArray(e.message?.content) ? e.message.content : []))
-    .filter((b) => b.type === 'text').map((b) => b.text);
+    .flatMap((e) => (e.type === 'assistant' && Array.isArray(e.message?.content) ? [...e.message.content].reverse() : [])) // one record's blocks last first, as this always read them
+    .filter((b) => b?.type === 'text').map((b) => b.text);
 }
 // The JSON that blocks the stop, or '' to let it end. Silent when anything cannot be read: a wrong block costs a turn.
 function stopNote(hook) {

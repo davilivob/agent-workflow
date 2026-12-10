@@ -146,7 +146,7 @@ function main() {
   if (!session) throw new Usage('no session id: pass --session <id> or set CLAUDE_CODE_SESSION_ID');
   if (!/^[\w-]+$/.test(session)) throw new Usage(`not a session id: ${session}`);
   const transcript = transcripts.find(session);
-  if (!transcript) throw new Usage(`no transcript for session ${session} under ${path.join(os.homedir(), '.claude', 'projects')}`);
+  if (!transcript) throw new Usage(`no transcript for session ${session} under ${transcripts.projects()}`);
   const records = transcripts.read(transcript);
 
   if (o.prompts) {

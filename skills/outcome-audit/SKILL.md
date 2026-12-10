@@ -49,7 +49,7 @@ Read on this device only; another device's transcripts are out of reach, and the
 - **How**: from those commands' output alone; never write a script that reads transcripts, and never read a transcript whole, they run to gigabytes. `prompts` prints each Owner message (`~/.claude/kit/CONTEXT.md`) once, oldest first, with its timestamp and session id, cut to 80 characters (`(answer)` before an answer, a slash command as `/<name> <args>`); open that session's transcript around a line only when 80 characters cannot tell. `skills` prints how often each skill was called, `owner` for the owner's slash commands and `agent` for the agent's Skill calls, subagents' included. A name with `:` is a plugin's.
 - **Corrections**: Owner messages that correct what the agent did or understood. Each with its session, date, a short quote and what was misread; then grouped by the kind of thing misread.
 
-Write in chat the device (its Device code, `~/.claude/device`), the projects read, and the span the transcripts cover (oldest to newest record read). No transcripts: say so; the corrections and section 5 are then "not seen".
+Write in chat the device (its Device code, `~/.claude/device`), the projects read (the distinct directories of `list`'s paths), and the span the transcripts cover (the first and last timestamp `prompts` printed). No transcripts: say so; the corrections and section 5 are then "not seen".
 
 Done when: the coverage is in chat and every correction found carries its session and quote.
 
