@@ -54,7 +54,7 @@ Commit the report and what the skill adds beside it as `workflow.md` **Commits**
 
 **Disposition**: only for a report whose 處置 is `待處置`. It is done when the owner picks the report from `/next` (**Awaiting disposition**), in that session, never by the run that wrote it, as `~/.claude/kit/skills/triage.md` **Disposition** says; this section adds only what is the probe's own:
 
-- **Previous report**: the newest committed `report.md` of the same skill, found by the `[<slug>] report:` commits whose slug starts with `<skill>-` (`soak-tune-` or `ux-probe-`), not counting this one (none: skip).
+- **Previous report**: the newest committed `report.md` of the same skill, found by the `[<slug>] report:` commits whose slug starts with `<skill>-` (`soak-tune-` or `ux-probe-`), not counting this one, read as it stands on `main`, its filled 處置 included (none: skip).
 - **Lowest tier**: recommendations with confidence `low`.
 - **Self-applied** happens in this session, commits `[<slug>] self-applied: <what>`.
 - **Triage** offers Apply, Grill, Issue, Drop.
