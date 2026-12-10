@@ -1,0 +1,2 @@
+{ "date": "2026-12-10", "rule_layer": { "files": 35, "characters": 207887 },
+  "findings": { "A": 0, "B": 1, "C": 0, "D": 0 }, "self_applied": 1, "triage": 0, "issue": 0 }
