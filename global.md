@@ -15,6 +15,17 @@ True in every project on every device.
 - Commit your own changes without asking: one commit per logical change, made before reporting the work as done. `git commit` always takes paths (`git commit <paths> -F -`), never relies on the index: other sessions share it.
 - Production writes and SSH belong to the owner. Hand the command over; never run it.
 - Python itself and its packages go through uv only: never the system's, Homebrew's or miniforge's Python, never `pip install`. Run a script with `uv run --no-project --with <packages> python <file>`; a new script declares its dependencies in a PEP 723 header and is run with `uv run <file>`.
+- **Subagent model**: when you dispatch an agent (the Agent tool, or `agent()` in a Workflow script where it takes them), set its model and effort from this table instead of leaving them to inherit the session's. A fork always inherits; a skill that sets its own (superpowers' `subagent-driven-development`) follows its own.
+
+  | Task | Model | Effort |
+  | --- | --- | --- |
+  | Find and read: search files, read docs, sum up transcripts | haiku | low |
+  | Check: dry-run a rule, check a fact, run a command and report, a small change fully specified | sonnet | medium |
+  | Review: Standards or Spec review, adversarial verification | sonnet | high |
+  | Review of a diff that touches design, security or concurrency | opus | high |
+  | Implement and judge: multi-file change, debugging, design judgment | opus | high |
+
+  Fable only when the owner asks for it, or to re-dispatch a task an Opus agent failed for lack of reasoning.
 - Pushes follow the repo's **Push policy**, the `Push:` line under `## Sync` in its `docs/agents/project.md` (missing, unreadable or any other value: `ask`):
   - `ask`: push on your own initiative, without offering or asking first: the Guard asks the owner at every push, and that prompt is their consent and the only question (the Deploy paths question in `workflow.md` aside). Push when you report work as done and `main` has commits its upstream lacks, and when the session opens with a Drift report of `main` ahead.
   - `auto`: push `main` right after each commit on it, without offering and without waiting to report (a Batch run instead pushes once, at its end, as `/drain` says); the Guard lets a push of `main` from `main` through. Any other push is as under `ask`.
