@@ -8,6 +8,10 @@ The owner's agent workflow: the rules, templates and skills every project and de
 The one person who decides designs, reviews specs, and alone runs production writes and SSH — and `git push` where the project's Push policy is `owner`. Elsewhere an agent may push; under `ask` every push waits for the owner's consent at the Guard's prompt.
 _Avoid_: user, maintainer
 
+**Owner message**:
+What the owner said in a session: a typed message, an answer to a question the agent asked, or a slash command. What the system puts into the conversation (a task notification, another session's report, a hook's output) is not one.
+_Avoid_: prompt, user message
+
 **Template**:
 A file in `templates/` that `/sync-workflow` copies into a repo; `workflow.md` is carried verbatim under a `Template: <sha>` line naming the last kit commit that changed it.
 
