@@ -17,6 +17,7 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const { execFile } = require('child_process');
+const transcripts = require('../lib/transcript.cjs');
 
 const FETCH_TIMEOUT = 15000;
 const SESSION_DEADLINE = 25000; // under the 30 s hook timeout setup.sh registers: a killed hook would print nothing
@@ -276,28 +277,11 @@ let input = {}; // the hook JSON, read by session(), --prompt, --tool and --stop
 // Past the threshold, one step per COMPACT_STEP tokens; the agent is told once per step, so the step told is kept per session.
 const COMPACT_AT = 150000;
 const COMPACT_STEP = 50000; // /drain's Context limit (200k) must stay one of these steps: the line names only the step, so change both together
-const TRANSCRIPT_TAIL = 1 << 20;
 const COMPACT_STATE = path.join(os.homedir(), '.claude', 'compact-state.json');
-// shortcut: only the last TRANSCRIPT_TAIL bytes, so a line further back reads as none; widen it if that shows.
-function transcriptTail(transcript) {
-  const fd = fs.openSync(transcript, 'r');
-  try {
-    const { size } = fs.fstatSync(fd);
-    const tail = Buffer.alloc(Math.min(size, TRANSCRIPT_TAIL));
-    fs.readSync(fd, tail, 0, tail.length, size - tail.length);
-    return tail.toString('utf8').split('\n'); // the first line may be cut: it fails JSON.parse and is skipped
-  } finally { fs.closeSync(fd); }
-}
+// The Context size of the main thread's last model call within the transcript's tail, or null.
 function contextSize(transcript) {
-  const lines = transcriptTail(transcript);
-  for (let i = lines.length - 1; i >= 0; i--) {
-    if (!lines[i].includes('"usage"')) continue;
-    let e;
-    try { e = JSON.parse(lines[i]); } catch { continue; }
-    const u = e.type === 'assistant' && !e.isSidechain && e.message?.usage;
-    if (u) return (u.input_tokens || 0) + (u.cache_read_input_tokens || 0) + (u.cache_creation_input_tokens || 0);
-  }
-  return null;
+  const u = transcripts.tail(transcript).findLast((e) => e.type === 'assistant' && !e.isSidechain && e.message?.usage)?.message.usage;
+  return u ? transcripts.contextSize(u) : null;
 }
 // The line for the agent when the Context size enters a step not told yet; '' otherwise.
 // Silent, not Unknown, when anything cannot be read: a reminder, not a check, and it would repeat at every prompt and Bash call.
@@ -447,17 +431,10 @@ function english(text) {
 }
 // The agent's text this turn: its assistant entries after the owner's last prompt (a tool result is not one).
 function turnTexts(transcript) {
-  const lines = transcriptTail(transcript);
-  const texts = [];
-  for (let i = lines.length - 1; i >= 0; i--) {
-    let e;
-    try { e = JSON.parse(lines[i]); } catch { continue; }
-    if (e.isSidechain) continue;
-    const c = e.message?.content;
-    if (e.type === 'user' && !e.isMeta && !(Array.isArray(c) && c.some((b) => b.type === 'tool_result'))) break;
-    if (e.type === 'assistant' && Array.isArray(c)) for (const b of c) if (b.type === 'text') texts.unshift(b.text);
-  }
-  return texts;
+  const main = transcripts.tail(transcript).filter((e) => !e.isSidechain);
+  return main.slice(main.findLastIndex(transcripts.startsTurn) + 1)
+    .flatMap((e) => (e.type === 'assistant' && Array.isArray(e.message?.content) ? e.message.content : []))
+    .filter((b) => b.type === 'text').map((b) => b.text);
 }
 // The JSON that blocks the stop, or '' to let it end. Silent when anything cannot be read: a wrong block costs a turn.
 function stopNote(hook) {

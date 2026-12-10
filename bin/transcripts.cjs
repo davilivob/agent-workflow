@@ -1,0 +1,81 @@
+#!/usr/bin/env node
+// The transcripts command: what the sessions on this device said and called, for a skill to read without opening a transcript.
+//   transcripts list      one top-level transcript path per line
+//   transcripts prompts   one Owner message per line, oldest first: <timestamp>\t<session id>\t<text cut to 80 characters>
+//                         (`(answer) ` before an AskUserQuestion answer, a slash command as `/<name> <args>`)
+//   transcripts skills    one line per skill and caller, most called first: <count>\t<owner|agent>\t<name>
+//                         owner: a slash command the owner sent; agent: a Skill tool call, subagents' included
+//   --repo <path>   that repo's main checkout (default: the repo the command runs in) and its worktrees
+//   --all           every project on this device
+//   --since <ISO>   only transcripts modified since then, and only their records from then on
+// A message or call a resumed or forked session copied from an earlier one counts once.
+const fs = require('fs');
+const { execFileSync } = require('child_process');
+const T = require('../lib/transcript.cjs');
+
+class Usage extends Error {}
+
+function parseArgs(argv) {
+  const o = { sub: argv[0] };
+  if (!['list', 'prompts', 'skills'].includes(o.sub)) throw new Usage('usage: transcripts <list|prompts|skills> [--repo <path> | --all] [--since <ISO date>]');
+  for (let i = 1; i < argv.length; i++) {
+    const a = argv[i];
+    if (a === '--all') { o.all = true; continue; }
+    if (a !== '--repo' && a !== '--since') throw new Usage(`unknown argument: ${a}`);
+    const v = argv[++i];
+    if (v === undefined) throw new Usage(`${a} needs a value`);
+    o[a.slice(2)] = v;
+  }
+  return o;
+}
+
+// The main checkout of the repo at dir: the first line of `git worktree list`.
+function mainCheckout(dir) {
+  let out;
+  try { out = execFileSync('git', ['-C', dir, 'worktree', 'list', '--porcelain'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }); }
+  catch { throw new Usage(`${dir} is not in a git repo: pass --repo <path> or --all`); }
+  return /^worktree (.*)$/m.exec(out)[1];
+}
+
+function main() {
+  const o = parseArgs(process.argv.slice(2));
+  const since = o.since === undefined ? null : Date.parse(o.since);
+  if (Number.isNaN(since)) throw new Usage(`--since is not a date: ${o.since}`);
+  const files = T.list({ repo: o.all ? null : mainCheckout(o.repo ?? process.cwd()), since });
+  const inRange = (e) => since == null || T.time(e) >= since;
+  const print = (lines) => process.stdout.write(lines.map((l) => `${l}\n`).join(''));
+  if (o.sub === 'list') return print(files);
+
+  const prompts = new Map(); // `<timestamp>\t<text>` → { timestamp, session, m }: the same one in a later transcript is a copy
+  const calls = new Map(); // tool_use id → skill
+  // oldest file first: of a message in several transcripts, the earlier session is the one that said it
+  const age = new Map(files.map((f) => { try { return [f, fs.statSync(f).mtimeMs]; } catch { return [f, 0]; } }));
+  for (const file of [...files].sort((x, y) => age.get(x) - age.get(y))) {
+    const records = T.read(file);
+    const asks = T.askIds(records);
+    for (const e of records) {
+      if (!e.timestamp || !inRange(e)) continue;
+      const m = T.ownerMessage(e, asks);
+      const key = m && `${e.timestamp}\t${m.text}`;
+      if (m && !prompts.has(key)) prompts.set(key, { timestamp: e.timestamp, session: T.sessionId(file), m });
+    }
+    if (o.sub !== 'skills') continue;
+    for (const f of [file, ...T.subagents(file)])
+      for (const e of f === file ? records : T.records(f))
+        if (inRange(e)) for (const c of T.skillCalls(e)) calls.set(c.id ?? `${f}\t${calls.size}`, c.skill);
+  }
+  const owner = [...prompts.values()].sort((x, y) => T.time(x) - T.time(y) || (x.timestamp < y.timestamp ? -1 : 1));
+  if (o.sub === 'prompts') return print(owner.map((p) => `${p.timestamp}\t${p.session}\t${T.promptLine(p.m)}`));
+
+  const counts = new Map(); // `<owner|agent>\t<name>` → count
+  const count = (k) => counts.set(k, (counts.get(k) || 0) + 1);
+  for (const p of owner) if (p.m.kind === 'command') count(`owner\t${p.m.name}`);
+  for (const skill of calls.values()) count(`agent\t${skill}`);
+  return print([...counts].sort((x, y) => y[1] - x[1] || (x[0] < y[0] ? -1 : 1)).map(([k, n]) => `${n}\t${k}`));
+}
+
+try { main(); } catch (e) {
+  if (!(e instanceof Usage)) throw e;
+  process.stderr.write(`transcripts: ${e.message}\n`);
+  process.exitCode = 1;
+}

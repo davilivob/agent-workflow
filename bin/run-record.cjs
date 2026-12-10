@@ -9,6 +9,8 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const { execFileSync } = require('child_process');
+const transcripts = require('../lib/transcript.cjs');
+const { time } = transcripts;
 
 const DASH = '—';
 const SYNTHETIC = '<synthetic>';
@@ -17,15 +19,6 @@ const NO_TOKENS = { input: null, output: null, cacheRead: null, cacheWrite: null
 
 class Usage extends Error {}
 
-function readJsonl(file) {
-  const out = [];
-  for (const line of fs.readFileSync(file, 'utf8').split('\n')) {
-    try { const e = JSON.parse(line); if (e && typeof e === 'object') out.push(e); } catch {}
-  }
-  return out;
-}
-
-const time = (e) => Date.parse(e.timestamp); // NaN without one
 const iso = (ms) => (ms == null ? DASH : new Date(ms).toISOString().replace(/\.\d{3}Z$/, 'Z'));
 const distinct = (xs) => [...new Set(xs.filter((x) => x != null && x !== ''))];
 
@@ -38,8 +31,7 @@ function measure(records) {
   for (const e of records) {
     const u = e.message?.usage;
     if (!u) continue;
-    // same as contextSize() in hooks/drift.cjs: change both together
-    const ctx = (u.input_tokens || 0) + (u.cache_read_input_tokens || 0) + (u.cache_creation_input_tokens || 0);
+    const ctx = transcripts.contextSize(u);
     // <synthetic>: a record Claude Code writes itself, with zero usage: no model and no Context size
     if (e.type === 'assistant' && e.message.model !== SYNTHETIC) { ctxStart ??= ctx; ctxEnd = ctx; }
     const id = e.message.id;
@@ -60,15 +52,13 @@ function measure(records) {
 }
 
 // Every subagent of the session whose first record is at or after `since` (null: all), oldest first.
-function loadSubagents(dir, since) {
-  let files;
-  try { files = fs.readdirSync(dir).filter((f) => /^agent-.+\.jsonl$/.test(f)); } catch { return []; }
+function loadSubagents(transcript, since) {
   const subs = [];
-  for (const f of files) {
-    const id = f.slice('agent-'.length, -'.jsonl'.length);
+  for (const file of transcripts.subagents(transcript)) {
+    const id = path.basename(file, '.jsonl').slice('agent-'.length);
     let meta = null;
-    try { meta = JSON.parse(fs.readFileSync(path.join(dir, `agent-${id}.meta.json`), 'utf8')); } catch {}
-    const records = readJsonl(path.join(dir, f));
+    try { meta = JSON.parse(fs.readFileSync(path.join(path.dirname(file), `agent-${id}.meta.json`), 'utf8')); } catch {}
+    const records = transcripts.read(file);
     const measured = measure(records);
     if (since != null && !(measured.start >= since)) continue;
     subs.push({ id, meta, records, start: measured.start, end: measured.end, measured });
@@ -142,40 +132,6 @@ function parseArgs(argv) {
   return o;
 }
 
-function findTranscript(id) {
-  const projects = path.join(os.homedir(), '.claude', 'projects');
-  let dirs = [];
-  try { dirs = fs.readdirSync(projects); } catch {}
-  for (const d of dirs) {
-    const file = path.join(projects, d, `${id}.jsonl`);
-    if (fs.existsSync(file)) return file;
-  }
-  return null;
-}
-
-const flat = (x) => x.replace(/\s+/g, ' ').trim();
-
-// One --prompts line for an owner record: a typed message, an AskUserQuestion answer (`asks`: its tool_use ids) or a slash command.
-function ownerText(e, asks) {
-  if (e.type !== 'user' || e.isSidechain || e.isMeta) return null;
-  const c = e.message?.content;
-  const answer = Array.isArray(c) ? c.find((b) => b?.type === 'tool_result' && asks.has(b.tool_use_id)) : null;
-  if (answer) {
-    const r = answer.content;
-    return `(answer) ${flat(typeof r === 'string' ? r : Array.isArray(r) ? r.filter((b) => b?.type === 'text').map((b) => b.text).join(' ') : '').slice(0, 80)}`;
-  }
-  const text = typeof c === 'string' ? c : Array.isArray(c) ? c.find((b) => b?.type === 'text')?.text : null;
-  if (typeof text !== 'string') return null;
-  const t = flat(text);
-  if (t.startsWith('<command-')) {
-    const name = /<command-name>([\s\S]*?)<\/command-name>/.exec(text)?.[1];
-    const args = /<command-args>([\s\S]*?)<\/command-args>/.exec(text)?.[1] ?? '';
-    if (name) return flat(`/${flat(name).replace(/^\//, '')} ${args}`).slice(0, 80);
-  }
-  // shortcut: any other owner message starting with "<" is hidden; match on something else if that bites
-  return t && !t.startsWith('<') ? t.slice(0, 80) : null;
-}
-
 function readSpec(repo, slug) {
   let text;
   try { text = fs.readFileSync(path.join(repo, '.scratch', slug, 'spec.md'), 'utf8'); } catch { return null; }
@@ -189,14 +145,13 @@ function main() {
   const session = o.session ?? process.env.CLAUDE_CODE_SESSION_ID;
   if (!session) throw new Usage('no session id: pass --session <id> or set CLAUDE_CODE_SESSION_ID');
   if (!/^[\w-]+$/.test(session)) throw new Usage(`not a session id: ${session}`);
-  const transcript = findTranscript(session);
+  const transcript = transcripts.find(session);
   if (!transcript) throw new Usage(`no transcript for session ${session} under ${path.join(os.homedir(), '.claude', 'projects')}`);
-  const records = readJsonl(transcript);
+  const records = transcripts.read(transcript);
 
   if (o.prompts) {
-    const asks = new Set(records.filter((e) => e.type === 'assistant' && !e.isSidechain && Array.isArray(e.message?.content))
-      .flatMap((e) => e.message.content).filter((b) => b?.type === 'tool_use' && b.name === 'AskUserQuestion').map((b) => b.id));
-    for (const e of records) { const t = ownerText(e, asks); if (t !== null && e.timestamp) process.stdout.write(`${e.timestamp}\t${t}\n`); }
+    const asks = transcripts.askIds(records);
+    for (const e of records) { const m = transcripts.ownerMessage(e, asks); if (m && e.timestamp) process.stdout.write(`${e.timestamp}\t${transcripts.promptLine(m)}\n`); }
     return 0;
   }
   if (!ROUTES[o.route]) throw new Usage(`--route must be one of ${Object.keys(ROUTES).join(', ')}`);
@@ -222,7 +177,7 @@ function main() {
   const main = records.filter((e) => !e.isSidechain && inRange(e));
   const m = measure(main);
   const cmds = commands(main);
-  const subs = loadSubagents(path.join(path.dirname(transcript), session, 'subagents'), since);
+  const subs = loadSubagents(transcript, since);
   const subRow = (step, s) => ({ step, by: `subagent: ${s.meta?.description || DASH}`, m: s.measured, agentType: s.meta?.agentType });
   const latestEnd = (xs) => { const ends = xs.map((x) => x.end).filter((x) => x != null); return ends.length ? Math.max(...ends) : null; };
   const vmRows = (slug, by, E) => {
