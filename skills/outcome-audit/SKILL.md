@@ -10,7 +10,7 @@ An **Outcome audit** (`~/.claude/kit/CONTEXT.md`) looks back over what this repo
 
 ## 1. Period and Claim
 
-- **Previous audit**: `git log main -1 --grep='^\[outcome-audit\] report:' --format='%H %cI'`. Only `report:` at a line's start counts: other `[outcome-audit]` commits belong to the spec that built this skill, and a commit about the skill may quote the prefix mid-line. The Drift hook (`hooks/drift.cjs`, `outcomeNote`) dates the last audit by the same match: change both together. Read that commit's `report.md` and `metrics.json` (`git show --name-only <sha>` lists them, `git show <sha>:<path>` reads them), the dropped recommendations and their reasons above all.
+- **Previous audit**: `git log main -1 --grep='^\[outcome-audit\] report:' --format='%H %cI'`. Only `report:` at a line's start counts: other `[outcome-audit]` commits belong to the spec that built this skill, and a commit about the skill may quote the prefix mid-line. The Drift hook (`hooks/drift.cjs`, `outcomeNote`) dates the last audit by the same match: change both together. Read that commit's `report.md` and `metrics.json` (`git show --name-only <sha>` lists them, `git show <sha>:<path>` reads them), above all the dropped recommendations with their reasons, and those its 處置 sent to an Issue.
 - **Period**: the commits `<from>..main`, where `<from>` is the previous `metrics.json`'s `period.main`, the `main` commit that audit started at, so commits that landed while it ran are not lost; a `metrics.json` without that field: the previous audit's commit. Anything dated counts from `<from>`'s commit time to now. With no previous audit, the last 30 days. Note `git rev-parse main` now: it is this audit's `period.main`.
 - **Claim**: create `.scratch/outcome-audit-<YYYY-MM-DD>/` in `main`'s checkout (`git worktree list`, its first line) now. Until its `report.md` is committed it is the Claim, and `/next` lists it as probing. Already there with no committed `report.md`: another session is running an audit; stop and tell the owner. With a committed one: append `-2` (`-3`, ...).
 
@@ -98,7 +98,7 @@ Done when: both files are written and every figure in `report.md` matches `metri
 
 ## 7. Disposition
 
-Draw every recommendation from sections 3 to 5, each drafted in full: the exact change and the file it lands in. Every one goes through the Disposition of `~/.claude/kit/skills/triage.md` (**Previous report**, **The tree**, **Deciding "no Design decision"**, **Issues of branches 1 and 3**, **Default**, **Lowest tier**, **處置**); it is not restated here. The previous report's Drops are already read in section 1: leave out one whose reason still holds.
+Draw every recommendation from sections 3 to 5, each drafted in full: the exact change and the file it lands in. Every one goes through the Disposition of `~/.claude/kit/skills/triage.md` (**Previous report**, **The tree**, **Deciding "no Design decision"**, **Issues of branches 1 and 3**, **Default**, **Lowest tier**, **處置**); it is not restated here. The previous report's Drops and Issues are already read in section 1: leave them out as `triage.md` **Previous report** says.
 
 - **Where it lands**, by when it is read: every project and every session, `global.md`; the pipeline, `workflow.md`; one skill, that skill; this repo only, `project.md`; a tool that misled, `docs/silent-failures.md`. `global.md`, `workflow.md` and the kit's skills are the kit's.
 - **Every project**: look on purpose for what holds beyond this repo; each such recommendation is an Issue to the kit (the tree's branch 1).

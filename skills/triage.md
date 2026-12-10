@@ -6,7 +6,7 @@ How a skill handles the items it puts before the owner: findings of an audit or 
 
 Every skill whose report carries findings or recommendations ends with one Disposition, its outcomes written into that report. An Issue picked from `/next` gets a Triage, not a Disposition.
 
-**Previous report**: before the tree, read the previous report of the same skill (each skill says where it is); leave out an item whose Drop reason there still holds.
+**Previous report**: before the tree, read the previous report of the same skill (each skill says where it is); leave out an item whose Drop reason there still holds, and an item its 處置 sent to an Issue that is still open. Read which are open in one listing per repo those Issues were filed in, through that repo's Channel (`workflow.md` **Issues**), and match the numbers in 處置 against it; an Issue whose state is Unknown counts as open, so an unattended run offline raises nothing twice. An item whose Issue has closed is no longer left out: found again, it is raised again.
 
 **The tree**: each item takes the first branch that fits.
 

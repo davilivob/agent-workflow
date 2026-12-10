@@ -8,7 +8,7 @@ disable-model-invocation: true
 
 ## 1. Previous report and Claim
 
-- **Previous report**: `git log main -1 --grep='^\[arch-audit\] report:' --format=%H`; `git show --name-only <sha>` lists its `report.md`, `git show <sha>:<path>` reads it. Hand the sub-agent that walks the codebase each candidate the report's 處置 dropped, with its reason: it leaves out one whose reason still holds. None: say so.
+- **Previous report**: `git log main -1 --grep='^\[arch-audit\] report:' --format=%H`; `git show --name-only <sha>` lists its `report.md`, `git show <sha>:<path>` reads it. Hand the sub-agent that walks the codebase each candidate the report's 處置 dropped, with its reason, and each it sent to an Issue still open (`triage.md` **Previous report**): it leaves out a dropped one whose reason still holds, and every one whose Issue is open. None: say so.
 - **Claim**: create `.scratch/arch-audit-<YYYY-MM-DD>/` in `main`'s checkout (`git worktree list`, its first line) before exploring. Until its `report.md` is committed it is the Claim, and `/next` lists it as probing. Already there with no committed `report.md`: another session is running one; stop and tell the owner. With a committed one: append `-2` (`-3`, ...).
 
 Done when: the previous report (or none) and the directory are written in chat.
@@ -21,7 +21,7 @@ Done when: the HTML is open and its absolute path is in chat.
 
 ## 3. Disposition
 
-Every candidate goes through the Disposition of `~/.claude/kit/skills/triage.md` (**The tree**, **Issues of branches 1 and 3**, **Default**, **Lowest tier**, **處置**); it is not restated here. The previous report's Drops are already read in section 1: leave out one whose reason still holds, even if the exploration raised it again.
+Every candidate goes through the Disposition of `~/.claude/kit/skills/triage.md` (**The tree**, **Issues of branches 1 and 3**, **Default**, **Lowest tier**, **處置**); it is not restated here. The previous report's Drops and open Issues are already read in section 1: leave them out as `triage.md` **Previous report** says, even if the exploration raised them again.
 
 - **Every candidate holds a Design decision**: the interface of the deepened module is decided with the owner, and where a seam goes changes the cost of every later change. So only branch 1 (a candidate in another repo: an Issue there) or Triage applies, never Self-applied.
 - **Verdicts** Triage offers: Grill, Issue, Drop; no Apply, since a deepening is never settled by one answer. Recommended Issue, Grill second (the **Default**).

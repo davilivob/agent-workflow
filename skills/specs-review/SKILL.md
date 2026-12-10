@@ -35,7 +35,7 @@ Done when: every finding was confirmed against its file.
 
 ## 3. Disposition
 
-Every finding goes through the Disposition of `~/.claude/kit/skills/triage.md` (**Previous report**, **The tree**, **Deciding "no Design decision"**, **Issues of branches 1 and 3**, **Default**, **處置**); it is not restated here. Before the tree, read the previous report: the body of the newest `[specs-review] reviewed:` commit (`git log -1 --format=%B --grep='^\[specs-review\] reviewed:' main`; none: skip), and leave out a finding whose Drop reason there still holds.
+Every finding goes through the Disposition of `~/.claude/kit/skills/triage.md` (**Previous report**, **The tree**, **Deciding "no Design decision"**, **Issues of branches 1 and 3**, **Default**, **處置**); it is not restated here. Before the tree, read the previous report: the body of the newest `[specs-review] reviewed:` commit (`git log -1 --format=%B --grep='^\[specs-review\] reviewed:' main`; none: skip), and leave out a finding as `triage.md` **Previous report** says: its Drop reason still holds, or its Issue is still open.
 
 - **Self-applied**: a stale sentence, the missing side of an `Overlaps:`, an old name left after a rename the specs already agree on. Commit `[specs-review] self-applied: <what>`, the one-line reason in the body.
 - **Issue** (branch 1): a finding whose fix is in another repo.
