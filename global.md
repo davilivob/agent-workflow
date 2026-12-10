@@ -21,7 +21,8 @@ True in every project on every device.
   | --- | --- | --- |
   | Find and read: search files, read docs, sum up transcripts | haiku | low |
   | Check: dry-run a rule, check a fact, run a command and report, a small change fully specified | sonnet | medium |
-  | Review: Standards or Spec review, adversarial verification | sonnet | high; opus, high when the diff touches design, security or concurrency |
+  | Review: Standards or Spec review, adversarial verification | sonnet | high |
+  | Review of a diff that touches design, security or concurrency | opus | high |
   | Implement and judge: multi-file change, debugging, design judgment | opus | high |
 
   Fable only when the owner asks for it, or to re-dispatch a task an Opus agent failed for lack of reasoning.
