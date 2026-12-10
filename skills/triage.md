@@ -36,7 +36,7 @@ Every skill whose report carries findings or recommendations ends with one Dispo
 
 Change nothing an item would touch until the owner has given its verdict.
 
-**Lay out** each item in full, in plain words: what it says or what was found, and where (the file and its text, or the Issue's URL); why; what it would touch; and the recommended verdict, with a one-line reason that also names any conflict with a rule here or another item. Where the recommended verdict is Issue, the item is the Issue's draft, made as section 2 of `~/.claude/kit/skills/send-issue/SKILL.md` says: its title and full body exactly as they would be sent.
+**Lay out** each item in full, in plain words: what it says or what was found, and where (the file and its text, or the Issue's URL); why; what it would touch; and the recommended verdict, with a one-line reason that also names any conflict with a rule here or another item. Where the recommended verdict is Issue, the item is the Issue's draft, made as section 2 of `~/.claude/kit/skills/send-issue/SKILL.md` says: its title and full body exactly as they would be sent. A layout to decide is drawn as `workflow.md` **Draw the screen first** says.
 
 **Ask** with `AskUserQuestion`: one question per item, offering only the verdicts the skill offers, the recommended one first; at most four questions per call, the rest in the next call. A skill that offers a single verdict asks no question (`AskUserQuestion` needs two options at least): it lays the item out and goes straight into that verdict.
 
