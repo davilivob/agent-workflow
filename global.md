@@ -15,7 +15,7 @@ True in every project on every device.
 - Production writes and SSH belong to the owner. Hand the command over; never run it.
 - Python itself and its packages go through uv only: never the system's, Homebrew's or miniforge's Python, never `pip install`. Run a script with `uv run --no-project --with <packages> python <file>`; a new script declares its dependencies in a PEP 723 header and is run with `uv run <file>`.
 - Pushes follow the repo's **Push policy**, the `Push:` line under `## Sync` in its `docs/agents/project.md` (missing, unreadable or any other value: `ask`):
-  - `ask`: push on your own initiative, without offering or asking first: the Guard asks the owner at every push, and that prompt is their consent and the only question (the Deploy paths question in `workflow.md` aside). Push when you report work as done and `main` has commits its upstream lacks, and when the session opens with a Drift report of a branch ahead.
+  - `ask`: push on your own initiative, without offering or asking first: the Guard asks the owner at every push, and that prompt is their consent and the only question (the Deploy paths question in `workflow.md` aside). Push when you report work as done and `main` has commits its upstream lacks, and when the session opens with a Drift report of `main` ahead.
   - `auto`: push `main` right after each commit on it, without offering and without waiting to report (a Batch run instead pushes once, at its end, as `/drain` says); the Guard lets a push of `main` from `main` through. Any other push is as under `ask`.
   - `owner`: every push is the owner's, and the Guard denies it: hand the command over.
 
