@@ -8,7 +8,7 @@ A **Rule audit** (`~/.claude/kit/CONTEXT.md`) checks this repo's own rules, neve
 
 ## 1. Rule layer
 
-List the files, with their character counts. The Drift hook (`hooks/drift.cjs`, `inRuleLayer`) sizes the same list for its reminder: change both together.
+List the files, with their character counts. The Drift hook (`hooks/audit-due.cjs`, `inRuleLayer`) sizes the same list for its reminder: change both together.
 
 - Every `CLAUDE.md`, `AGENTS.md` and `CONTEXT.md` anywhere in the repo, outside `node_modules`, `.git` and `.claude/worktrees`.
 - Everything under `docs/agents/` except the files the kit carries in: `workflow.md`, `issue-tracker.md`, `domain.md`. `project.md` is this repo's own and is in, except the `## Dev server` section `/sync-workflow` appends from the kit's `templates/dev-server.md`.
