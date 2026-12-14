@@ -54,15 +54,21 @@ for d in "$KIT"/skills/*/; do
   [ "$(cd "$T/.claude/skills/$n" && pwd -P)" = "$(cd "$d" && pwd -P)" ] || fail "$n is not linked to the kit"
 done
 
-[ "$(grep -c 'kit/hooks/guard.cjs' "$T/.claude/settings.json")" = 3 ] || fail "Guard not registered exactly once per matcher"
-grep -q '"Edit|Write|NotebookEdit"' "$T/.claude/settings.json" || fail "Guard lacks the Edit matcher"
+LIST="$KIT/hooks/hook-list.json"
+N=$("$NODE" -e 'console.log(JSON.parse(require("fs").readFileSync(process.argv[1], "utf8")).length)' "$LIST")
+hookname() { "$NODE" -e 'console.log(JSON.parse(require("fs").readFileSync(process.argv[1], "utf8"))[process.argv[2]].name)' "$LIST" "$1"; }
+# hook <i> count|drop: settings.json entries equal to list entry <i> as setup.sh installs it: count them, or remove them.
+hook() { "$NODE" -e '
+const fs = require("fs"); const [list, file, i, op] = process.argv.slice(1);
+const h = JSON.parse(fs.readFileSync(list, "utf8"))[i]; const s = JSON.parse(fs.readFileSync(file, "utf8"));
+const want = JSON.stringify({ ...(h.matcher && { matcher: h.matcher }), hooks: [{ type: "command", command: h.command, ...(h.timeout && { timeout: h.timeout }) }] });
+const mine = (e) => JSON.stringify(e) === want;
+if (op === "count") console.log((s.hooks?.[h.event] ?? []).filter(mine).length);
+else { s.hooks[h.event] = s.hooks[h.event].filter((e) => !mine(e)); fs.writeFileSync(file, JSON.stringify(s)); }' "$LIST" "$T/.claude/settings.json" "$1" "$2"; }
+once() { i=0; while [ "$i" -lt "$N" ]; do [ "$(hook "$i" count)" = 1 ] || fail "$1: the $(hookname "$i") is not installed exactly once"; i=$((i + 1)); done; }
+once "two runs"
 grep -q '"keep-me"' "$T/.claude/settings.json" || fail "existing settings key lost"
 grep -q 'echo mine' "$T/.claude/settings.json" || fail "existing hook lost"
-[ "$(grep -c 'kit/hooks/drift.cjs.* --session"' "$T/.claude/settings.json")" = 1 ] || fail "Drift check hook not registered exactly once"
-[ "$(grep -c 'kit/hooks/drift.cjs.* --prompt"' "$T/.claude/settings.json")" = 1 ] || fail "Session title reminder hook not registered exactly once"
-[ "$(grep -c 'kit/hooks/drift.cjs.* --tool"' "$T/.claude/settings.json")" = 1 ] || fail "Context size hook not registered exactly once"
-[ "$(grep -c 'kit/hooks/drift.cjs.* --stop"' "$T/.claude/settings.json")" = 1 ] || fail "Language check hook not registered exactly once"
-grep -q '"startup|resume|clear"' "$T/.claude/settings.json" || fail "Drift check hook lacks its matcher"
 grep -q 'echo my-start' "$T/.claude/settings.json" || fail "existing SessionStart hook lost"
 grep -q '"language": "Traditional Chinese (繁體中文, never Simplified); code' "$T/.claude/settings.json" || fail "language not set intact"
 
@@ -72,44 +78,35 @@ const fs = require("fs"); const f = process.argv[1]; const s = JSON.parse(fs.rea
 delete s.language; fs.writeFileSync(f, JSON.stringify(s));' "$T/.claude/settings.json"
 HOME="$T" sh "$KIT/setup.sh" | grep -q 'Guard hook' && fail "full Guard reinstalled"
 grep -q '繁體中文' "$T/.claude/settings.json" || fail "language not added to a full Guard install"
-[ "$(grep -c 'kit/hooks/guard.cjs' "$T/.claude/settings.json")" = 3 ] || fail "language re-run touched the Guard"
+once "a language re-run"
 
-# A device with the Guard and language but no Drift check gains just the Drift check.
+# An empty settings.json gains every hook in the list, once.
+cp "$T/.claude/settings.json" "$T/kept-settings"; echo '{}' > "$T/.claude/settings.json"
+HOME="$T" sh "$KIT/setup.sh" >/dev/null; HOME="$T" sh "$KIT/setup.sh" >/dev/null
+once "an empty settings.json"
+cp "$T/kept-settings" "$T/.claude/settings.json"
+
+# Each hook in the list, gone from a device: --check names it as the list does, and setup.sh re-adds just that one.
+i=0
+while [ "$i" -lt "$N" ]; do
+  h=$(hookname "$i"); hook "$i" drop
+  rc=0; out=$(HOME="$T" sh "$KIT/setup.sh" --check) || rc=$?
+  [ "$rc" = 1 ] || fail "--check exit $rc without the $h, want 1"
+  case "$out" in *"lacks the $h") ;; *) fail "--check did not name the missing $h: $out" ;; esac
+  out=$(HOME="$T" sh "$KIT/setup.sh")
+  case "$out" in "installed the $h in "*) ;; *) fail "re-adding the $h printed: $out" ;; esac
+  [ "$(echo "$out" | wc -l | tr -d ' ')" = 1 ] || fail "re-adding the $h installed more: $out"
+  once "after re-adding the $h"
+  i=$((i + 1))
+done
+
+# An older install whose Drift check entry has another matcher is not given a second one.
 "$NODE" -e '
 const fs = require("fs"); const f = process.argv[1]; const s = JSON.parse(fs.readFileSync(f, "utf8"));
-s.hooks.SessionStart = s.hooks.SessionStart.filter((e) => !JSON.stringify(e).includes("drift.cjs")); fs.writeFileSync(f, JSON.stringify(s));' "$T/.claude/settings.json"
-out=$(HOME="$T" sh "$KIT/setup.sh")
-echo "$out" | grep -q 'Drift check hook' || fail "missing Drift check not reported"
-echo "$out" | grep -q 'Guard hook' && fail "Drift check upgrade reinstalled the Guard"
-[ "$(grep -c 'kit/hooks/drift.cjs.* --session"' "$T/.claude/settings.json")" = 1 ] || fail "Drift check not re-added exactly once"
-echo "$out" | grep -q 'Session title reminder hook' && fail "Drift check upgrade reinstalled the Session title reminder hook"
-
-# A device without the Session title reminder hook gains just that.
-"$NODE" -e '
-const fs = require("fs"); const f = process.argv[1]; const s = JSON.parse(fs.readFileSync(f, "utf8"));
-delete s.hooks.UserPromptSubmit; fs.writeFileSync(f, JSON.stringify(s));' "$T/.claude/settings.json"
-out=$(HOME="$T" sh "$KIT/setup.sh")
-echo "$out" | grep -q 'installed the Session title reminder hook' || fail "missing Session title reminder hook not reported"
-echo "$out" | grep -q 'Drift check hook' && fail "Session title upgrade reinstalled the Drift check"
-[ "$(grep -c 'kit/hooks/drift.cjs.* --prompt"' "$T/.claude/settings.json")" = 1 ] || fail "Session title reminder hook not re-added exactly once"
-
-# A device without the Context size hook gains just that.
-"$NODE" -e '
-const fs = require("fs"); const f = process.argv[1]; const s = JSON.parse(fs.readFileSync(f, "utf8"));
-delete s.hooks.PostToolUse; fs.writeFileSync(f, JSON.stringify(s));' "$T/.claude/settings.json"
-out=$(HOME="$T" sh "$KIT/setup.sh")
-echo "$out" | grep -q 'installed the Context size hook' || fail "missing Context size hook not reported"
-echo "$out" | grep -q 'Session title reminder hook' && fail "Context size upgrade reinstalled the Session title reminder hook"
-[ "$(grep -c 'kit/hooks/drift.cjs.* --tool"' "$T/.claude/settings.json")" = 1 ] || fail "Context size hook not re-added exactly once"
-
-# A device without the Language check hook gains just that.
-"$NODE" -e '
-const fs = require("fs"); const f = process.argv[1]; const s = JSON.parse(fs.readFileSync(f, "utf8"));
-delete s.hooks.Stop; fs.writeFileSync(f, JSON.stringify(s));' "$T/.claude/settings.json"
-out=$(HOME="$T" sh "$KIT/setup.sh")
-echo "$out" | grep -q 'installed the Language check hook' || fail "missing Language check hook not reported"
-echo "$out" | grep -q 'Context size hook' && fail "Language check upgrade reinstalled the Context size hook"
-[ "$(grep -c 'kit/hooks/drift.cjs.* --stop"' "$T/.claude/settings.json")" = 1 ] || fail "Language check hook not re-added exactly once"
+for (const e of s.hooks.SessionStart) if (JSON.stringify(e).includes("drift.cjs")) e.matcher = "startup";
+fs.writeFileSync(f, JSON.stringify(s));' "$T/.claude/settings.json"
+HOME="$T" sh "$KIT/setup.sh" | grep -q 'Drift check hook' && fail "a Drift check entry with another matcher was installed again"
+[ "$(grep -c 'drift.cjs.* --session"' "$T/.claude/settings.json")" = 1 ] || fail "Drift check entry duplicated"
 
 # A language the owner set is kept.
 "$NODE" -e '
@@ -117,14 +114,6 @@ const fs = require("fs"); const f = process.argv[1]; const s = JSON.parse(fs.rea
 s.language = "mine"; fs.writeFileSync(f, JSON.stringify(s));' "$T/.claude/settings.json"
 HOME="$T" sh "$KIT/setup.sh" >/dev/null
 grep -q '"language":"mine"' "$T/.claude/settings.json" || fail "owner-set language overwritten"
-
-# An older install (Skill and Bash only) gains just the missing matcher.
-"$NODE" -e '
-const fs = require("fs"); const f = process.argv[1]; const s = JSON.parse(fs.readFileSync(f, "utf8"));
-s.hooks.PreToolUse = s.hooks.PreToolUse.filter((e) => e.matcher !== "Edit|Write|NotebookEdit");
-fs.writeFileSync(f, JSON.stringify(s));' "$T/.claude/settings.json"
-HOME="$T" sh "$KIT/setup.sh" | grep -q 'Guard hook for Edit|Write|NotebookEdit in' || fail "missing matcher not reported"
-[ "$(grep -c 'kit/hooks/guard.cjs' "$T/.claude/settings.json")" = 3 ] || fail "upgrade did not add exactly the missing matcher"
 
 # A same-named directory that is not the kit's: setup.sh must stop and leave it alone.
 rm "$T/.claude/skills/zz-test-standin"

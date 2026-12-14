@@ -1,0 +1,9 @@
+[
+  { "event": "PreToolUse", "matcher": "Skill", "command": "node \"$HOME/.claude/kit/hooks/guard.cjs\"", "name": "Guard hook for Skill" },
+  { "event": "PreToolUse", "matcher": "Bash", "command": "node \"$HOME/.claude/kit/hooks/guard.cjs\"", "name": "Guard hook for Bash" },
+  { "event": "PreToolUse", "matcher": "Edit|Write|NotebookEdit", "command": "node \"$HOME/.claude/kit/hooks/guard.cjs\"", "name": "Guard hook for Edit|Write|NotebookEdit" },
+  { "event": "SessionStart", "matcher": "startup|resume|clear", "command": "node \"$HOME/.claude/kit/hooks/drift.cjs\" --session", "timeout": 30, "name": "Drift check hook" },
+  { "event": "UserPromptSubmit", "command": "node \"$HOME/.claude/kit/hooks/drift.cjs\" --prompt", "name": "Session title reminder hook" },
+  { "event": "PostToolUse", "matcher": "Bash", "command": "node \"$HOME/.claude/kit/hooks/drift.cjs\" --tool", "name": "Context size hook" },
+  { "event": "Stop", "command": "node \"$HOME/.claude/kit/hooks/drift.cjs\" --stop", "name": "Language check hook" }
+]
