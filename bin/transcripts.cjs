@@ -3,7 +3,7 @@
 //   transcripts list      one top-level transcript path per line
 //   transcripts prompts   one Owner message per line, oldest first: <timestamp>\t<session id>\t<text cut to 80 characters>
 //                         (`(answer) ` before an AskUserQuestion answer, a slash command as `/<name> <args>`)
-//   transcripts skills    one line per skill and caller, most called first: <count>\t<owner|agent>\t<name>
+//   transcripts skills    one line per skill and caller, most called first: <count>\t<owner|agent>\t<name>\t<timestamp of the last call>
 //                         owner: a slash command the owner sent; agent: a Skill tool call, subagents' included
 //   --repo <path>   that repo's main checkout (default: the repo the command runs in) and its worktrees
 //   --all           every project on this device
@@ -47,7 +47,7 @@ function main() {
   if (o.sub === 'list') return print(files);
 
   const prompts = new Map(); // `<timestamp>\t<text>` → { timestamp, session, m }: the same one in a later transcript is a copy
-  const calls = new Map(); // tool_use id → skill
+  const calls = new Map(); // tool_use id → { skill, timestamp }
   // oldest file first: of a message in several transcripts, the earlier session is the one that said it
   const age = new Map(files.map((f) => { try { return [f, fs.statSync(f).mtimeMs]; } catch { return [f, 0]; } }));
   for (const file of [...files].sort((x, y) => age.get(x) - age.get(y))) {
@@ -63,18 +63,23 @@ function main() {
       for (const e of T.records(f)) {
         if (!inRange(e)) continue;
         // a call with no id cannot be told from its copy: each one counts
-        for (const c of T.skillCalls(e)) calls.set(c.id ?? `${f}\t${calls.size}`, c.skill);
+        for (const c of T.skillCalls(e)) calls.set(c.id ?? `${f}\t${calls.size}`, { skill: c.skill, timestamp: e.timestamp });
       }
     }
   }
   const owner = [...prompts.values()].sort((x, y) => T.time(x) - T.time(y));
   if (o.sub === 'prompts') return print(owner.map((p) => `${p.timestamp}\t${p.session}\t${T.promptLine(p.m)}`));
 
-  const counts = new Map(); // `<owner|agent>\t<name>` → count
-  const count = (k) => counts.set(k, (counts.get(k) || 0) + 1);
-  for (const p of owner) if (p.m.kind === 'command') count(`owner\t${p.m.name}`);
-  for (const skill of calls.values()) count(`agent\t${skill}`);
-  return print([...counts].sort((x, y) => y[1] - x[1] || (x[0] < y[0] ? -1 : 1)).map(([k, n]) => `${n}\t${k}`));
+  const counts = new Map(); // `<owner|agent>\t<name>` → { n, last }
+  const count = (k, ts) => {
+    const c = counts.get(k) || { n: 0, last: '' };
+    c.n++;
+    if (ts && (!c.last || Date.parse(ts) > Date.parse(c.last))) c.last = ts;
+    counts.set(k, c);
+  };
+  for (const p of owner) if (p.m.kind === 'command') count(`owner\t${p.m.name}`, p.timestamp);
+  for (const c of calls.values()) count(`agent\t${c.skill}`, c.timestamp);
+  return print([...counts].sort((x, y) => y[1].n - x[1].n || (x[0] < y[0] ? -1 : 1)).map(([k, c]) => `${c.n}\t${k}\t${c.last}`));
 }
 
 try { main(); } catch (e) {
