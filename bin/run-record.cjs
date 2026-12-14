@@ -158,7 +158,7 @@ function main() {
   const batch = o.route === 'batch';
   const slugs = [...new Set(o.slug)];
   if (batch ? !slugs.length : o.slug.length !== 1) throw new Usage(`--route ${o.route} takes ${batch ? 'one or more' : 'exactly one'} --slug`);
-  for (const s of slugs) if (!/^[\w.-]+$/.test(s)) throw new Usage(`not a slug: ${s}`);
+  for (const s of slugs) if (!/^[\w.-]+$/.test(s)) throw new Usage(`not a slug: ${s} (ASCII letters, digits, _ . - only)`);
   const results = new Map(batch ? o.result.map((r) => {
     const i = r.indexOf('=');
     if (i < 0) throw new Usage(`--result in a Batch run is <slug>=<text>: ${r}`);

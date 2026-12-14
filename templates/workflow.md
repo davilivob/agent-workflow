@@ -144,6 +144,7 @@ An Issue the owner picks (from Continue, or by its number) gets a **Triage** fir
 
 - **Spec**: the decision record of one feature: what, why, what was decided, how it is verified. The only document the owner reviews. Direct has none; the owner accepts the diff instead.
 - **Plan**: the ordered task list derived from the spec, for subagents.
+- A **slug** is ASCII only: letters, digits and `-`, in English kebab-case (`_` and `.` pass too). `run-record` refuses any other, and it runs only after the merge.
 - One spec, one branch, one merge. If it does not fit one branch, split it into two specs during the grill.
 - New features take a Route above; no tickets. `project.md` says what happens to any older tickets.
 - **Deleting a `.scratch/<slug>/` directory** as done or overtaken: first name, for each decision in it, the spec, doc or commit that now carries it, and list every decision with no such home when asking the owner to approve the deletion; the owner decides whether each one moves or is dropped. A one-line summary such as "overtaken by X" is not that check.

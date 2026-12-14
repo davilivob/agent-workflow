@@ -111,6 +111,9 @@ let x = run(['--route', 'plan', '--slug', 'alpha']);
 assert.strictEqual(x.code, 2, `no session: exit 2, got ${x.code}: ${x.err}`); assert.ok(x.err.includes('run-record: '), `no session: ${x.err}`);
 // Unknown session: exit 2.
 assert.strictEqual(run(['--route', 'plan', '--slug', 'alpha', '--session', 'nope']).code, 2, 'unknown session: exit 2');
+// A non-ASCII slug: exit 2, and the message says what a slug may hold.
+x = run(['--route', 'plan', '--slug', 'workbot-快照', '--session', 'sess-1']);
+assert.strictEqual(x.code, 2, `non-ASCII slug: exit 2, got ${x.code}`); assert.ok(x.err.includes('not a slug: workbot-快照 (ASCII'), `non-ASCII slug: ${x.err}`);
 // --prompts: owner messages, AskUserQuestion answers and slash commands, raw timestamps, tab-separated; none without a timestamp.
 x = run(['--prompts'], { CLAUDE_CODE_SESSION_ID: 'sess-1' });
 assert.strictEqual(x.out, ['2026-11-29T10:00:00.000Z\tstart the batch', '2026-11-29T10:05:00.000Z\t/drain alpha beta',
