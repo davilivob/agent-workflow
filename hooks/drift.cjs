@@ -1,8 +1,9 @@
 #!/usr/bin/env node
 // The entry for the kit's hook commands and the `drift` command: it only dispatches, reading a hook's JSON on stdin.
 //   --session  SessionStart hook: hooks/drift-check.cjs, with hooks/audit-due.cjs's reminders, headed by hooks/session-title.cjs.
+//              Its matcher leaves out compact: the session already had its report when it started.
 //   --prompt   UserPromptSubmit hook: hooks/session-title.cjs's reminder, then hooks/context-size.cjs's.
-//   --tool     PostToolUse hook on Bash: hooks/context-size.cjs's reminder alone.
+//   --tool     PostToolUse hook on Bash: hooks/context-size.cjs's reminder alone, for a turn with no prompt to carry it, such as a Batch run.
 //   --stop     Stop hook: hooks/language-check.cjs.
 //   (no args)  the `drift` command: hooks/drift-check.cjs.
 const fs = require('fs');
