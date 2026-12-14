@@ -11,7 +11,7 @@
 //   (no args)  the `drift` command: scans every repo under the roots listed in ~/.claude/drift-roots,
 //              except Retired repos (under a `!` line there), which it only counts; also says which repos'
 //              workflow.md is older than the kit's template (not counted as Drift).
-// The rules --session prints are copies of global.md's, picked by the repo's Push policy and Pull policy: change both together.
+// The agent's text states the facts and the repo's Push policy and Pull policy, and points to global.md's Drift rules, which it never restates.
 // The only write it makes to a repo is `git fetch`. Whatever it cannot confirm is Unknown, never "no Drift".
 const fs = require('fs');
 const os = require('os');
@@ -26,27 +26,7 @@ const SESSION_DEADLINE = 25000; // under the 30 s hook timeout setup.sh register
 const ROOTS = path.join(os.homedir(), '.claude', 'drift-roots');
 const DEVICE = path.join(os.homedir(), '.claude', 'device');
 const KIT = path.join(os.homedir(), '.claude', 'kit');
-// Copies of the Drift rules in global.md, which stays the source: change both together.
-// Which ones print follows the repo's Push policy and Pull policy (`## Sync` in its docs/agents/project.md).
-const ASK =
-  'Per global.md: before changing any file, ask the owner with AskUserQuestion: `pull --ff-only`, leave it, or stop.';
-const FF =
-  'Per global.md: fast-forward each behind branch with `pull --ff-only` without asking, in its own checkout if that one is clean, ' +
-  'and report it in one line; a dirty checkout: ask first. If a fast-forward fails, stop and tell the owner.';
-const PUSH = {
-  ask: 'Per global.md (Push: ask): push `main` now if it is ahead, in its own checkout, with no question before it; the Guard asks the owner.',
-  auto: 'Per global.md (Push: auto): push `main` now if it is ahead, in its own checkout, without offering; the Guard lets it through.',
-  owner: 'Per global.md (Push: owner): every push is the owner\'s; hand the push command for each ahead branch over, never run it.',
-};
-const REJECTED = {
-  ff: ' A rejected push: stop and tell the owner.',
-  rebase: ' A rejected push of `main`: the Rebase rule below; of any other branch: stop and tell the owner.',
-};
-const REBASE =
-  'Per global.md, the Rebase rule (Pull: rebase): when `main` is both behind and ahead, or a push of it is rejected, rebase it at once ' +
-  'with `git pull --rebase` in its own checkout, then push again right away, as the Push policy says. Instead, change nothing and use ' +
-  'AskUserQuestion when that checkout has uncommitted changes, or another local branch or worktree contains a `main` commit its upstream lacks. ' +
-  'A conflict: `git rebase --abort`, then use AskUserQuestion. A push rejected again: stop and tell the owner; never rebase twice.';
+const POINTER = 'Per global.md, act on this as its Drift rules say';
 // No password, SSH or credential-manager prompt may hang the check: a fetch that needs one fails, and so is Unknown.
 // ponytail: GIT_SSH_COMMAND wins over a core.sshCommand in git config; pass that one through if a device ever uses it.
 const ENV = { ...process.env, GIT_TERMINAL_PROMPT: '0', GCM_INTERACTIVE: 'never',
@@ -89,28 +69,21 @@ function branchDrift(b) {
 }
 
 // One repo's Drift. Current branch: behind, ahead, no upstream; default branch: behind, ahead.
-// Unknown, a branch both behind and ahead, or behind with uncommitted changes asks the owner; behind fast-forwards;
-// ahead pushes as the Push policy says. `main` both behind and ahead under `Pull: rebase` follows the Rebase rule instead.
+// Where a Drift rule applies (Unknown, or a reported branch behind or ahead), one line points to global.md's rules
+// and names the repo's Push policy and Pull policy, which pick among them; no upstream, no remote or uncommitted changes alone get none.
 function report(s, p) {
   const lines = [];
-  let behind = false, ahead = false, diverged = false, mainDiverged = false;
+  let rule = !!s.unknown;
   if (s.unknown) lines.push(`Unknown: ${s.unknown}`);
   if (s.noRemote) lines.push('no remote');
   else for (const b of s.branches) {
     const d = b.name === s.current ? branchDrift(b) : b.name === s.defaultBranch && b.upstream ? branchDrift(b) : '';
     if (!d) continue;
     lines.push(`branch ${b.name}: ${d}`);
-    if (b.behind && b.ahead && b.name === 'main' && p.pull === 'rebase') mainDiverged = true;
-    else if (b.behind && b.ahead) diverged = true;
-    else if (b.behind) behind = true;
-    else if (b.ahead) ahead = true;
+    if (b.behind || b.ahead) rule = true;
   }
   if (s.dirty) lines.push('uncommitted changes');
-  const push = PUSH[p.push] + (p.push === 'owner' ? '' : REJECTED[p.pull]);
-  // `main` diverged and dirty still prints REBASE, which says to ask: ASK's `pull --ff-only` cannot work there.
-  const rules = s.unknown || diverged || (behind && s.dirty) ? [ASK]
-    : [mainDiverged && REBASE, behind && FF, ahead && push].filter(Boolean);
-  return { lines, rules };
+  return { lines, rules: rule ? [`${POINTER}; this repo's Push policy is ${p.push} and its Pull policy is ${p.pull}.`] : [] };
 }
 
 const block = (title, r) => [`${title}:`, ...r.lines.map((l) => `- ${l}`), ...r.rules].join('\n');
@@ -453,10 +426,10 @@ function stopNote(hook) {
 
 if (process.argv[2] === '--session') { // a check that broke or ran out of time is Unknown, never silence
   const deadline = setTimeout(() => {
-    emit(`Drift check: Unknown, it did not finish within ${SESSION_DEADLINE / 1000}s.\n${ASK}`);
+    emit(`Drift check: Unknown, it did not finish within ${SESSION_DEADLINE / 1000}s.\n${POINTER}.`);
     process.exit(0);
   }, SESSION_DEADLINE);
-  session().then(emit, (e) => emit(`Drift check: Unknown, the check itself failed (${e.message}).\n${ASK}`))
+  session().then(emit, (e) => emit(`Drift check: Unknown, the check itself failed (${e.message}).\n${POINTER}.`))
     .finally(() => process.exit(0)); // emit wrote synchronously; a timed-out Rule audit's git calls must not outlive it
 } else if (process.argv[2] === '--prompt') {
   try { input = JSON.parse(fs.readFileSync(0, 'utf8')); } catch {}

@@ -57,13 +57,14 @@ function session(cwd, source) {
   lastOwner = out.systemMessage;
   return text;
 }
-const RULES = { ask: 'ask the owner with AskUserQuestion', ff: 'without asking', push: 'no question before it',
-  rebase: 'git pull --rebase', auto: 'without offering', owner: 'hand the push command' };
-function expect(text, has, rule, what) { // rule: a key of RULES, a list of them, or false
-  const want = [rule].flat().filter(Boolean);
+// A block where a Drift rule applies ends with this line, naming the repo's policies; global.md holds the rules themselves.
+const POINTER = "Per global.md, act on this as its Drift rules say; this repo's Push policy is ";
+function expect(text, has, policy, what) { // policy: '<push> <pull>' when a Drift rule applies, else false
   assert.ok(text, `${what}: no output`);
   for (const h of has) assert.ok(text.includes(h), `${what}: missing "${h}" in:\n${text}`);
-  for (const [k, v] of Object.entries(RULES)) assert.strictEqual(text.includes(v), want.includes(k), `${what}: ${k} should be ${want.includes(k)}:\n${text}`);
+  if (!policy) return assert.ok(!text.includes('Per global.md'), `${what}: no Drift rule applies, yet:\n${text}`);
+  const [push, pull] = policy.split(' ');
+  assert.ok(text.includes(`${POINTER}${push} and its Pull policy is ${pull}.`), `${what}: Push policy ${push} and Pull policy ${pull} not named:\n${text}`);
 }
 
 // SessionStart.
@@ -161,12 +162,12 @@ assert.ok(lastTitle.includes('[<Device code>] Cleared'), `clear: the title is Cl
 }
 assert.strictEqual(lastDevice, 'Device: mbp', 'device file read and trimmed');
 let d = clone('behind'); advance(d);
-expect(session(d), ['branch main: behind origin/main by 1'], 'ff', 'behind, clean');
+expect(session(d), ['branch main: behind origin/main by 1'], 'ask ff', 'behind, clean');
 assert.ok(lastOwner.endsWith('\n- 分支 main：落後 origin/main 1 個 commit'), `owner's copy in Chinese:\n${lastOwner}`);
 fs.writeFileSync(path.join(d, 'a.txt'), 'changed');
-expect(session(d), ['branch main: behind origin/main by 1', 'uncommitted changes'], 'ask', 'behind, dirty');
+expect(session(d), ['branch main: behind origin/main by 1', 'uncommitted changes'], 'ask ff', 'behind, dirty');
 d = clone('ahead'); commit(d, 'x.txt');
-expect(session(d), ['branch main: ahead of origin/main by 1'], 'push', 'ahead');
+expect(session(d), ['branch main: ahead of origin/main by 1'], 'ask ff', 'ahead');
 d = clone('dirty'); fs.writeFileSync(path.join(d, 'a.txt'), 'changed');
 expect(session(d), ['uncommitted changes'], false, 'tracked file changed');
 d = clone('untracked'); fs.writeFileSync(path.join(d, 'new.txt'), 'x');
@@ -175,27 +176,27 @@ d = clone('local-branch'); sh(d, 'checkout', '-q', '-b', 'feature');
 expect(session(d), ['branch feature: no upstream'], false, 'branch with no upstream');
 d = clone('dev');
 sh(d, 'checkout', '-q', '-b', 'dev'); sh(d, 'push', '-q', '-u', 'origin', 'dev'); advance(d, 'dev'); advance(d, 'dev');
-expect(session(d), ['branch dev: behind origin/dev by 2'], 'ff', 'current non-default branch behind');
+expect(session(d), ['branch dev: behind origin/dev by 2'], 'ask ff', 'current non-default branch behind');
 d = clone('wt-main'); advance(d);
 const wt = path.join(d, '.claude', 'worktrees', 'x');
 sh(d, 'worktree', 'add', '-q', wt, '-b', 'x');
-expect(session(wt), ['branch x: no upstream', 'branch main: behind origin/main by 1'], 'ff', 'worktree, main behind');
+expect(session(wt), ['branch x: no upstream', 'branch main: behind origin/main by 1'], 'ask ff', 'worktree, main behind');
 d = clone('diverged'); advance(d); commit(d, 'y.txt');
-expect(session(d), ['branch main: behind origin/main by 1, ahead of origin/main by 1'], 'ask', 'diverged: asks, never pushes');
+expect(session(d), ['branch main: behind origin/main by 1, ahead of origin/main by 1'], 'ask ff', 'diverged: asks, never pushes');
 d = clone('wt-ahead'); commit(d, 'z.txt');
 const wtAhead = path.join(d, '.claude', 'worktrees', 'x');
 sh(d, 'worktree', 'add', '-q', wtAhead, '-b', 'x');
-expect(session(wtAhead), ['branch x: no upstream', 'branch main: ahead of origin/main by 1'], 'push', 'worktree, main ahead');
+expect(session(wtAhead), ['branch x: no upstream', 'branch main: ahead of origin/main by 1'], 'ask ff', 'worktree, main ahead');
 d = clone('behind-and-ahead'); sh(d, 'checkout', '-q', '-b', 'dev'); sh(d, 'push', '-q', '-u', 'origin', 'dev'); commit(d, 'w.txt');
 advance(d);
-expect(session(d), ['branch dev: ahead of origin/dev by 1', 'branch main: behind origin/main by 1'], ['ff', 'push'], 'one branch behind, another ahead');
+expect(session(d), ['branch dev: ahead of origin/dev by 1', 'branch main: behind origin/main by 1'], 'ask ff', 'one branch behind, another ahead');
 d = clone('no-remote'); sh(d, 'remote', 'remove', 'origin');
 expect(session(d), ['no remote'], false, 'no remote');
 assert.ok(!session(d).includes('no upstream'), 'no remote: branches are not reported as no upstream');
 fs.writeFileSync(path.join(d, 'new.txt'), 'x');
 expect(session(d), ['no remote', 'uncommitted changes'], false, 'no remote, uncommitted changes');
 d = clone('bad-remote'); sh(d, 'remote', 'set-url', 'origin', path.join(T, 'gone.git'));
-expect(session(d), ['Unknown: fetch failed'], 'ask', 'remote unreachable');
+expect(session(d), ['Unknown: fetch failed'], 'ask ff', 'remote unreachable');
 
 // Push policy and Pull policy, from `## Sync` in the repo's docs/agents/project.md (committed, as in a real repo).
 function sync(dir, text) {
@@ -205,26 +206,25 @@ function sync(dir, text) {
   return dir;
 }
 d = sync(clone('rebase-diverged'), 'Push: ask\r\nPull: rebase'); advance(d); commit(d, 'y.txt');
-expect(session(d), ['branch main: behind origin/main by 1, ahead of origin/main by 1', 'Rebase rule'], 'rebase', 'Pull: rebase, main diverged: rebases, does not ask');
+expect(session(d), ['branch main: behind origin/main by 1, ahead of origin/main by 1'], 'ask rebase', 'Pull: rebase, main diverged: rebases, does not ask');
 fs.writeFileSync(path.join(d, 'a.txt'), 'changed');
-expect(session(d), ['uncommitted changes', 'uncommitted changes, or another local branch'], 'rebase', 'Pull: rebase, main diverged, dirty: the Rebase rule, which asks; never `pull --ff-only`');
+expect(session(d), ['uncommitted changes'], 'ask rebase', 'Pull: rebase, main diverged, dirty: the Rebase rule, which asks; never `pull --ff-only`');
 d = sync(clone('rebase-ahead'), 'Pull: rebase'); commit(d, 'x.txt');
-expect(session(d), ['branch main: ahead of origin/main by 1', 'A rejected push of `main`: the Rebase rule'], 'push', 'Pull: rebase, ahead: a rejected push rebases');
+expect(session(d), ['branch main: ahead of origin/main by 1'], 'ask rebase', 'Pull: rebase, ahead: a rejected push rebases');
 d = sync(clone('rebase-dev'), 'Pull: rebase');
 sh(d, 'checkout', '-q', '-b', 'dev'); sh(d, 'push', '-q', '-u', 'origin', 'dev'); advance(d, 'dev'); commit(d, 'v.txt');
-expect(session(d), ['branch dev: behind origin/dev by 1, ahead of origin/dev by 1'], 'ask', 'Pull: rebase, another branch diverged: asks');
+expect(session(d), ['branch dev: behind origin/dev by 1, ahead of origin/dev by 1'], 'ask rebase', 'Pull: rebase, another branch diverged: asks');
 d = sync(clone('ff-diverged'), 'Pull: ff'); advance(d); commit(d, 'y.txt');
-expect(session(d), ['branch main: behind'], 'ask', 'Pull: ff, main diverged: asks');
+expect(session(d), ['branch main: behind'], 'ask ff', 'Pull: ff, main diverged: asks');
 d = sync(clone('typo-diverged'), 'Pull: Rebase'); advance(d); commit(d, 'y.txt');
-expect(session(d), ['branch main: behind'], 'ask', 'unknown Pull value: ff');
+expect(session(d), ['branch main: behind'], 'ask ff', 'unknown Pull value: ff');
 d = sync(clone('auto-ahead'), 'Push: auto'); commit(d, 'x.txt');
-expect(session(d), ['branch main: ahead of origin/main by 1', 'A rejected push: stop'], 'auto', 'Push: auto, ahead: pushes without offering');
+expect(session(d), ['branch main: ahead of origin/main by 1'], 'auto ff', 'Push: auto, ahead: pushes without offering');
 d = sync(clone('owner-ahead'), 'Push: owner\r\nPull: rebase'); commit(d, 'x.txt');
 const ownerText = session(d);
-expect(ownerText, ['branch main: ahead of origin/main by 1'], 'owner', 'Push: owner, ahead: hands the command over');
-assert.ok(!ownerText.includes('rejected'), `Push: owner: no rejected push to handle:\n${ownerText}`);
+expect(ownerText, ['branch main: ahead of origin/main by 1'], 'owner rebase', 'Push: owner, ahead: hands the command over');
 d = sync(clone('auto-behind'), 'Push: auto'); advance(d);
-expect(session(d), ['branch main: behind origin/main by 1'], 'ff', 'Push: auto, behind: fast-forwards');
+expect(session(d), ['branch main: behind origin/main by 1'], 'auto ff', 'Push: auto, behind: fast-forwards');
 // Only `## Sync` counts: a `Push:` or `Pull:` elsewhere in project.md changes nothing.
 function projectMd(dir, text) {
   fs.mkdirSync(path.join(dir, 'docs', 'agents'), { recursive: true });
@@ -233,11 +233,11 @@ function projectMd(dir, text) {
   return dir;
 }
 d = projectMd(clone('policy-above'), '# Project\n\n## Notes\n\nPush: auto\nPull: rebase\n\n## Sync\n\nPush: owner\n'); commit(d, 'x.txt');
-expect(session(d), ['branch main: ahead of origin/main by 1'], 'owner', 'a Push: above `## Sync` does not count');
+expect(session(d), ['branch main: ahead of origin/main by 1'], 'owner ff', 'a Push: above `## Sync` does not count');
 d = projectMd(clone('policy-after'), '# Project\n\n## Sync\n\nPush: ask\n\n## Later\n\nPush: auto\nPull: rebase\n'); advance(d); commit(d, 'y.txt');
-expect(session(d), ['branch main: behind'], 'ask', 'a Pull: rebase in the section after `## Sync` does not count');
+expect(session(d), ['branch main: behind'], 'ask ff', 'a Pull: rebase in the section after `## Sync` does not count');
 d = projectMd(clone('policy-none'), '# Project\n\nPush: auto\nPull: rebase\n'); commit(d, 'x.txt');
-expect(session(d), ['branch main: ahead of origin/main by 1'], 'push', 'no `## Sync`: the defaults');
+expect(session(d), ['branch main: ahead of origin/main by 1'], 'ask ff', 'no `## Sync`: the defaults');
 
 fs.mkdirSync(path.join(T, 'plain'));
 assert.strictEqual(session(path.join(T, 'plain')), null, 'not a repo: silent');
@@ -266,22 +266,22 @@ const p = project('on-template', tmplSha);
 assert.strictEqual(session(p), null, 'kit and project in sync, template current: silent');
 
 advance(kit);
-expect(session(p), ['Drift check for the kit (', 'branch main: behind origin/main by 1'], 'ff', 'kit behind, clean');
+expect(session(p), ['Drift check for the kit (', 'branch main: behind origin/main by 1'], 'ask ff', 'kit behind, clean');
 assert.ok(!session(p).includes(`Drift check for ${p}`), 'the project itself has nothing to say');
 fs.writeFileSync(path.join(kit, 'scratch.txt'), 'x');
-expect(session(p), ['Drift check for the kit (', 'uncommitted changes'], 'ask', 'kit behind, dirty');
+expect(session(p), ['Drift check for the kit (', 'uncommitted changes'], 'ask ff', 'kit behind, dirty');
 fs.rmSync(path.join(kit, 'scratch.txt')); sh(kit, 'pull', '-q', '--ff-only');
 commit(kit, 'k.txt');
-expect(session(p), [`Drift check for the kit (${kit})`, 'branch main: ahead of origin/main by 1'], 'push', 'kit ahead: real path shown, pushed');
+expect(session(p), [`Drift check for the kit (${kit})`, 'branch main: ahead of origin/main by 1'], 'ask ff', 'kit ahead: real path shown, pushed');
 const kitUrl = execFileSync('git', ['remote', 'get-url', 'origin'], { cwd: kit, encoding: 'utf8' }).trim();
 sh(kit, 'remote', 'set-url', 'origin', path.join(T, 'gone.git'));
-expect(session(p), ['Drift check for the kit (', 'Unknown: fetch failed'], 'ask', 'kit unreachable');
+expect(session(p), ['Drift check for the kit (', 'Unknown: fetch failed'], 'ask ff', 'kit unreachable');
 sh(kit, 'remote', 'set-url', 'origin', kitUrl);
 sync(p, 'Push: owner'); commit(kit, 'k2.txt');
-expect(session(p), [`Drift check for the kit (${kit})`, 'branch main: ahead of origin/main by 2'], 'push', "the kit's block follows the kit's own Push policy, not the project's");
+expect(session(p), [`Drift check for the kit (${kit})`, 'branch main: ahead of origin/main by 2'], 'ask ff', "the kit's block follows the kit's own Push policy, not the project's");
 let k = session(kit);
 assert.ok(!k.includes('Drift check for the kit'), `session in the kit: checked once:\n${k}`);
-expect(k, [`Drift check for ${kit}`, 'branch main: ahead of origin/main by 2'], 'push', 'session in the kit');
+expect(k, [`Drift check for ${kit}`, 'branch main: ahead of origin/main by 2'], 'ask ff', 'session in the kit');
 const kitWt = path.join(kit, '.claude', 'worktrees', 'kw');
 sh(kit, 'worktree', 'add', '-q', kitWt, '-b', 'kw');
 k = session(kitWt);
