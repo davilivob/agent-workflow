@@ -1,6 +1,6 @@
 # Classify workflow.md against the kit's template
 
-Shared by `/sync-workflow` (update mode) and `/generate-kit-proposal`: which case a repo's `docs/agents/workflow.md` is in, and its items. It changes no file in the repo.
+Used by `/sync-workflow` (update mode): which case a repo's `docs/agents/workflow.md` is in, and its items. It changes no file in the repo.
 
 Paths are relative to the repo's root; `W` is a work directory the caller names:
 

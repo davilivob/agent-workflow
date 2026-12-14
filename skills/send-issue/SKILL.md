@@ -5,7 +5,7 @@ description: File an Issue — a GitHub or Gitea issue asking a repo, this one i
 
 An **Issue** is a GitHub or Gitea issue filed in a repo, asking it to change something, from another repo or from the repo itself (anything the owner set aside for later); a **Proposal** is an Issue to the kit (`~/.claude/kit`), brought back from the repo where it was tried first. (Also in `workflow.md` **Issues** and the kit glossary on purpose: this skill runs on the agent's own call too.) The target repo's Triage decides what happens to it (the **Issues** section of `workflow.md`). This skill drafts, shows the owner, and sends only what the owner agreed to; it changes no file in either repo. The owner runs it as `/send-issue`, or the agent invokes it itself; either way each draft is reviewed as section 3 says.
 
-**Input**: the target (`owner/repo` on GitHub, `https://<host>/<owner>/<repo>` on a Gitea, `kit`, or `this` for this repo) and what to ask, in the owner's words (in chat or as the argument), or draft files from `generate-kit-proposal` (target: the kit). With no target given, pick the repo the change would land in: usually this one; the kit for a lesson about the workflow itself, which makes it a Proposal.
+**Input**: the target (`owner/repo` on GitHub, `https://<host>/<owner>/<repo>` on a Gitea, `kit`, or `this` for this repo) and what to ask, in the owner's words (in chat or as the argument). With no target given, pick the repo the change would land in: usually this one; the kit for a lesson about the workflow itself, which makes it a Proposal.
 
 ## 1. Repos
 
@@ -21,7 +21,7 @@ Owner/repo of a checkout: `git -C <dir> remote get-url origin | sed -E 's#\.git$
 
 ## 2. Draft
 
-One idea per Issue, so each is applied or dropped on its own. A draft from `generate-kit-proposal` is already in this shape; check it against the format and fix what is off.
+One idea per Issue, so each is applied or dropped on its own.
 
 Title: one line saying what the target should change. Body:
 

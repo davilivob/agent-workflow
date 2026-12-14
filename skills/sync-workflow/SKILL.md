@@ -68,7 +68,7 @@ Tell the owner which case it is, then decide every item:
   - ahead: revert to the template's version / keep as is.
   - conflict: both versions side by side; take the template's / keep as is.
 
-This run never changes the kit. An ahead or conflict item worth carrying back is kept as is, and `/generate-kit-proposal` carries it back as a Proposal.
+This run never changes the kit. An ahead or conflict item worth carrying back is kept as is, and `/send-issue` with the target `kit` carries it back as a Proposal.
 
 Apply:
 
@@ -83,7 +83,7 @@ Apply:
 
 **Production URL**: if an owner-boundary entry of `docs/agents/project.md` contains `deploys to` but not `Production URL` (which `no Production URL` contains too), ask one `AskUserQuestion` for that entry: "Other" lists one or more URLs, comma-separated, or "None". Append `, Production URL <url>, <url>` or `, no Production URL` to the entry's end; section 8 commits it, and the report shows the entry. An entry that already has either is not asked about.
 
-Done when: every item has a decision, `docs/agents/project.md` has `## Sync` and no `Request watch:` line, every entry that deploys has a Production URL or `no Production URL`, and `tail -n +2 docs/agents/workflow.md | diff --strip-trailing-cr - ~/.claude/kit/templates/workflow.md` shows only the items kept as is — list those for the owner; they will be reported as ahead next time, and `/generate-kit-proposal` is how one reaches the kit.
+Done when: every item has a decision, `docs/agents/project.md` has `## Sync` and no `Request watch:` line, every entry that deploys has a Production URL or `no Production URL`, and `tail -n +2 docs/agents/workflow.md | diff --strip-trailing-cr - ~/.claude/kit/templates/workflow.md` shows only the items kept as is — list those for the owner; they will be reported as ahead next time, and `/send-issue` with the target `kit` is how one reaches the kit.
 
 ## 4. Remote (every mode)
 
