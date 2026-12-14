@@ -52,6 +52,8 @@ const S1 = write(path.join(DIR, 's1.jsonl'), [
   u('10:00:01', '<task-notification>done</task-notification>'), // injected by the system
   u('10:00:02', 'meta', { isMeta: true }),
   u('10:00:03', 'from a subagent', { isSidechain: true }),
+  u('10:00:03', 'This session is being continued from a previous conversation that ran out of context.', { isCompactSummary: true, isVisibleInTranscriptOnly: true }),
+  u('10:00:03', 'The app was quit while you were working. Please continue from where you left off.'),
   a('10:00:04', [{ type: 'tool_use', id: 'ask1', name: 'AskUserQuestion', input: {} }, { type: 'tool_use', id: 'b1', name: 'Bash', input: {} }]),
   u('10:00:05', result('b1', 'a tool result')),
   u('10:00:06', result('ask1', 'As recommended')),
