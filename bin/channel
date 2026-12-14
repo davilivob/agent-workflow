@@ -1,0 +1,3 @@
+#!/bin/sh
+# The channel command (zsh, bash, Git Bash). bin/channel.cmd is the same for PowerShell and cmd.
+exec node "$(dirname "$0")/channel.cjs" "$@"
