@@ -137,6 +137,16 @@ assert.ok(lastTitle.includes('[<Device code>] Cleared'), `clear: the title is Cl
   const b = stop([ent('user', 'hi'), say(EN), tool, say(ZH)]);
   assert.strictEqual(b?.decision, 'block', 'an English progress note mid-turn: blocked');
   assert.ok(b.reason.includes('I added the Stop hook') && b.reason.includes('繁體中文'), `reason: ${b.reason}`);
+  assert.ok(b.reason.includes('do not re-send') && !b.reason.includes('re-send your reply'), `a note, the reply in Chinese: keep the reply: ${b.reason}`);
+  assert.ok(stop([ent('user', 'hi'), say(ZH), tool, say(EN)])?.reason.includes('re-send your reply'), 'the final reply in English: re-send it');
+  const fed = ent('user', 'Stop hook feedback:\nLanguage: …', { isMeta: true });
+  const meta = ent('user', 'Another Claude session sent a message', { isMeta: true });
+  assert.strictEqual(stop([ent('user', 'hi'), say(EN), tool, say(ZH), fed, say(ZH), meta, say(ZH)]), null, 'a note already sent back: not again after a meta message');
+  assert.strictEqual(stop([ent('user', 'hi'), say(ZH), fed, say(EN)])?.decision, 'block', 'English after the block: checked');
+  const link = '規格在 [spec](.scratch/some-long-feature-name/with/many/english/words/in/the/path/spec.md)，已經 commit。';
+  assert.strictEqual(stop([ent('user', 'hi'), say(link)]), null, 'a link target is a path: passes');
+  const table = '| Group | Slug | What it is about | Merge |\n| --- | --- | --- | --- |\n| Needs a plan | hook-modules | one reader for project values | ask |\n\n' + ZH;
+  assert.strictEqual(stop([ent('user', 'hi'), say(table)]), null, 'a table with English labels: passes');
   assert.strictEqual(stop([say(EN), ent('user', '好'), say(ZH)]), null, 'English before the last prompt: not this turn');
   assert.strictEqual(stop([ent('user', 'hi'), say(EN)], { stop_hook_active: true }), null, 'already sent back once: no loop');
   assert.strictEqual(stop([ent('user', 'hi'), say('OK, done.')]), null, 'a short English line: passes');
