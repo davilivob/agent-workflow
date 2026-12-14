@@ -103,14 +103,14 @@ assert.deepStrictEqual(lines(run(['prompts'])), [
 assert.deepStrictEqual(lines(run(['prompts', '--since', T_('10:00:08')])).map((l) => l.split('\t')[2]), ['/next', 'x'.repeat(80), '/next again', '/next']);
 assert.deepStrictEqual(lines(run(['prompts', '--all'], T)).map((l) => l.split('\t')[1]).filter((s) => s === 's3' || s === 's4'), ['s3', 's4']);
 
-// skills: owner and agent counted apart; a subagent's call is the agent's; a copied call once; a plugin's name keeps its `:`.
+// skills: owner and agent counted apart, each with its last call's timestamp; a subagent's call is the agent's; a copied call once; a plugin's name keeps its `:`.
 assert.deepStrictEqual(lines(run(['skills'])), [
-  '3\towner\tnext',
-  '2\tagent\tgrilling',
-  '1\tagent\tsuperpowers:brainstorming',
-  '1\towner\tdrain',
+  `3\towner\tnext\t${T_('11:00:01')}`,
+  `2\tagent\tgrilling\t${T_('10:01:00')}`,
+  `1\tagent\tsuperpowers:brainstorming\t${T_('10:00:10')}`,
+  `1\towner\tdrain\t${T_('10:00:07')}`,
 ]);
-assert.deepStrictEqual(lines(run(['skills', '--since', T_('10:30:00')])), ['2\towner\tnext']);
+assert.deepStrictEqual(lines(run(['skills', '--since', T_('10:30:00')])), [`2\towner\tnext\t${T_('11:00:01')}`]);
 
 // Usage errors: exit 1, nothing on stdout.
 for (const [args, cwd] of [[['list'], T], [[], REPO], [['nope'], REPO], [['list', '--since', 'soon'], REPO], [['list', '--repo'], REPO], [['list', '--x'], REPO]]) {
