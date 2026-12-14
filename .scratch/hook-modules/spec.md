@@ -15,9 +15,9 @@ kit 的 hook 與指令裡，同一件事被讀了好幾次，一個檔又裝了�
 - `project.md` 的 `Push:` 由 Guard 與 Drift hook 各用一個幾乎相同的 regex 讀；兩份都認檔案裡任何一行開頭的 `Push:`，不只 `## Sync` 底下那一行，這個缺口要兩處一起補。
 - spec header（第一個空行之前）由 Drift hook 與 `run-record` 各讀一次；61f8d67 的 CRLF 修正就是這份重複修出來的。
 - Drift hook 每次 session 開頭印出的 Drift 規則，是 `global.md` 的改寫副本；測試只比對幾個片語，`global.md` 改了，副本走偏也不會紅。
-- Drift hook 一個檔有 495 行，裝了 Drift、Rule audit 與 Outcome audit 的到期提醒、Context size、Language check、Session title 五件事，共用一個可變的全域 input；最近 40 次改動大半與 Drift 無關。
+- Drift hook 一個檔有 484 行，裝了 Drift、Rule audit 與 Outcome audit 的到期提醒、Context size、Language check、Session title 五件事，共用一個可變的全域 input；最近 40 次改動大半與 Drift 無關。
 - 新增一個 hook 要改四處：Drift hook、`setup.sh`（五個指令常數與五段近似的程式碼）、`tests/setup.test.sh`、`README.md`；c501c16 是漏改一處後補上的。
-- `tests/drift.test.cjs` 是一支 446 行、共用狀態、第一個 assert 失敗就全停的循序腳本。
+- `tests/drift.test.cjs` 是一支 460 行、共用狀態、第一個 assert 失敗就全停的循序腳本。
 
 ## Solution
 
@@ -62,7 +62,7 @@ kit 的 hook 與指令裡，同一件事被讀了好幾次，一個檔又裝了�
   - 每個 module 載入時不執行任何事，只 export 函式；hook 的 input 以參數傳入，不再是可變的全域變數。
 - **已安裝的指令不變**：settings.json 裡 `node "$HOME/.claude/kit/hooks/drift.cjs" --session` 等指令形狀照舊，`bin/drift` 照舊，任何裝置不需遷移。`setup.sh` 偵測「已安裝」的方式不變。
 - **Hook list**：一個 JSON 資料檔放在 `hooks/`，每筆一個 hook：事件（PreToolUse、SessionStart、UserPromptSubmit、PostToolUse、Stop）、matcher（可省略）、指令、timeout（可省略）、給 Owner 看的名稱（`setup.sh` 回報「installed the … hook」用的那個）。Guard 的三個 PreToolUse matcher 各是一筆。`setup.sh` 第 4 段原有的 node 程式改成讀它來安裝與 `--check`，五個指令常數與五段近似的程式碼刪掉。`tests/setup.test.sh` 從它取得要檢查的 hook。README 的 hook 說明改成指向它。
-- **Verification 指令**（`project.md`）：改成 `sh tests/setup.test.sh && node --test tests/`，再加上原有的「改 skill 或 template 時手動跑一次」那句不變。
+- **Verification 指令**（`project.md`）：改成 `sh tests/setup.test.sh && node --test 'tests/*.test.cjs'`（Node 22 的 `node --test` 不收目錄：`node --test tests/` 把 `tests/` 當成一個檔而失敗；glob 由 node 自己展開），再加上原有的「改 skill 或 template 時手動跑一次」那句不變。
 
 ## Testing Decisions
 
