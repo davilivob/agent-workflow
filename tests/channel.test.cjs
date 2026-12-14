@@ -27,7 +27,7 @@ for (const cli of ['gh', 'tea']) fs.writeFileSync(path.join(BIN, cli), FAKE, { m
 const EMPTY = path.join(T, 'empty');
 fs.mkdirSync(EMPTY);
 
-const LOGINS = JSON.stringify([{ name: 'other', url: 'https://x.org' }, { name: 'work', url: 'https://Git.Example.com' }]);
+const LOGINS = JSON.stringify([{ name: 'other', url: 'https://x.org' }, { name: 'work', url: 'https://Git.Example.com' }, { name: 'port', url: 'https://git.example.com:3000/' }]);
 function fake(rules) {
   fs.writeFileSync(path.join(BIN, 'fake.json'), JSON.stringify({ ...rules, tea: [...(rules.tea || []), { match: '^logins list -o json$', out: LOGINS }] }));
   fs.rmSync(path.join(BIN, 'calls.jsonl'), { force: true });
@@ -129,8 +129,9 @@ ok(['check', '--repo', 'github.com/a/b'], GT);
 ok(['check', '--repo', 'https://github.com/a/c.git'], GT);
 ok(['check', '--repo', 'ssh://git@git.example.com:2222/a/d.git'], GH);
 ok(['check', '--repo', 'git.example.com/a/e'], NONE);
-assert.deepStrictEqual(calls().filter((c) => c[1] !== 'logins').map((c) => `${c[0]} ${c[c.indexOf(c[0] === 'gh' ? 'view' : '-r') + 1]}`),
-  ['tea other/thing', 'gh other/thing', 'gh a/b', 'gh a/c', 'tea a/d', 'tea a/e']);
+ok(['check', '--repo', 'https://git.example.com:3000/a/f.git'], NONE); // an https port is part of the login's host
+assert.deepStrictEqual(calls().filter((c) => c[1] !== 'logins').map((c) => `${c[0]} ${c[c.indexOf(c[0] === 'gh' ? 'view' : '-r') + 1]}${c[0] === 'tea' ? ` ${c[c.indexOf('-l') + 1]}` : ''}`),
+  ['tea other/thing work', 'gh other/thing', 'gh a/b', 'gh a/c', 'tea a/d work', 'tea a/e work', 'tea a/f port']);
 
 // Unknown: no origin, no tea login for the host, a CLI not installed, a CLI failing, output that is not JSON.
 fake({ gh: [{ match: '^issue view 5 ', code: 1, err: 'GraphQL: Could not resolve to an issue (repository.issue)\n' }, { match: '^issue list ', out: 'not json' }] });
@@ -145,6 +146,13 @@ assert.match(notea, /tea is not installed/);
 assert.match(notea, /tea login add --name git\.example\.com/);
 assert.match(unknown(['state', '5']), /Could not resolve to an issue/);
 assert.match(unknown(['list']), /did not print JSON/);
+// Output that parses but says nothing usable: never an empty list or a state.
+fake({ gh: [{ match: '^issue list ', out: '{"message":"rate limited"}' }, { match: '^issue view ', out: '{}' }],
+  tea: [{ match: '^comments add ', out: '' }, { match: '^issues close ', code: 1, err: 'Error: 500\n' }] });
+assert.match(unknown(['list']), /did not print a list/);
+assert.match(unknown(['state', '5']), /neither open nor closed/);
+// Gitea's close failing after its comment: say the comment is posted, so a retry does not post it twice.
+assert.match(unknown(['close', '7', '--body-file', BODY], GT), /Error: 500\nthe comment is already on #7: close it with tea issues close 7 -r team\/app -l work/);
 
 // Usage errors: exit 2, and no CLI called.
 fake({});

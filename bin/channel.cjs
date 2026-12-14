@@ -46,9 +46,11 @@ function parseArgs(argv) {
 }
 
 // An origin URL (https://host/o/r, git@host:o/r, ssh://git@host:22/o/r) or host/o/r → { host, slug }; null when it is neither.
+// An http(s) port stays in the host, as a tea login's URL carries it; an ssh port is not the web host's.
 function parseRemote(s) {
-  const m = /^(?:[a-z+]+:\/\/)?(?:[^@/]+@)?([^/:]+)(?::\d+)?[:/]([^/:]+\/[^/:]+?)(?:\.git)?\/?$/.exec(s.trim());
-  return m && { host: m[1].toLowerCase(), slug: m[2] };
+  const m = /^(?:([a-z+]+):\/\/)?(?:[^@/]+@)?([^/:]+)(:\d+)?[:/]([^/:]+\/[^/:]+?)(?:\.git)?\/?$/.exec(s.trim());
+  const port = /^https?$/.test(m?.[1]) && m[3] ? m[3] : '';
+  return m && { host: (m[2] + port).toLowerCase(), slug: m[4] };
 }
 
 function origin() {
@@ -78,6 +80,16 @@ function run(cmd, args) {
 function json(cmd, out) {
   try { return JSON.parse(out); } catch { throw new Unknown(`${cmd} did not print JSON:\n${out.trim()}`); }
 }
+function list(cmd, out) {
+  const a = json(cmd, out);
+  if (!Array.isArray(a)) throw new Unknown(`${cmd} did not print a list:\n${out.trim()}`);
+  return a;
+}
+function state(cmd, out) {
+  const s = String(json(cmd, out).state).toLowerCase();
+  if (s !== 'open' && s !== 'closed') throw new Unknown(`${cmd} gave neither open nor closed:\n${out.trim()}`);
+  return s;
+}
 
 const firstUrl = (out) => (/https?:\/\/\S+/.exec(out) || [out.trim()])[0];
 
@@ -92,9 +104,9 @@ function teaLogin(host) {
 }
 
 const github = (slug, o) => ({
-  list: () => json('gh', run('gh', ['issue', 'list', '-R', slug, '--state', 'open', '--limit', o.limit, '--json', 'number,createdAt,title,body']))
+  list: () => list('gh', run('gh', ['issue', 'list', '-R', slug, '--state', 'open', '--limit', o.limit, '--json', 'number,createdAt,title,body']))
     .map(({ number, createdAt, title, body }) => ({ number, createdAt, title, body })),
-  state: () => String(json('gh', run('gh', ['issue', 'view', o.n, '-R', slug, '--json', 'state'])).state).toLowerCase(),
+  state: () => state('gh', run('gh', ['issue', 'view', o.n, '-R', slug, '--json', 'state'])),
   check: () => { run('gh', ['repo', 'view', slug, '--json', 'nameWithOwner']); },
   create: () => firstUrl(run('gh', ['issue', 'create', '-R', slug, '--title', o.title, '--body-file', o['body-file']])),
   comment: () => firstUrl(run('gh', ['issue', 'comment', o.n, '-R', slug, '--body-file', o['body-file']])),
@@ -104,13 +116,19 @@ const github = (slug, o) => ({
 const gitea = (slug, login, o) => {
   const r = ['-r', slug, '-l', login];
   return {
-    list: () => json('tea', run('tea', ['issues', 'list', ...r, '--state', 'open', '--limit', o.limit, '-o', 'json', '-f', 'index,created,title,body']))
+    list: () => list('tea', run('tea', ['issues', 'list', ...r, '--state', 'open', '--limit', o.limit, '-o', 'json', '-f', 'index,created,title,body']))
       .map(({ index, created, title, body }) => ({ number: Number(index), createdAt: created, title, body })),
-    state: () => String(json('tea', run('tea', ['issues', o.n, ...r, '--comments=false', '-o', 'json'])).state).toLowerCase(),
+    state: () => state('tea', run('tea', ['issues', o.n, ...r, '--comments=false', '-o', 'json'])),
     check: () => { run('tea', ['issues', 'list', ...r, '--state', 'open', '--limit', '1', '-o', 'json', '-f', 'index']); },
     create: () => firstUrl(run('tea', ['issues', 'create', ...r, '-t', o.title, '--description-file', o['body-file']])),
     comment: () => firstUrl(run('tea', ['comments', 'add', o.n, ...r, '-d', o.body])),
-    close: () => { run('tea', ['comments', 'add', o.n, ...r, '-d', o.body]); run('tea', ['issues', 'close', o.n, ...r]); },
+    close: () => {
+      run('tea', ['comments', 'add', o.n, ...r, '-d', o.body]);
+      try { run('tea', ['issues', 'close', o.n, ...r]); } catch (e) {
+        e.message += `\nthe comment is already on #${o.n}: close it with tea issues close ${o.n} ${r.join(' ')}, not channel close, or the comment is posted twice`;
+        throw e;
+      }
+    },
   };
 };
 
@@ -125,6 +143,7 @@ function main() {
 
 try { main(); } catch (e) {
   if (e instanceof Usage) { process.stderr.write(`${e.message}\n`); process.exit(2); }
-  if (e instanceof Unknown) { process.stderr.write(`Unknown: ${e.message}\n`); process.exit(1); }
-  throw e;
+  // any other error is a bug in channel, still Unknown to the caller: never read as an empty list or a closed Issue
+  process.stderr.write(`Unknown: ${e instanceof Unknown ? e.message : `channel failed: ${e.stack}`}\n`);
+  process.exit(1);
 }
