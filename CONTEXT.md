@@ -84,7 +84,7 @@ A GitHub or Gitea issue filed in a repo asking it to change something, from anot
 _Avoid_: Request, ticket, dispatch
 
 **Channel**:
-The CLI a repo's issues are read and written through: `gh` when its origin is on `github.com`, `tea` when it is on any other host (a self-hosted Gitea). A repo lists and closes its Issues, and checks a cross-repo `After:`, through its own Channel; `/send-issue` files one through the target's.
+The CLI a repo's issues are read and written through: `gh` when its origin is on `github.com`, `tea` when it is on any other host (a self-hosted Gitea). A repo lists and closes its Issues, and checks a cross-repo `After:`, through its own Channel; `/send-issue` files one through the target's. The kit's `channel` command implements it.
 _Avoid_: forge, provider, backend
 
 **Proposal**:
