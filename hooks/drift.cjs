@@ -19,6 +19,7 @@ const path = require('path');
 const { execFile } = require('child_process');
 const transcripts = require('../lib/transcript.cjs');
 const { policies } = require('../lib/project.cjs');
+const specHeader = require('../lib/spec.cjs');
 
 const FETCH_TIMEOUT = 15000;
 const SESSION_DEADLINE = 25000; // under the 30 s hook timeout setup.sh registers: a killed hook would print nothing
@@ -194,7 +195,7 @@ async function outcomeNote(top) {
     const specs = (await git(top, ['ls-tree', '-r', '-z', '--name-only', rev, '--', '.scratch'])).split('\0')
       .filter((p) => /^\.scratch\/[^/]+\/spec\.md$/.test(p));
     const texts = specs.length ? await blobs(top, specs.map((p) => `${rev}:${p}`)) : [];
-    return new Set(specs.filter((p, i) => /^Status:[ \t]*done[ \t]*\r?$/m.test(texts[i].split(/\r?\n\r?\n/)[0]))); // the header only; outcome-audit section 2 **Merge** reads it the same way: change both together
+    return new Set(specs.filter((p, i) => specHeader.field(texts[i], 'Status') === 'done'));
   };
   const now = await done('main');
   const why = [];

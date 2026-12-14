@@ -10,6 +10,7 @@ const os = require('os');
 const path = require('path');
 const { execFileSync } = require('child_process');
 const transcripts = require('../lib/transcript.cjs');
+const specHeader = require('../lib/spec.cjs');
 const { time } = transcripts;
 
 const DASH = '—';
@@ -135,8 +136,7 @@ function parseArgs(argv) {
 function readSpec(repo, slug) {
   let text;
   try { text = fs.readFileSync(path.join(repo, '.scratch', slug, 'spec.md'), 'utf8'); } catch { return null; }
-  const header = text.split(/\r?\n\r?\n/)[0];
-  const field = (k, dflt) => new RegExp(`^${k}:[ \\t]*(.*)$`, 'm').exec(header)?.[1].trim() || dflt;
+  const field = (k, dflt) => specHeader.field(text, k) ?? dflt;
   return { kb: (Buffer.byteLength(text) / 1024).toFixed(1), plan: field('Plan', 'yes'), execute: field('Execute', 'sdd'), merge: field('Merge', 'auto') };
 }
 
