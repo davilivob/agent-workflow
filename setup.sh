@@ -49,7 +49,7 @@ fi
 
 # 3. What the pipeline depends on
 # skills/ts, gwd and cr alias to-spec, grill-with-docs and code-review, and skills/arch-audit wraps improve-codebase-architecture: drop one here and the kit skill reads a missing file.
-KEEP="grill-with-docs grilling domain-modeling to-spec diagnosing-bugs writing-for-agents improve-codebase-architecture codebase-design prototype wizard wayfinder teach wait-what research handoff retro to-questionnaire code-review"
+KEEP="grill-with-docs grilling domain-modeling to-spec diagnosing-bugs writing-for-agents improve-codebase-architecture codebase-design prototype wait-what code-review"
 BAD=
 todo() { echo "TODO: $1"; BAD=1; }
 missing=

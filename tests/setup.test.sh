@@ -28,7 +28,7 @@ if [ -e /usr/bin/node ] || [ -e /bin/node ]; then  # node in a system dir (Fedor
   mkdir "$T/sys"; for f in /usr/bin/* /bin/*; do [ "${f##*/}" = node ] || ln -sf "$f" "$T/sys/"; done; SYS="$T/sys"
 fi
 export NPXLOG PATH="$T/bin:$SYS${SYSTEMROOT:+:$(cygpath -u "$SYSTEMROOT")/System32}"  # Windows: setup.sh needs cmd for mklink
-KEEP="grill-with-docs grilling domain-modeling to-spec diagnosing-bugs writing-for-agents improve-codebase-architecture codebase-design prototype wizard wayfinder teach wait-what research handoff retro to-questionnaire code-review"
+KEEP="grill-with-docs grilling domain-modeling to-spec diagnosing-bugs writing-for-agents improve-codebase-architecture codebase-design prototype wait-what code-review"
 for n in $KEEP; do mkdir -p "$T/.claude/skills/$n"; done  # keep list "present": no network install
 printf 'existing line' > "$T/.claude/CLAUDE.md"    # no trailing newline, on purpose
 cat > "$T/.claude/settings.json" <<'EOF'
@@ -138,10 +138,10 @@ HOME="$T" sh "$KIT/setup.sh" --check >/dev/null || fail "--check exited non-zero
 
 # Missing skills: one npx call, -s takes exactly the missing names.
 rm -rf "$T/.claude/skills/zz-test-standin"
-rmdir "$T/.claude/skills/wizard" "$T/.claude/skills/retro"
+rmdir "$T/.claude/skills/prototype" "$T/.claude/skills/wait-what"
 HOME="$T" sh "$KIT/setup.sh" >/dev/null
 [ "$(wc -l < "$NPXLOG" | tr -d ' ')" = 1 ] || fail "npx not called exactly once"
-grep -qxe '-y skills@latest add mattpocock/skills -g -a claude-code -s wizard retro -y' "$NPXLOG" || fail "wrong npx args: $(cat "$NPXLOG")"
+grep -qxe '-y skills@latest add mattpocock/skills -g -a claude-code -s prototype wait-what -y' "$NPXLOG" || fail "wrong npx args: $(cat "$NPXLOG")"
 
 # --check with missing skills: TODO, exit 1, nothing installed, linked or written.
 : > "$NPXLOG"; rm "$T/.claude/skills/zz-test-standin"
@@ -149,7 +149,7 @@ cp "$T/.claude/CLAUDE.md" "$T/before"
 cp "$T/.claude/settings.json" "$T/before-settings"
 rc=0; out=$(HOME="$T" sh "$KIT/setup.sh" --check) || rc=$?
 [ "$rc" = 1 ] || fail "--check exit $rc, want 1"
-echo "$out" | grep -q 'TODO.*-s wizard retro -y' || fail "--check TODO lacks install command"
+echo "$out" | grep -q 'TODO.*-s prototype wait-what -y' || fail "--check TODO lacks install command"
 [ ! -s "$NPXLOG" ] || fail "--check called npx"
 [ ! -e "$T/.claude/skills/zz-test-standin" ] || fail "--check created a link"
 cmp -s "$T/.claude/CLAUDE.md" "$T/before" || fail "--check changed CLAUDE.md"
@@ -157,7 +157,7 @@ cmp -s "$T/.claude/settings.json" "$T/before-settings" || fail "--check changed 
 if HOME="$T" sh "$KIT/setup.sh" --bogus 2>/dev/null; then fail "unknown argument accepted"; fi
 
 # The drift command's roots file and PATH: a TODO each when missing, and --check fails.
-mkdir "$T/.claude/skills/wizard" "$T/.claude/skills/retro"
+mkdir "$T/.claude/skills/prototype" "$T/.claude/skills/wait-what"
 rm "$T/.claude/drift-roots" "$T/bin/drift"
 rc=0; out=$(HOME="$T" sh "$KIT/setup.sh" --check) || rc=$?
 [ "$rc" = 1 ] || fail "--check exit $rc without drift-roots and drift, want 1"
@@ -194,11 +194,11 @@ rc=0; out=$(HOME="$T" sh "$KIT/setup.sh" --check) || rc=$?
 [ "$rc" = 1 ] || fail "--check exit $rc without node, want 1"
 echo "$out" | grep -q 'TODO: install Node.js' || fail "--check gave no TODO without node"
 ln -s "$NODE" "$T/bin/node"
-rmdir "$T/.claude/skills/wizard" "$T/.claude/skills/retro"
+rmdir "$T/.claude/skills/prototype" "$T/.claude/skills/wait-what"
 
 # Extras: recorded as mattpocock/skills, dir exists, not kept -> reported, never deleted.
 # A lock entry whose dir is gone is stale and stays silent.
-mkdir "$T/.claude/skills/wizard" "$T/.claude/skills/retro" "$T/.claude/skills/zz-extra"
+mkdir "$T/.claude/skills/prototype" "$T/.claude/skills/wait-what" "$T/.claude/skills/zz-extra"
 mkdir "$T/.agents"
 cat > "$T/.agents/.skill-lock.json" <<'LOCK'
 {
@@ -212,7 +212,7 @@ cat > "$T/.agents/.skill-lock.json" <<'LOCK'
       "source": "mattpocock/skills",
       "sourceType": "github"
     },
-    "wizard": {
+    "prototype": {
       "source": "mattpocock/skills",
       "sourceType": "github"
     }
@@ -223,7 +223,7 @@ LOCK
 out=$(HOME="$T" sh "$KIT/setup.sh")
 echo "$out" | grep -q 'TODO.*zz-extra' || fail "extra not reported"
 echo "$out" | grep -q 'zz-stale' && fail "stale lock entry reported"
-echo "$out" | grep -q 'wizard' && fail "kept skill reported as extra"
+echo "$out" | grep -q 'prototype' && fail "kept skill reported as extra"
 [ -d "$T/.claude/skills/zz-extra" ] || fail "extra was deleted"
 HOME="$T" sh "$KIT/setup.sh" --check >/dev/null || fail "extras alone made --check fail"
 
