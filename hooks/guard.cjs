@@ -2,10 +2,14 @@
 // Guard: PreToolUse hook that backs the mechanical rules in global.md and workflow.md.
 // Prints a deny/ask decision, or nothing to leave the call to the normal permission flow.
 // Anything it cannot parse or check is let through: the written rule stays the source, this is the backstop.
+// The exception is the shared reader lib/project.cjs: without it every push asks.
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const { execFileSync } = require('child_process');
+// The one reader of project.md's Push policy. Fails closed: without it every push asks, whatever the policy.
+let project = null;
+try { project = require('../lib/project.cjs'); } catch {}
 
 const BRAINSTORM =
   'Guard: this repo follows the kit workflow — grill plus /to-spec replace superpowers:brainstorming. ' +
@@ -62,13 +66,10 @@ function pushShape(args) {
   return { owner: refspecs.some((r) => /^\+|:/.test(r)), refspecs };
 }
 
-// The repo's Push policy: the `Push:` line of docs/agents/project.md at its toplevel. Anything unreadable or unknown is `ask`.
+// The repo's Push policy, from project.md at its toplevel. Anything unreadable or unknown, or no reader, is `ask`.
 function pushPolicy(cwd, globals) {
-  try {
-    const top = git(cwd, globals, ['rev-parse', '--show-toplevel'])[0];
-    const v = /^Push:[ \t]*(\S+)[ \t]*\r?$/m.exec(fs.readFileSync(path.join(top, 'docs', 'agents', 'project.md'), 'utf8'))?.[1];
-    return ['owner', 'ask', 'auto'].includes(v) ? v : 'ask';
-  } catch { return 'ask'; }
+  if (!project) return 'ask';
+  try { return project.policies(git(cwd, globals, ['rev-parse', '--show-toplevel'])[0]).push; } catch { return 'ask'; }
 }
 
 // One push's verdict: deny, ask, or null to let it through (`Push: auto`, a plain push of `main` from `main`).

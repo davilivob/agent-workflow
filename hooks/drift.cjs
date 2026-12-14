@@ -18,6 +18,7 @@ const os = require('os');
 const path = require('path');
 const { execFile } = require('child_process');
 const transcripts = require('../lib/transcript.cjs');
+const { policies } = require('../lib/project.cjs');
 
 const FETCH_TIMEOUT = 15000;
 const SESSION_DEADLINE = 25000; // under the 30 s hook timeout setup.sh registers: a killed hook would print nothing
@@ -84,18 +85,6 @@ function branchDrift(b) {
   if (!b.upstream) return 'no upstream';
   return [b.behind && `behind ${b.upstream} by ${b.behind}`, b.ahead && `ahead of ${b.upstream} by ${b.ahead}`]
     .filter(Boolean).join(', ');
-}
-
-// The repo's Push policy and Pull policy, read as the Guard reads Push: anything unreadable or unknown is the default.
-// ponytail: the first line-start `Push:`/`Pull:` anywhere in the file counts, not only under `## Sync`; scope it if a repo ever trips on it.
-function policies(top) {
-  let text = '';
-  try { text = fs.readFileSync(path.join(top, 'docs', 'agents', 'project.md'), 'utf8'); } catch {}
-  const read = (key, allowed) => {
-    const v = new RegExp(`^${key}:[ \\t]*(\\S+)[ \\t]*\\r?$`, 'm').exec(text)?.[1];
-    return allowed.includes(v) ? v : allowed[0];
-  };
-  return { push: read('Push', ['ask', 'owner', 'auto']), pull: read('Pull', ['ff', 'rebase']) };
 }
 
 // One repo's Drift. Current branch: behind, ahead, no upstream; default branch: behind, ahead.

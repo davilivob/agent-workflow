@@ -225,6 +225,19 @@ expect(ownerText, ['branch main: ahead of origin/main by 1'], 'owner', 'Push: ow
 assert.ok(!ownerText.includes('rejected'), `Push: owner: no rejected push to handle:\n${ownerText}`);
 d = sync(clone('auto-behind'), 'Push: auto'); advance(d);
 expect(session(d), ['branch main: behind origin/main by 1'], 'ff', 'Push: auto, behind: fast-forwards');
+// Only `## Sync` counts: a `Push:` or `Pull:` elsewhere in project.md changes nothing.
+function projectMd(dir, text) {
+  fs.mkdirSync(path.join(dir, 'docs', 'agents'), { recursive: true });
+  fs.writeFileSync(path.join(dir, 'docs', 'agents', 'project.md'), text);
+  sh(dir, 'add', 'docs'); sh(dir, 'commit', '-q', '-m', 'project'); sh(dir, 'push', '-q');
+  return dir;
+}
+d = projectMd(clone('policy-above'), '# Project\n\n## Notes\n\nPush: auto\nPull: rebase\n\n## Sync\n\nPush: owner\n'); commit(d, 'x.txt');
+expect(session(d), ['branch main: ahead of origin/main by 1'], 'owner', 'a Push: above `## Sync` does not count');
+d = projectMd(clone('policy-after'), '# Project\n\n## Sync\n\nPush: ask\n\n## Later\n\nPush: auto\nPull: rebase\n'); advance(d); commit(d, 'y.txt');
+expect(session(d), ['branch main: behind'], 'ask', 'a Pull: rebase in the section after `## Sync` does not count');
+d = projectMd(clone('policy-none'), '# Project\n\nPush: auto\nPull: rebase\n'); commit(d, 'x.txt');
+expect(session(d), ['branch main: ahead of origin/main by 1'], 'push', 'no `## Sync`: the defaults');
 
 fs.mkdirSync(path.join(T, 'plain'));
 assert.strictEqual(session(path.join(T, 'plain')), null, 'not a repo: silent');
