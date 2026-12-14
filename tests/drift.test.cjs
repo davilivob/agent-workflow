@@ -139,6 +139,10 @@ assert.ok(lastTitle.includes('[<Device code>] Cleared'), `clear: the title is Cl
   assert.ok(b.reason.includes('I added the Stop hook') && b.reason.includes('繁體中文'), `reason: ${b.reason}`);
   assert.ok(b.reason.includes('do not re-send') && !b.reason.includes('re-send your reply'), `a note, the reply in Chinese: keep the reply: ${b.reason}`);
   assert.ok(stop([ent('user', 'hi'), say(ZH), tool, say(EN)])?.reason.includes('re-send your reply'), 'the final reply in English: re-send it');
+  const two = ent('assistant', [{ type: 'text', text: EN }, { type: 'text', text: ZH }]);
+  assert.ok(stop([ent('user', 'hi'), say(ZH), tool, two])?.reason.includes('re-send your reply'), 'English in an earlier block of the final reply: re-send it');
+  const EN2 = 'The final reply itself is written in English words from start to end here.';
+  assert.ok(stop([ent('user', 'hi'), say(EN), tool, say(EN2)])?.reason.includes('The final reply itself'), 'both English: the quote is from the reply to re-send');
   const fed = ent('user', 'Stop hook feedback:\nLanguage: …', { isMeta: true });
   const meta = ent('user', 'Another Claude session sent a message', { isMeta: true });
   assert.strictEqual(stop([ent('user', 'hi'), say(EN), tool, say(ZH), fed, say(ZH), meta, say(ZH)]), null, 'a note already sent back: not again after a meta message');
