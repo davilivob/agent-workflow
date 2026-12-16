@@ -9,7 +9,7 @@ The one person who decides designs, reviews specs, and alone runs production wri
 _Avoid_: user, maintainer
 
 **Owner message**:
-What the owner said in a session: a typed message, an answer to a question the agent asked, or a slash command. What the system puts into the conversation (a task notification, another session's report, a hook's output) is not one.
+What the owner said in a session: a typed message, an answer to a question the agent asked, a slash command, or a button that sends a message for them (`Try again`). What the system puts into the conversation (a task notification, another session's report, a hook's output, the `[Request interrupted by user]` line) is not one.
 _Avoid_: prompt, user message
 
 **Template**:
