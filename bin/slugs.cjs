@@ -70,7 +70,7 @@ function parseAfter(value) {
 }
 // One `Overlaps:` value → { text, slug, risk }, or { text } when its slug or risk cannot be read.
 function parseOverlap(value) {
-  const m = /^(`?)([\p{L}\p{N}_][\p{L}\p{N}_.-]*)\1\s*—\s*(low|medium|high)\b/u.exec(value);
+  const m = /^(`?)([\p{L}\p{N}_][\p{L}\p{N}_.-]*)\1\s*—\s*(low|medium|high)(?![\w/-])/u.exec(value);
   return m ? { text: value, slug: m[2], risk: m[3] } : { text: value };
 }
 
@@ -98,7 +98,7 @@ async function load(ownBatch) {
   const landed = new Map(), fixed = new Set();
   for (const c of git(root, 'log', '-z', '--format=%s%x1f%B', 'refs/heads/main').split('\0')) {
     const [subject, body = ''] = c.split('\x1f');
-    const m = /^\[([^\]]+)\]\s*(context:|spec:)?/.exec(subject);
+    const m = /^\[([^\]]+)\]\s*(context:|spec:)?/i.exec(subject);
     if (m) landed.set(m[1], landed.get(m[1]) || !m[2]); // true once a commit carries more than its context or spec
     for (const f of body.matchAll(/Fixes #(\d+)/g)) fixed.add(Number(f[1]));
   }
@@ -170,7 +170,7 @@ function relations(r, slug, text, issueState) {
     // high: the one whose After: names the other waits, and this one goes first
     if (o.risk !== 'high' || (names(other, slug) && !names(text, o.slug))) { overlaps.push(o); continue; }
     const on = onMain(r, o.slug);
-    const mutual = on.result === 'waiting' && !names(text, o.slug) && overlapsOf(other ?? '').some((x) => x.slug === slug && x.risk === 'high');
+    const mutual = on.result === 'waiting' && !r.claims.has(o.slug) && !names(text, o.slug) && overlapsOf(other ?? '').some((x) => x.slug === slug && x.risk === 'high');
     waitsFor.push({ kind: 'overlap-high', text: o.text, slug: o.slug, result: on.result,
       reason: mutual ? `${slug} and ${o.slug} wait for each other: neither has an After: naming the other` : on.reason });
   }

@@ -90,6 +90,8 @@ for (const s of ['writing', 'all', 'both']) write(c, `.scratch/${s}/plan.md`, 'W
 write(c, '.scratch/batch-run', 'queued\r\nall\nboth\n\n');
 write(c, '.scratch/soak-tune-x/data/a.csv', '1\n');
 write(c, '.scratch/arch-audit-2026-12-16/x.md', '1\n');
+write(c, '.scratch/ux-probe-branched/x.md', '1\n');
+sh(c, 'branch', 'ux-probe-branched');
 fs.utimesSync(path.join(c, '.scratch/soak-tune-x/data/a.csv'), new Date('2026-12-01T00:00:00Z'), new Date('2026-12-01T00:00:00Z'));
 fs.utimesSync(path.join(c, '.scratch/batch-run'), new Date('2026-12-02T00:00:00Z'), new Date('2026-12-02T00:00:00Z'));
 commit(c, 'report', { '.scratch/ux-probe-done/report.md': '## 處置\n\n待處置\n' });
@@ -98,7 +100,7 @@ sh(c, 'worktree', 'add', '-q', '-b', 'other-name', path.join(c, '.claude', 'work
 const C = ok(c);
 const kinds = (o) => Object.fromEntries(o.slugs.filter((s) => s.claim).map((s) => [s.slug, s.claim.kind]));
 assert.deepStrictEqual(kinds(C), { writing: 'writing the plan', executing: 'executing', queued: 'queued in a Batch run', all: 'executing', both: 'writing the plan', landed: 'executing',
-  direct: 'executing', 'in-worktree': 'executing', 'other-name': 'executing', 'soak-tune-x': 'probing', 'arch-audit-2026-12-16': 'probing', 'ux-probe-done': 'executing' });
+  direct: 'executing', 'in-worktree': 'executing', 'other-name': 'executing', 'soak-tune-x': 'probing', 'arch-audit-2026-12-16': 'probing', 'ux-probe-done': 'executing', 'ux-probe-branched': 'executing' });
 for (const s of C.slugs) assert.strictEqual(s.group === 'In progress', !!s.claim, s.slug);
 assert.strictEqual(of(C, 'free').group, 'Ready');
 assert.deepStrictEqual(C.awaitingDisposition, [], 'a claimed slug is in no other group');
@@ -117,6 +119,7 @@ const d = repo('deps');
 commit(d, '[direct-done] build it', {});
 commit(d, '[direct-context] context: terms', {});
 commit(d, '[spec-only] spec: later deleted', {});
+commit(d, '[direct-capital] Context: terms', {});
 commit(d, '[drain-parallel] build it', {});
 commit(d, '[direct-open] first part', {});
 sh(d, 'branch', 'direct-open');
@@ -128,14 +131,16 @@ specs(d, {
   'noted-list': `${READY}After: done — its schema, open — its API\n`,
   unicode: `${READY}After: 快照\n`,
   'on-awaiting': `${READY}After: awaits\n`, 'on-wontfix': `${READY}After: wontfix\n`,
-  'on-direct': `${READY}After: direct-done\n`, 'on-context': `${READY}After: direct-context\n`, 'on-spec-only': `${READY}After: spec-only\n`, 'on-drain': `${READY}After: drain\n`, 'on-direct-open': `${READY}After: direct-open\n`,
+  'on-direct': `${READY}After: direct-done\n`, 'on-context': `${READY}After: direct-context\n`, 'on-spec-only': `${READY}After: spec-only\n`, 'on-capital': `${READY}After: direct-capital\n`, 'on-drain': `${READY}After: drain\n`, 'on-direct-open': `${READY}After: direct-open\n`,
   prose: `${READY}After: firehose \`station-metrics\`（跨 repo）\n`, empty: `${READY}After:\n`, trailing: `${READY}After: done,\n`, missing: 'Status: ready-for-agent\nAfter: no-such-slug\n',
   closed: `${READY}After: me/other#7（它的 SDK）\n`, opened: `${READY}After: me/other#8\n`, offline: `${READY}After: me/other#9\n`,
-  low: `${READY}Overlaps: open — low: same file\nOverlaps: \`done\` — medium: same block\n`, norisk: `${READY}Overlaps: open — same file\n`,
+  low: `${READY}Overlaps: open — low: same file\nOverlaps: \`done\` — medium: same block\n`, norisk: `${READY}Overlaps: open — same file\n`, between: `${READY}Overlaps: open — medium-high: x\n`, either: `${READY}Overlaps: open — low/high: x\n`,
   high: `${READY}Overlaps: open — high: same logic\n`, 'high-done': `${READY}Overlaps: done — high: same logic\n`,
   first: `${READY}Overlaps: second — high: first goes first\n`, second: `${READY}After: first — Overlaps high\nOverlaps: first — high: waits\n`,
+  'half-a': `${READY}Overlaps: half-b — high: x\n`, 'half-b': `${READY}Overlaps: half-a — high: x\n`,
   'mutual-a': `${READY}Overlaps: mutual-b — high: x\n`, 'mutual-b': `${READY}Overlaps: mutual-a — high: x\n`,
 });
+sh(d, 'branch', 'half-b');
 gh([NO_ISSUES, { match: '^issue view 7 -R me/other ', out: '{"state":"CLOSED"}' }, { match: '^issue view 8 -R me/other ', out: '{"state":"OPEN"}' }, { match: '^issue view 9 ', code: 1, err: 'could not connect' }]);
 const D = ok(d);
 const expectWaits = {
@@ -151,6 +156,7 @@ const expectWaits = {
   'on-direct': ['Ready', [['after', 'direct-done', 'on main']]],
   'on-context': ['Blocked', [['after', 'direct-context', 'waiting']]],
   'on-spec-only': ['Blocked', [['after', 'spec-only', 'waiting']]],
+  'on-capital': ['Blocked', [['after', 'direct-capital', 'waiting']]],
   'on-drain': ['Blocked', [['after', 'drain', 'Unknown']]],
   'on-direct-open': ['Blocked', [['after', 'direct-open', 'waiting']]],
   prose: ['Blocked', [['after', undefined, 'Unknown']]],
@@ -162,6 +168,8 @@ const expectWaits = {
   offline: ['Blocked', [['after', 'me/other#9', 'Unknown']]],
   low: ['Ready', []],
   norisk: ['Blocked', [['overlap-high', undefined, 'Unknown']]],
+  between: ['Blocked', [['overlap-high', undefined, 'Unknown']]],
+  either: ['Blocked', [['overlap-high', undefined, 'Unknown']]],
   high: ['Blocked', [['overlap-high', 'open', 'waiting']]],
   'high-done': ['Ready', [['overlap-high', 'done', 'on main']]],
   first: ['Ready', []],
@@ -173,6 +181,7 @@ for (const [s, want] of Object.entries(expectWaits)) assert.deepStrictEqual([of(
 const reason = (s) => of(D, s).waitsFor.at(-1).reason;
 assert.match(reason('on-wontfix'), /wontfix/);
 assert.match(reason('mutual-a'), /each other/);
+assert.match(reason('half-a'), /with a Claim \(executing\)/, 'the other one is already being executed, so it waits for nobody');
 assert.match(reason('offline'), /could not connect/);
 assert.strictEqual(of(D, 'prose').waitsFor[0].text, 'firehose `station-metrics`（跨 repo）', 'the original text');
 assert.strictEqual(of(D, 'norisk').waitsFor[0].text, 'open — same file');
