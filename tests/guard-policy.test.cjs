@@ -46,12 +46,15 @@ expect(bash(GUARD, md('wins', '# Project\n\nPush: auto\n\n## Sync\n\nPush: owner
 expect(bash(GUARD, md('sub', '# Project\n\n## Sync\n\n### Notes\n\nPush: auto\n'), 'git push'), 'none', 'a `### ` heading does not end `## Sync`');
 expect(bash(GUARD, md('crlf', '# Project\r\n\r\n## Sync\r\n\r\nPush: auto\r\n'), 'git push'), 'none', 'CRLF: the value under `## Sync` counts');
 
-// Fail closed: a Guard that cannot load lib/project.cjs asks at every push and still denies what it denied.
+// Fail closed: a Guard that cannot load lib/project.cjs asks at every push, saying why, and still denies what it denied by itself.
 const COPY = path.join(T, 'bare', 'hooks', 'guard.cjs'); // no T/bare/lib beside it
 fs.mkdirSync(path.dirname(COPY), { recursive: true }); fs.copyFileSync(GUARD, COPY);
 const auto = md('auto', '# Project\n\n## Sync\n\nPush: auto\n');
 expect(bash(COPY, auto, 'git push'), 'ask', 'no reader: Push: auto still asks');
 expect(bash(COPY, md('owner', '# Project\n\n## Sync\n\nPush: owner\n'), 'git push'), 'ask', 'no reader: Push: owner asks too');
+const reason = (guard) => hook(guard, { tool_name: 'Bash', tool_input: { command: 'git push' }, cwd: path.join(T, 'above') }).permissionDecisionReason;
+assert.match(reason(COPY), /lib\/project\.cjs did not load.*may be `owner`/, 'no reader: the ask says the policy is unknown');
+assert.doesNotMatch(reason(GUARD), /did not load/, 'with the reader: the ordinary ask');
 expect(bash(COPY, auto, 'git push --force'), 'deny', 'no reader: a force push is still denied');
 expect(bash(COPY, auto, 'git commit -m x'), 'deny', 'no reader: a pathless commit on the main checkout is still denied');
 console.log('PASS');

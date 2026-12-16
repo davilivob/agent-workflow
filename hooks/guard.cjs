@@ -2,7 +2,7 @@
 // Guard: PreToolUse hook that backs the mechanical rules in global.md and workflow.md.
 // Prints a deny/ask decision, or nothing to leave the call to the normal permission flow.
 // Anything it cannot parse or check is let through: the written rule stays the source, this is the backstop.
-// The exception is the shared reader lib/project.cjs: without it every push asks.
+// The exception is the shared reader lib/project.cjs: without it every push asks, and the ask says the policy is unknown.
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
@@ -15,6 +15,9 @@ const BRAINSTORM =
   'Guard: this repo follows the kit workflow — grill plus /to-spec replace superpowers:brainstorming. ' +
   'Do not retry; run the grill instead.';
 const PUSH = 'Guard: this push waits for the owner (Push policy, global.md). Approve to push; deny to keep the commits on this device.';
+const PUSH_UNKNOWN =
+  "Guard: lib/project.cjs did not load, so this repo's Push policy is unknown and may be `owner`. " +
+  'Approve only if docs/agents/project.md does not say `Push: owner`; deny to keep the commits on this device.';
 const PUSH_REPO_OWNER =
   "Guard: this repo's Push policy is `owner` (docs/agents/project.md): every push belongs to the owner. " +
   'Do not retry; hand the command over.';
@@ -83,7 +86,7 @@ function checkPush(args, cwd, globals) {
   if (policy === 'auto' && shape.refspecs.every((r) => r === 'main') && shape.refspecs.length <= 1) {
     try { if (git(cwd, globals, ['branch', '--show-current'])[0] === 'main') return null; } catch {}
   }
-  return ['ask', PUSH];
+  return ['ask', project ? PUSH : PUSH_UNKNOWN];
 }
 
 // Options of `git commit` that consume the next argument when not written as --opt=value.
@@ -236,7 +239,7 @@ function pathlessOk(cwd, globals) {
 
 function checkBash(command, cwd) {
   let dir = cwd;
-  let ask = false;
+  let ask = null;
   for (const seg of segments(command)) {
     if (seg[0] === 'cd' && seg.length === 2) { dir = path.resolve(dir, seg[1]); continue; }
     const call = gitCall(seg);
@@ -244,7 +247,7 @@ function checkBash(command, cwd) {
     if (call.sub === 'push') { // the strictest push in the command wins
       const v = checkPush(call.args, dir, call.globals);
       if (v?.[0] === 'deny') return v;
-      ask ||= !!v;
+      ask ||= v;
       continue;
     }
     if (call.sub !== 'commit') continue;
@@ -254,7 +257,7 @@ function checkBash(command, cwd) {
     try { if (pathlessOk(dir, call.globals)) continue; } catch { continue; }
     return ['deny', COMMIT];
   }
-  return ask ? ['ask', PUSH] : null;
+  return ask;
 }
 
 function checkSkill(skill, dir) {

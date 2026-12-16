@@ -28,7 +28,7 @@ kit 的 hook 與指令裡，同一件事被讀了好幾次，一個檔又裝了�
 1. As an Owner, I want the Push policy read in one place, so that a fix to how it is read lands once for both the Guard and the Drift hook.
 2. As an Owner, I want only the `Push:` and `Pull:` lines under `## Sync` to count, so that the code matches what `global.md` says and a `Push:` quoted elsewhere in `project.md` cannot change a policy.
 3. As an Owner, I want the spec header read in one place, so that a CRLF or format fix applies to the Drift hook and `run-record` at once.
-4. As an Owner, I want the Guard to keep guarding when its shared file fails to load, so that a broken library makes the backstop stricter, never silent.
+4. As an Owner, I want the Guard to keep guarding when its shared file fails to load, so that a broken library never lets a push through in silence: every push asks, and the ask says the policy is unknown.
 5. As an Owner, I want every push to wait for me when the Guard cannot read the policy, so that a broken install never lets a push through under `Push: auto`.
 6. As an Owner, I want the Drift report to state the facts and the repo's policies without a paraphrase of `global.md`, so that the rule the agent follows has one text and cannot drift.
 7. As an Owner, I want the Drift report the owner sees to stay the same facts-only message, so that nothing I read at session start changes.
@@ -89,7 +89,7 @@ kit 的 hook 與指令裡，同一件事被讀了好幾次，一個檔又裝了�
 
 - Grill 的決定（2026-12-10，Issue #44、#45 合併）：
   - shared reader 放 `lib/`，因為 transcript-module 已把它定為 hook 與指令之外的共用 library。
-  - Guard 可以依賴它但 fail closed，因為只留一個讀取處是 #44 的目的，backstop 壞掉時應該擋得更多。
+  - Guard 可以依賴它但 fail closed，因為只留一個讀取處是 #44 的目的，backstop 壞掉時不能無聲放行：`Push: owner` 這時是 `ask` 而不是 deny，由提示說明 policy 讀不到（#51）。
   - 規則副本改成只報事實加指向，因為 `global.md` 每個 session 都在 system prompt，副本只會走偏；接受的代價是規則不再緊貼報告。
   - `Push:` 收窄到 `## Sync`，因為讀取處只剩一個，收窄只要改一處。
   - 指令形狀不變，免得各裝置遷移。
