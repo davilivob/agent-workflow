@@ -54,6 +54,8 @@ const S1 = write(path.join(DIR, 's1.jsonl'), [
   u('10:00:03', 'from a subagent', { isSidechain: true }),
   u('10:00:03', 'This session is being continued from a previous conversation that ran out of context.', { isCompactSummary: true, isVisibleInTranscriptOnly: true }),
   u('10:00:03', 'The app was quit while you were working. Please continue from where you left off.'),
+  u('10:00:03', [{ type: 'text', text: '[Request interrupted by user]' }]),
+  u('10:00:03', [{ type: 'text', text: '[Request interrupted by user for tool use]' }]),
   a('10:00:04', [{ type: 'tool_use', id: 'ask1', name: 'AskUserQuestion', input: {} }, { type: 'tool_use', id: 'b1', name: 'Bash', input: {} }]),
   u('10:00:05', result('b1', 'a tool result')),
   u('10:00:06', result('ask1', 'As recommended')),
@@ -70,6 +72,8 @@ const S2 = write(path.join(WT, 's2.jsonl'), [
   u('10:00:00', 'fix the  header\nplease'),
   a('10:00:10', [skill('k1', 'grilling')]),
   u('11:00:00', '/next again'),
+  u('11:00:00', 'Try again'), // a button, sent as the owner's message
+  u('11:00:00', '[Request interrupted by user] is what I saw'), // typed, not the harness's line
   u('11:00:01', '<command-name>next</command-name>'),
 ], T_('11:00:01'));
 const OLD = write(path.join(DIR, 'old.jsonl'), [u('09:00:00', 'an old one')], '2026-11-01T00:00:00Z');
@@ -97,10 +101,12 @@ assert.deepStrictEqual(lines(run(['prompts'])), [
   `${T_('10:00:08')}\ts1\t/next`,
   `${T_('10:00:09')}\ts1\t${'x'.repeat(80)}`,
   `${T_('11:00:00')}\ts2\t/next again`,
+  `${T_('11:00:00')}\ts2\tTry again`,
+  `${T_('11:00:00')}\ts2\t[Request interrupted by user] is what I saw`,
   `${T_('11:00:01')}\ts2\t/next`,
 ]);
 // --since drops both the old file and the earlier records of a newer one
-assert.deepStrictEqual(lines(run(['prompts', '--since', T_('10:00:08')])).map((l) => l.split('\t')[2]), ['/next', 'x'.repeat(80), '/next again', '/next']);
+assert.deepStrictEqual(lines(run(['prompts', '--since', T_('10:00:08')])).map((l) => l.split('\t')[2]), ['/next', 'x'.repeat(80), '/next again', 'Try again', '[Request interrupted by user] is what I saw', '/next']);
 assert.deepStrictEqual(lines(run(['prompts', '--all'], T)).map((l) => l.split('\t')[1]).filter((s) => s === 's3' || s === 's4'), ['s3', 's4']);
 
 // skills: owner and agent counted apart, each with its last call's timestamp; a subagent's call is the agent's; a copied call once; a plugin's name keeps its `:`.
