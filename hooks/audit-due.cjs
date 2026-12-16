@@ -2,9 +2,9 @@
 // Loading it runs nothing; hooks/drift-check.cjs's session() calls notes().
 const fs = require('fs');
 const path = require('path');
-const { execFile } = require('child_process');
 const { git, ENV } = require('./drift-check.cjs');
 const specHeader = require('../lib/spec.cjs');
+const { blobs } = require('../lib/blobs.cjs');
 
 // The rule layer, as skills/rule-audit/SKILL.md defines it: change both together. Paths are git's, with `/`.
 const KIT_CARRIED = ['workflow.md', 'issue-tracker.md', 'domain.md'].map((f) => `docs/agents/${f}`);
@@ -14,26 +14,6 @@ function inRuleLayer(p, self) {
   if (p.startsWith('docs/agents/')) return !KIT_CARRIED.includes(p);
   if (p === 'docs/silent-failures.md' || p.startsWith('docs/adr/') || /^\.claude\/skills\/[^/]+\/SKILL\.md$/.test(p)) return true;
   return self && (p === 'global.md' || p.startsWith('templates/') || p.startsWith('skills/'));
-}
-// Each `<rev>:<path>`'s text, from one `git cat-file --batch`.
-function blobs(cwd, specs) {
-  return new Promise((resolve, reject) => {
-    const c = execFile('git', ['cat-file', '--batch'], { cwd, env: ENV, timeout: 10000, encoding: 'buffer', maxBuffer: 1 << 26, windowsHide: true },
-      (err, out) => {
-        if (err) return reject(err);
-        const texts = [];
-        for (let i = 0; i < out.length;) {
-          const nl = out.indexOf(10, i);
-          const size = Number(/ blob (\d+)$/.exec(out.toString('utf8', i, nl))?.[1] ?? -1);
-          if (size < 0) { texts.push(''); i = nl + 1; continue; } // missing
-          texts.push(out.toString('utf8', nl + 1, nl + 1 + size));
-          i = nl + 2 + size;
-        }
-        resolve(texts);
-      });
-    c.stdin.on('error', () => {}); // git exiting early: its error reaches the callback
-    c.stdin.end(specs.map((s) => `${s}\n`).join(''));
-  });
 }
 // A Rule audit is due: 30 days since the last `[rule-audit] keep:`, `trim:`, `delete:` or `report:` commit, 25% growth since it, or never and over 8k characters.
 // Only those four verbs count: the spec that built the skill carries the `[rule-audit]` prefix too. skills/rule-audit/SKILL.md names them: change both together.
@@ -61,7 +41,7 @@ async function auditNote(top, kit, self) {
     const [sha, at] = last.split(' ');
     const days = Math.floor((Date.now() / 1000 - Number(at)) / 86400);
     const then = list(await git(top, ['ls-tree', '-r', '-z', '--name-only', sha]));
-    const before = sum(then, await blobs(top, then.map((p) => `${sha}:${p}`)));
+    const before = sum(then, await blobs(top, then.map((p) => `${sha}:${p}`), ENV));
     if (days > 30) why.push(`last one ${days} days ago`);
     if (before && size > before * 1.25) why.push(`rule layer grew ${Math.round((size / before - 1) * 100)}% since the last one`);
   }
@@ -76,7 +56,7 @@ async function outcomeNote(top) {
   const done = async (rev) => {
     const specs = (await git(top, ['ls-tree', '-r', '-z', '--name-only', rev, '--', '.scratch'])).split('\0')
       .filter((p) => /^\.scratch\/[^/]+\/spec\.md$/.test(p));
-    const texts = specs.length ? await blobs(top, specs.map((p) => `${rev}:${p}`)) : [];
+    const texts = specs.length ? await blobs(top, specs.map((p) => `${rev}:${p}`), ENV) : [];
     return new Set(specs.filter((p, i) => specHeader.field(texts[i], 'Status') === 'done'));
   };
   const now = await done('main');

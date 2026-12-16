@@ -80,7 +80,7 @@ Issue: #43
 ### 群組
 
 - 有 Claim 的只在 In progress。其餘 spec：`done` 與 `wontfix` 不列出；有 Awaiting OS-bound verification 行的只在該群組；`ready-for-agent` 才進 Needs a plan、Ready 或 Blocked；其他值或沒有 `Status` 的進新的 **Status unclear**，附原本的值。`/drain` 不拿 Status unclear，並把它列在 left out。
-- Awaiting 只認行首的 ``- Awaiting OS-bound verification (<os>): `<command>` ``，因為 spec 會在內文引用這句話（`drain` 的 spec 就有）。
+- Awaiting 只認行首的 `- Awaiting OS-bound verification (<os>):`，因為 spec 會在內文引用這句話（`drain` 的 spec 就有）。冒號後面不論有沒有用反引號包住都算：Entropy 的 `hub-host-update` 與 `snapshot-interval` 沒有整段包住，只認反引號會把它們當成 Ready。
 
 ### `After:` 與 `Overlaps:`
 

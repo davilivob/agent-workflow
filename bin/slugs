@@ -1,0 +1,3 @@
+#!/bin/sh
+# The slugs command (zsh, bash, Git Bash). bin/slugs.cmd is the same for PowerShell and cmd.
+exec node "$(dirname "$0")/slugs.cjs" "$@"

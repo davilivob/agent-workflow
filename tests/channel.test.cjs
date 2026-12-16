@@ -4,6 +4,7 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const { execFileSync, spawnSync } = require('child_process');
+const { fakeClis } = require('./helpers.cjs');
 
 // shortcut: node cannot spawn a .cmd fake without a shell, so the fakes run only where a script with a #! line is executable; add .exe fakes when a Windows device must run this.
 if (process.platform === 'win32') { console.log('channel.test.cjs: skipped on Windows'); process.exit(0); }
@@ -12,18 +13,9 @@ const CHANNEL = path.join(__dirname, '..', 'bin', 'channel.cjs');
 const T = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'channel-')));
 process.on('exit', () => fs.rmSync(T, { recursive: true, force: true }));
 
-// The fakes: each answers by the first rule in fake.json whose `match` (a regex) matches its arguments joined by spaces, and logs them to calls.jsonl.
 const BIN = path.join(T, 'fakebin');
 fs.mkdirSync(BIN);
-const FAKE = `#!/usr/bin/env node
-const fs = require('fs'), path = require('path');
-const cli = path.basename(__filename), args = process.argv.slice(2);
-fs.appendFileSync(path.join(__dirname, 'calls.jsonl'), JSON.stringify([cli, ...args]) + '\\n');
-const rule = (JSON.parse(fs.readFileSync(path.join(__dirname, 'fake.json'), 'utf8'))[cli] || []).find((r) => new RegExp(r.match).test(args.join(' ')));
-if (!rule) { process.stderr.write('fake ' + cli + ': no rule for ' + args.join(' ')); process.exit(99); }
-process.stdout.write(rule.out || ''); process.stderr.write(rule.err || ''); process.exit(rule.code || 0);
-`;
-for (const cli of ['gh', 'tea']) fs.writeFileSync(path.join(BIN, cli), FAKE, { mode: 0o755 });
+fakeClis(BIN, ['gh', 'tea']);
 const EMPTY = path.join(T, 'empty');
 fs.mkdirSync(EMPTY);
 

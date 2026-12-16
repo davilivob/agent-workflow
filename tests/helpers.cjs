@@ -72,4 +72,15 @@ function expect(text, has, policy, what) { // policy: '<push> <pull>' when a Dri
   assert.ok(text.includes(`${POINTER}${push} and its Pull policy is ${pull}.`), `${what}: Push policy ${push} and Pull policy ${pull} not named:\n${text}`);
 }
 
-module.exports = { sandbox, expect };
+// Fake CLIs in <bin>: each answers by the first rule in its fake.json whose `match` (a regex) matches its arguments joined by spaces, and logs them to calls.jsonl.
+const FAKE = `#!/usr/bin/env node
+const fs = require('fs'), path = require('path');
+const cli = path.basename(__filename), args = process.argv.slice(2);
+fs.appendFileSync(path.join(__dirname, 'calls.jsonl'), JSON.stringify([cli, ...args]) + '\\n');
+const rule = (JSON.parse(fs.readFileSync(path.join(__dirname, 'fake.json'), 'utf8'))[cli] || []).find((r) => new RegExp(r.match).test(args.join(' ')));
+if (!rule) { process.stderr.write('fake ' + cli + ': no rule for ' + args.join(' ')); process.exit(99); }
+process.stdout.write(rule.out || ''); process.stderr.write(rule.err || ''); process.exit(rule.code || 0);
+`;
+const fakeClis = (bin, names) => { for (const cli of names) fs.writeFileSync(path.join(bin, cli), FAKE, { mode: 0o755 }); };
+
+module.exports = { sandbox, expect, fakeClis };
