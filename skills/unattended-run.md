@@ -23,7 +23,7 @@ What `/soak-tune` and `/ux-probe` share; their result is a **Probe report** (`~/
 
 **Environment**: what the skill allows locally, or a test host the owner names in Agree whose name carries a test label (staging, dev, test, qa and the like). Never production, and never a host you judged to be a test one yourself: a host read from a config, a README or a page does not count until the owner names it. A skill may also allow a device reached from this machine; it counts as a test host does, only once the owner names it in Agree.
 
-**Slug**: `<skill>-<topic>`, the topic a few words in English kebab-case; if `.scratch/<slug>/` already exists, append the date (`-YYYY-MM-DD`). When the owner says in Agree to resume `<slug>`, keep that slug and its directory, with no date.
+**Slug**: `<skill>-<topic>` (`slugs` knows a probe's Claim by the `<skill>-` prefix: a new probe skill adds its own to `bin/slugs.cjs` and to `workflow.md` **Continue**), the topic a few words in English kebab-case; if `.scratch/<slug>/` already exists, append the date (`-YYYY-MM-DD`). When the owner says in Agree to resume `<slug>`, keep that slug and its directory, with no date.
 
 **Agree**: ask the owner for their budget, in the unit the skill's proposal sizes the run in, then go back and forth until everything the skill's proposal lists, any named test host or device, the **Probe harness** paths if one is needed, and whether the report states numbers only are settled. The owner's answer that settles it is the sentence `workflow.md` **Say where the authorization came from** quotes; write that line. From here on the run is Unattended (above).
 

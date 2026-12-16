@@ -8,10 +8,10 @@ A **Batch run** (`~/.claude/kit/CONTEXT.md`) works through this repo's specs in 
 
 ## 1. List
 
-Do the lookups of `workflow.md` **Continue** for this repo: Claims, then the groups.
+Run `slugs`: every slug's Claim and group, as `workflow.md` **Continue** defines them. It fails or is not found: the run does not start; say why, and never look them up by hand.
 
 - In the run: **Ready** and **Needs a plan**. A **Blocked** spec whose blocker is itself in the run joins once that one merges.
-- Left out, each with its reason: In progress, specs not committed, every other Blocked spec, Awaiting OS-bound verification, Issues.
+- Left out, each with its reason: In progress, specs not committed (`uncommittedSpecs`), every other Blocked spec, Status unclear, Awaiting OS-bound verification, Issues.
 - Order: what `After:` and `Overlaps: high` require first, the rest by slug.
 - `.scratch/batch-run` already in `main`'s checkout: another Batch run's Claim, live or crashed. Its slugs are In progress. Report the file's modification time; never judge it stale yourself.
 - **Groups**: read each spec in the run and put it under **Together** or **Alone**. It is Alone (it waits its turn and runs by itself), with a one-sentence reason, when any of these holds:
@@ -23,7 +23,7 @@ Do the lookups of `workflow.md` **Continue** for this repo: Claims, then the gro
 
   `After:` and `Overlaps: high` already make a spec wait (the order above) and are not reasons here. With `Worktree: no` there are no groups: one checkout means one spec at a time.
 
-Done when: every spec under `.scratch/` that is not `done` is either in the order or left out with a reason, and, with `Worktree: yes`, every spec in the order is Together or Alone.
+Done when: every spec under `.scratch/` that is neither `done` nor `wontfix` is either in the order or left out with a reason, and, with `Worktree: yes`, every spec in the order is Together or Alone.
 
 ## 2. Confirm
 
@@ -51,7 +51,7 @@ Done when: the owner answered, the authorization line is written, and, on start,
 
 **Progress**: load `PushNotification` once, before the first spec starts (as `unattended-run.md` **End** says), and send one line at each of these: a spec's plan committed; a spec's execution handed back; each verification's result, with the reason when it fails; a spec merged, left as `manual`, failed or skipped, with the reason; a spec joined mid-run, `加入 <slug>（中途 commit，<short sha>）`, the sha of the commit that added its spec; a candidate that stays out, `沒加入 <slug>：<reason>`; `main` broken, at once. Print each line in the conversation too, as it is sent (e.g. `進度：<slug> plan 已 commit（2/3）`): the owner at the screen reads this session, not the phone. A load or a send that fails stops nothing; the final message lists what was not sent. At each of these steps and whenever a slot fills, set the Session title to `[<Device code>] batch · <done>/<total> · <slugs in flight>`, done counting merged, `manual`, failed and skipped specs.
 
-**Lookups**: whenever a slot frees, including when the last spec in the order frees its slot, redo the lookups of section 1; never take an In progress slug or a spec not committed. This run's own `.scratch/batch-run` lines are not In progress to it. Who joins:
+**Lookups**: whenever a slot frees, including when the last spec in the order frees its slot, redo the lookups of section 1 with `slugs --own-batch`, which leaves this run's own `.scratch/batch-run` lines out of the Claims; never take an In progress slug or a spec not committed. `slugs` fails mid-run: start nothing more, as under the Context limit; what is in flight finishes and merges as usual, the rest is Left for the next run, and the final message gives the reason. Who joins:
 
 - A spec on section 2's list that waits for a blocker in the run (section 1): once that blocker merges, with no Join check, under either start option. The owner saw it on the list.
 - Under the default start option, also every Ready or Needs a plan spec off section 2's list and not in the order, however it became ready (committed mid-run, unblocked by a spec in the run or by work outside it): a **candidate**, which joins only by passing a Join check (below). Under 「開始，只跑這份清單」 there are no candidates: no spec off the list joins, not even one a spec in the run unblocked.
@@ -92,7 +92,7 @@ Subagents run in the background; you are woken as each finishes and take only it
 
 `main` broken still wins. The Context limit reached as well: follow this rule.
 
-Done when: the lookup after the last spec found no candidate left to check (or the Context limit left them for the next run), every spec in the order is merged, waiting as `manual`, failed, skipped or Left for the next run, and every candidate joined or stayed out with its reason; or `main` broke and every spec in flight has handed back; or the owner stopped it, the spec holding `main`'s checkout yielded, that checkout is on `main` and clean, every spec in a worktree is merged, waiting as `manual`, failed or skipped, and every other spec in the order and every candidate not joined is Left for the next run.
+Done when: the lookup after the last spec found no candidate left to check (or the Context limit or a failed `slugs` left them for the next run), every spec in the order is merged, waiting as `manual`, failed, skipped or Left for the next run, and every candidate joined or stayed out with its reason; or `main` broke and every spec in flight has handed back; or the owner stopped it, the spec holding `main`'s checkout yielded, that checkout is on `main` and clean, every spec in a worktree is merged, waiting as `manual`, failed or skipped, and every other spec in the order and every candidate not joined is Left for the next run.
 
 ## 4. Finish
 

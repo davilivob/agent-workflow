@@ -10,7 +10,7 @@ A `Context size:` line in this conversation saying it has crossed its threshold:
 
 ## 1. Scope
 
-Find the specs exactly as `drain` section 1 does: the lookups of `workflow.md` **Continue**, then **Ready** and **Needs a plan**, in `drain`'s order, in its Together and Alone groups. List them in chat, one line each, with what is left out and why.
+Find the specs exactly as `drain` section 1 does: `slugs`, then **Ready** and **Needs a plan**, in `drain`'s order, in its Together and Alone groups. List them in chat, one line each, with what is left out and why.
 
 None: say there is nothing to drain, and stop. One: the cross-spec checks have nothing to compare; only the check against `CONTEXT.md` and the ADRs, and the estimate, remain.
 
