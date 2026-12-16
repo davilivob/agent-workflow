@@ -103,7 +103,7 @@ fs.utimesSync(OTHER, future, future);
 
 fs.mkdirSync(path.join(REPO, '.scratch', 'alpha'), { recursive: true });
 fs.mkdirSync(path.join(REPO, '.scratch', 'beta'), { recursive: true });
-fs.writeFileSync(path.join(REPO, '.scratch', 'alpha', 'spec.md'), 'Status: ready-for-agent\nMerge: ask\nPlan: yes\nExecute: sdd\n\n# alpha\n');
+fs.writeFileSync(path.join(REPO, '.scratch', 'alpha', 'spec.md'), '# alpha\n\nStatus: ready-for-agent\nMerge: ask\nPlan: yes\nExecute: sdd\n\n## Notes\n\nMerge: auto\n');
 fs.writeFileSync(path.join(REPO, '.scratch', 'beta', 'spec.md'), 'Status: ready-for-agent\n\n# beta\n');
 
 // No session: exit 2.

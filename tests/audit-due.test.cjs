@@ -76,10 +76,10 @@ assert.strictEqual(outcome(session(oMany)), '- outcome audit: due (10 specs done
 assert.ok(box.lastOwner.includes('上次之後又有 10 份 spec done'), box.lastOwner);
 const oNever = clone('outcome-never');
 specs(oNever, 's', 9, 'done', 3);
-rules(oNever, { '.scratch/open/spec.md': 'Status: ready-for-agent\n\nStatus: done\n' }); // `done` below the header does not count
-rules(oNever, { '.scratch/body-only/spec.md': 'Merge: auto\n\nStatus: done\n' }); // nor below a header without `Status:`
+rules(oNever, { '.scratch/open/spec.md': 'Status: ready-for-agent\n\n## Notes\n\nStatus: done\n' }); // `done` below the header does not count
+rules(oNever, { '.scratch/body-only/spec.md': 'Merge: auto\n\n## Notes\n\nStatus: done\n' }); // nor below a header without `Status:`
 assert.strictEqual(outcome(session(oNever)), null, 'never run, 9 specs done: silent');
-specs(oNever, 't', 1, 'done', 0);
+rules(oNever, { '.scratch/title-first/spec.md': '# title-first\r\n\r\nStatus: done\r\n\r\n## Notes\r\n' }); // a title before the header's lines
 assert.strictEqual(outcome(session(oNever)), '- outcome audit: due (never run, 10 specs done); suggest /outcome-audit, do not run it', 'never run, 10 specs done');
 assert.ok(box.lastOwner.includes('從沒跑過，已有 10 份 spec done'), box.lastOwner);
 const oSpecOnly = clone('outcome-spec-only');
