@@ -36,7 +36,7 @@ Looking at the Production URL after a Deploy check succeeds, as a visitor would 
 _Avoid_: smoke test, post-deploy check
 
 **Eye check**:
-Looking, before reporting as done a change the owner will see, hear or open, at the changed part itself: reached the way the owner reaches it, where the owner will look at it, after the change has taken effect. Measured instead where the agent cannot perceive it (sound); reported as not seen, never as done, where this device cannot reach it. A Production check is the Eye check of a deployed site.
+Looking, before reporting as done a change the owner will see, hear or open, at the changed part itself: reached the way the owner reaches it, where the owner will look at it, large enough to judge its details, after the change has taken effect. Measured instead where the agent cannot perceive it (sound); reported as not seen, never as done, where this device cannot reach it. A Production check is the Eye check of a deployed site.
 _Avoid_: visual check, smoke test, verification (that is the repo's verification command)
 
 **Claim**:
