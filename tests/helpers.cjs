@@ -42,20 +42,22 @@ function sandbox(prefix) {
   }
 
   const box = { T, HOME, env, DRIFT, sh, commit, clone, advance, session };
-  // Returns the Drift report, or null; the Device line, always first and for the agent only, goes to box.lastDevice.
-  // The Session title reminder, always second and for the agent only, is checked here.
+  // Returns the Drift report, or null; the Device line, always first and for the agent only, goes to box.lastDevice,
+  // the Repo line, always second, to box.lastRepo; the Session title reminder, always third and for the agent only, is checked here.
   function session(cwd, source) {
     const r = spawnSync('node', [DRIFT, '--session'], { input: JSON.stringify({ hook_event_name: 'SessionStart', cwd, source }), env, encoding: 'utf8' });
     assert.strictEqual(r.status, 0, `drift --session exited ${r.status}: ${r.stderr}`);
     const out = JSON.parse(r.stdout);
-    const [first, title, ...rest] = out.hookSpecificOutput.additionalContext.split('\n');
+    const [first, repo, title, ...rest] = out.hookSpecificOutput.additionalContext.split('\n');
     assert.ok(first.startsWith('Device: '), `no Device line first:\n${out.hookSpecificOutput.additionalContext}`);
-    assert.ok(title.startsWith('Session title: ') && title.includes('set_session_title'), `no Session title reminder second:\n${out.hookSpecificOutput.additionalContext}`);
+    assert.ok(repo.startsWith('Repo: '), `no Repo line second:\n${out.hookSpecificOutput.additionalContext}`);
+    assert.ok(title.startsWith('Session title: ') && title.includes('set_session_title'), `no Session title reminder third:\n${out.hookSpecificOutput.additionalContext}`);
     box.lastDevice = first;
+    box.lastRepo = repo;
     box.lastTitle = title;
     const text = rest.join('\n') || null;
     assert.strictEqual(!!out.systemMessage, !!text, 'owner sees a report exactly when the agent does');
-    if (text) assert.ok(!/Per global\.md|Device: |Session title: |Lead session/.test(out.systemMessage), `owner sees the facts only:\n${out.systemMessage}`);
+    if (text) assert.ok(!/Per global\.md|Device: |Repo: |Session title: |Lead session/.test(out.systemMessage), `owner sees the facts only:\n${out.systemMessage}`);
     box.lastOwner = out.systemMessage;
     return text;
   }

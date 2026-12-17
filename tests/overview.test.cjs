@@ -135,7 +135,7 @@ assert.ok(t.includes(`- ${path.join(T, 'gone')}：目錄不存在\n`), t);
 assert.ok(t.includes(`\n- rule audit 到期：${path.join(WORK, 'rule')}\n`) && t.includes(`、${path.join(T, 'twin', 'rule')}`), t);
 
 // A Lead session's summary: the kit's, the Knowledge base's and their worktrees', the same in each.
-const AGENT = /^This is a Lead session\..*`overview` skill; start nothing before the owner picks\.$/;
+const AGENT = /^This is a Lead session: set the Session title's Phase to `lead`\..*`overview` skill; start nothing before the owner picks\.$/;
 function lead(dir) { // the summary, checked to be the owner's and the agent's alike; null in any other session
   const lines = (session(dir) ?? '').split('\n');
   if (!AGENT.test(lines.at(-1))) { assert.ok(!/維護：|工作：|Overview：/.test(box.lastOwner ?? ''), box.lastOwner); return null; }

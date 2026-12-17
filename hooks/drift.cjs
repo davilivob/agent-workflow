@@ -21,9 +21,9 @@ if (process.argv[2] === '--session') { // a check that broke or ran out of time 
   const input = hook();
   let lead = null; // a Lead session's { text, agent }, once read
   const lines = (...parts) => parts.filter(Boolean).join('\n');
-  // Written synchronously: the deadline below exits right after. The Device and Session title lines and lead.agent are for the agent only.
+  // Written synchronously: the deadline below exits right after. The Device, Repo and Session title lines and lead.agent are for the agent only.
   const emit = (text) => {
-    const out = { hookSpecificOutput: { hookEventName: 'SessionStart', additionalContext: lines(title.head(input.source), text, lead?.text, lead?.agent) } };
+    const out = { hookSpecificOutput: { hookEventName: 'SessionStart', additionalContext: lines(title.head(input), text, lead?.text, lead?.agent) } };
     const owner = lines(text && check.zh(text, audit.ZH), lead?.text);
     if (owner) out.systemMessage = owner;
     fs.writeSync(1, JSON.stringify(out));

@@ -131,7 +131,7 @@ function summary({ rows, missing, unreadable }) {
   ].join('\n');
 }
 
-const LEAD = 'This is a Lead session. To show the whole Overview, or once the owner has picked items from it, use the `overview` skill; start nothing before the owner picks.';
+const LEAD = 'This is a Lead session: set the Session title\'s Phase to `lead`. To show the whole Overview, or once the owner has picked items from it, use the `overview` skill; start nothing before the owner picks.';
 
 // A Lead session's opening: { text, agent }, text for both readers and agent for the agent alone; null in any other session.
 async function brief(input) {
