@@ -19,3 +19,7 @@ A repo hosted on a self-hosted Gitea (the owner's company repos) is the same rul
 ## Amendment 2026-11-29: Request renamed Issue
 
 The term Request is now **Issue**, and `/send-request` is `/send-issue`, which the agent may also invoke itself. Much of what is filed is now a branch the owner set aside to grill later, an Issue to the repo itself, which asks nobody for anything; and it is what the owner used git issues for before working with agents. Renaming only the skill would leave the name and the term apart, so the whole term changed: Continue's group, Triage's verdict and a spec's `Issue: #<n>` line with it. **Proposal** stays, now an Issue to the kit. Filing still commits nothing: an Issue that cannot be sent is a problem with the device, fixed first, with no local file as a fallback. This record keeps its file name and the text above as written.
+
+## Amendment 2026-12-17: Lead repos
+
+The owner now starts most work from two **Lead repos** (`CONTEXT.md`), the Knowledge base and the kit, whose sessions open with the **Overview**. Neither is the central dispatcher repo turned down above: a Lead repo stores no repo's state, the Overview is read live from each repo every time, and an Issue still lives in the repo it asks to change, where an `After:` points.

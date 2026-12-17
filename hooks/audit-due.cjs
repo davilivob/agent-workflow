@@ -1,5 +1,5 @@
-// Audit due: at session start, a reminder to run a Rule audit or an Outcome audit when one is due (not Drift: never Unknown, silent when it cannot tell).
-// Loading it runs nothing; hooks/drift-check.cjs's session() calls notes().
+// Audit due: whether a Rule audit or an Outcome audit is due. At session start a reminder, silent when it cannot tell (not Drift: never Unknown); in the Overview, Unknown then.
+// Loading it runs nothing; hooks/drift-check.cjs's session() calls notes(), hooks/overview.cjs calls due().
 const fs = require('fs');
 const path = require('path');
 const { git, ENV } = require('./drift-check.cjs');
@@ -45,7 +45,7 @@ async function auditNote(top, kit, self) {
     if (days > 30) why.push(`last one ${days} days ago`);
     if (before && size > before * 1.25) why.push(`rule layer grew ${Math.round((size / before - 1) * 100)}% since the last one`);
   }
-  return why.length ? `rule audit: due (${why.join(', ')}); suggest /rule-audit, do not run it` : null;
+  return why.length ? `rule audit: due (${why.join(', ')}); suggest /rule-audit; run it only when the owner says so` : null;
 }
 
 // An Outcome audit is due: 30 days since the last `[outcome-audit] report:` commit on main, or 10 specs set `Status: done` on main
@@ -70,24 +70,32 @@ async function outcomeNote(top) {
     if (days > 30) why.push(`last one ${days} days ago`);
     if (since >= 10) why.push(`${since} specs done since the last one`);
   }
-  return why.length ? `outcome audit: due (${why.join(', ')}); suggest /outcome-audit, do not run it` : null;
+  return why.length ? `outcome audit: due (${why.join(', ')}); suggest /outcome-audit; run it only when the owner says so` : null;
 }
 
 // The owner's copy of these reminders, in Traditional Chinese; hooks/drift-check.cjs's zh() applies them after its own pairs.
 const ZH = [
-  [/^- rule audit: due \((.*)\); suggest \/rule-audit, do not run it$/, '- 該做 Rule audit 了（$1），建議跑 /rule-audit'],
+  [/^- rule audit: due \((.*)\); suggest \/rule-audit; run it only when the owner says so$/, '- 該做 Rule audit 了（$1），建議跑 /rule-audit'],
   [/never run, rule layer (\d+) characters/, '從沒跑過，規則層 $1 字元'],
   [/last one (\d+) days ago/, '距上次 $1 天'],
   [/rule layer grew (\d+)% since the last one/, '規則層比上次多了 $1%'],
-  [/^- outcome audit: due \((.*)\); suggest \/outcome-audit, do not run it$/, '- 該做 Outcome audit 了（$1），建議跑 /outcome-audit'],
+  [/^- outcome audit: due \((.*)\); suggest \/outcome-audit; run it only when the owner says so$/, '- 該做 Outcome audit 了（$1），建議跑 /outcome-audit'],
   [/never run, (\d+) specs done/, '從沒跑過，已有 $1 份 spec done'],
   [/(\d+) specs done since the last one/, '上次之後又有 $1 份 spec done'],
 ];
 
-// The reminders due, Rule audit first. Each gets 10 s of the session's deadline, then says nothing.
-async function notes(top, kit, self) {
-  const quiet = (p) => Promise.race([p.catch(() => null), new Promise((r) => setTimeout(r, 10000, null).unref())]);
-  return (await Promise.all([quiet(auditNote(top, kit, self)), quiet(outcomeNote(top))])).filter(Boolean);
+const TIMEOUT = 10000; // each audit's, under the session's deadline
+
+// Both audits, Rule audit first: { name, line, unknown }. line: its reminder, null when not due; unknown: why it could not be told, else null.
+function due(top, kit, self) {
+  const told = (name, p) => Promise.race([
+    p.then((line) => ({ name, line, unknown: null }), (e) => ({ name, line: null, unknown: e.message })),
+    new Promise((r) => setTimeout(r, TIMEOUT, { name, line: null, unknown: `timed out after ${TIMEOUT / 1000}s` }).unref()),
+  ]);
+  return Promise.all([told('rule', auditNote(top, kit, self)), told('outcome', outcomeNote(top))]);
 }
 
-module.exports = { notes, ZH };
+// The reminders due; one that cannot be told says nothing.
+const notes = async (top, kit, self) => (await due(top, kit, self)).map((a) => a.line).filter(Boolean);
+
+module.exports = { due, notes, ZH };

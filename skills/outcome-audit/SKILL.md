@@ -1,7 +1,6 @@
 ---
 name: outcome-audit
-description: Run an Outcome audit of this repo, find features reworked after they merged, compare rework with how their specs were set up, look at the owner's habits, and give each recommendation a Disposition.
-disable-model-invocation: true
+description: Run an Outcome audit of this repo, find features reworked after they merged, compare rework with how their specs were set up, look at the owner's habits, and give each recommendation a Disposition. Use only when the owner typed /outcome-audit or picked it for this repo from the Overview; a reminder that it is due is not enough. It audits the current repo only: for one picked for another repo, use the overview skill.
 ---
 
 An **Outcome audit** (`~/.claude/kit/CONTEXT.md`) looks back over what this repo built and ends with an outcome for every recommendation, in a committed report the next audit compares against. Read `docs/agents/workflow.md`, `docs/agents/project.md` and `~/.claude/kit/skills/triage.md` first. Set the Session title's Phase to `audit`. Until section 7 it writes only in its own report directory; what changes beyond it is what its Disposition says.

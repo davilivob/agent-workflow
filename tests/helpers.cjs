@@ -55,7 +55,7 @@ function sandbox(prefix) {
     box.lastTitle = title;
     const text = rest.join('\n') || null;
     assert.strictEqual(!!out.systemMessage, !!text, 'owner sees a report exactly when the agent does');
-    if (text) assert.ok(!/Per global\.md|Device: |Session title: /.test(out.systemMessage), `owner sees the facts only:\n${out.systemMessage}`);
+    if (text) assert.ok(!/Per global\.md|Device: |Session title: |Lead session/.test(out.systemMessage), `owner sees the facts only:\n${out.systemMessage}`);
     box.lastOwner = out.systemMessage;
     return text;
   }

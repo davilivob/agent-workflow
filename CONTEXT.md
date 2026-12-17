@@ -135,6 +135,18 @@ _Avoid_: gotcha, landmine, known issue
 The one repo where the owner gathers knowledge that is no repo's own, named per device in `~/.claude/knowledge_base.conf`; the kit never names it. A session elsewhere reads it when a problem is no repo's own, and writes into it only Notes, into its inbox; the Knowledge base's own sessions sort what arrives.
 _Avoid_: notebook, my-friend; a repo's own docs are `CONTEXT.md` or `project.md`, not its knowledge base
 
+**Lead repo**:
+A repo the owner starts work from, for work that may land in any repo: the Knowledge base, for planning and giving orders, and the kit, for workflow upkeep across every repo. The default starting point, never the only one: a session can still be opened in any repo. It keeps no copy of another repo's state.
+_Avoid_: hub, dispatcher, conductor, control repo
+
+**Lead session**:
+A session opened in a Lead repo, its worktrees included. It opens with the Overview's summary, and may start `sync-workflow`, `rule-audit`, `outcome-audit` and `next` for another repo once the owner has picked that item from the Overview.
+_Avoid_: main session, orchestrator, parent session
+
+**Overview**:
+Every repo under this device's Drift roots, Retired ones only counted, with what is due or waiting in each: an old `workflow.md`, audits due, specs and Claims by their Continue group, open Issues. Read live each time from local state and each repo's Channel, without a fetch, and never stored; what cannot be read is Unknown. A report, never leave to start anything: that takes the owner's pick. The `overview` command prints it; a Lead session opens with its summary.
+_Avoid_: dashboard, roundup, status board
+
 **Note**:
 One piece of knowledge that is useful outside the repo where it was learned, written into the Knowledge base's inbox and committed there.
 _Avoid_: lesson (that is a repo's own), memo, inbox entry

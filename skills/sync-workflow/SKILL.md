@@ -1,7 +1,6 @@
 ---
 name: sync-workflow
-description: Set up this repo's agent workflow from ~/.claude/kit, or sync its workflow.md with the kit's template.
-disable-model-invocation: true
+description: Set up this repo's agent workflow from ~/.claude/kit, or sync its workflow.md with the kit's template. Use only when the owner typed /sync-workflow or picked it for this repo from the Overview; a reminder that it is due is not enough.
 ---
 
 In a repo on the **template**, `docs/agents/workflow.md` is `~/.claude/kit/templates/workflow.md` byte for byte under one first line, `Template: <kit sha>`; everything particular to the repo lives in `docs/agents/project.md`.

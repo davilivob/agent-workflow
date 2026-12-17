@@ -72,30 +72,40 @@ function report(s, p) {
 
 const block = (title, r) => [`${title}:`, ...r.lines.map((l) => `- ${l}`), ...r.rules].join('\n');
 
+// Whether two directories are in one repo, worktrees included; false when either is in none.
+async function sameRepo(a, b) {
+  const common = async (d) => fs.realpathSync(path.resolve(d, (await git(d, ['rev-parse', '--git-common-dir'])).trim()));
+  return Promise.all([common(a), common(b)]).then(([x, y]) => x === y, () => false);
+}
+
 // The kit's real path, or null when there is none (only in tests: this hook runs from it); self: the session's repo is the kit.
 async function kitDir(top) {
   let kit;
   try { kit = fs.realpathSync(KIT); } catch { return { kit: null, self: false }; }
-  const common = async (d) => fs.realpathSync(path.resolve(d, (await git(d, ['rev-parse', '--git-common-dir'])).trim()));
-  const self = await Promise.all([common(kit), common(top)]).then(([a, b]) => a === b, () => false);
-  return { kit, self };
+  return { kit, self: await sameRepo(kit, top) };
 }
 
 // The repo's workflow.md against the local kit, by content: an old-format sha (the kit's HEAD then) with today's template passes.
+// state: 'absent' (no workflow.md), 'unreadable', 'unmarked' (no `Template:` line), 'unknown' (its sha is not in the kit), 'old' or 'current'.
+// line: what the Drift report says of it, only for 'unknown' and 'old'.
 async function template(top, kit) {
   let first;
-  try { first = fs.readFileSync(path.join(top, 'docs', 'agents', 'workflow.md'), 'utf8').split('\n')[0].trim(); } catch { return null; }
+  try { first = fs.readFileSync(path.join(top, 'docs', 'agents', 'workflow.md'), 'utf8').split('\n')[0].trim(); } catch (e) {
+    return { state: ['ENOENT', 'ENOTDIR'].includes(e.code) ? 'absent' : 'unreadable' };
+  }
   const sha = /^Template: ([0-9a-f]{40})$/.exec(first)?.[1];
-  if (!sha) return null;
+  if (!sha) return { state: 'unmarked' };
   if (!(await git(kit, ['cat-file', '-e', `${sha}^{commit}`]).then(() => true, () => false)))
-    return { unknown: true, line: `workflow.md: Template ${sha.slice(0, 7)} is not in the local kit, which may be behind` };
+    return { state: 'unknown', sha, line: `workflow.md: Template ${sha.slice(0, 7)} is not in the local kit, which may be behind` };
   const changed = await git(kit, ['diff', '--quiet', sha, 'HEAD', '--', 'templates/workflow.md']).then(() => false, () => true);
-  return changed ? { unknown: false, line: "workflow.md: older than the kit's template; suggest /sync-workflow, do not run it" } : null;
+  return changed ? { state: 'old', line: "workflow.md: older than the kit's template; suggest /sync-workflow; run it only when the owner says so" } : { state: 'current' };
 }
+
+const sessionDir = (input) => input.cwd || process.env.CLAUDE_PROJECT_DIR || process.cwd(); // cwd first, as in the Guard: it names the worktree
 
 // input: the SessionStart hook JSON; notes(top, kit, self): reminders, one line each, put after the template line.
 async function session(input, notes) {
-  const cwd = input.cwd || process.env.CLAUDE_PROJECT_DIR || process.cwd(); // cwd first, as in the Guard: it names the worktree
+  const cwd = sessionDir(input);
   let top;
   try { top = (await git(cwd, ['rev-parse', '--show-toplevel'])).trim(); } catch { return null; } // not a repo: nothing to say
   const { kit: real, self } = await kitDir(top);
@@ -104,7 +114,7 @@ async function session(input, notes) {
   const [s, k, t, n] = await Promise.all([inspect(top), kit && inspect(kit), kit && template(top, kit), notes(top, real, self)]);
   const blocks = [];
   const r = report(s, policies(top));
-  if (t) r.lines.push(t.line);
+  if (t?.line) r.lines.push(t.line);
   r.lines.push(...n);
   if (r.lines.length) blocks.push(block(`Drift check for ${top}`, r));
   const kr = k && report(k, policies(kit)); // the kit follows its own project.md
@@ -124,7 +134,7 @@ const ZH = [
   [/^- Unknown: /, '- 無法確認：'],
   [/^- no remote$/, '- 沒有 remote'],
   [/^- uncommitted changes$/, '- 有未 commit 的變更'],
-  [/^- workflow\.md: older than the kit's template; suggest \/sync-workflow, do not run it$/, '- workflow.md 比 kit 的範本舊，建議跑 /sync-workflow'],
+  [/^- workflow\.md: older than the kit's template; suggest \/sync-workflow; run it only when the owner says so$/, '- workflow.md 比 kit 的範本舊，建議跑 /sync-workflow'],
   [/^- workflow\.md: Template (\w+) is not in the local kit, which may be behind$/, '- workflow.md 的 Template $1 不在本機 kit 裡，kit 可能落後'],
   [/^- branch (.*?): /, '- 分支 $1：'],
   [/no upstream/, '沒有 upstream'],
@@ -139,12 +149,13 @@ const zh = (text, more = []) => text.split('\n').filter((l) => !l.startsWith('Pe
 // A directory holding a .git directory is a repo; nothing inside it is searched.
 // A .git file is a linked worktree or submodule: its branches already count in its main repo.
 // ponytail: symlinked and junction directories are not followed (no loop guard needed); list their targets as roots instead.
-function find(dir, repos, unreadable) {
+// Read without blocking: a Lead session's Overview scans beside the Drift check, and a slow disk must not stop that.
+async function find(dir, repos, unreadable) {
   let entries;
-  try { entries = fs.readdirSync(dir, { withFileTypes: true }); } catch { unreadable.push(dir); return; }
+  try { entries = await fs.promises.readdir(dir, { withFileTypes: true }); } catch { unreadable.push(dir); return; }
   const dotGit = entries.find((e) => e.name === '.git');
   if (dotGit) { if (dotGit.isDirectory()) repos.push(dir); return; }
-  for (const e of entries) if (e.isDirectory() && e.name !== 'node_modules') find(path.join(dir, e.name), repos, unreadable);
+  for (const e of entries) if (e.isDirectory() && e.name !== 'node_modules') await find(path.join(dir, e.name), repos, unreadable);
 }
 
 async function pool(items, n, fn) {
@@ -157,7 +168,7 @@ async function pool(items, n, fn) {
 const USAGE = `Create ${ROOTS} with one directory per line, each holding your repos, e.g.\n  ${path.join(os.homedir(), 'proj')}`;
 
 // The repos under the roots in ~/.claude/drift-roots, Retired ones left out (`found` counts them too).
-function scan() {
+async function scan() {
   const roots = [];
   const retired = [];
   // ponytail: case is folded on Windows only and symlinks are not resolved; use realpath if a ! line ever misses.
@@ -178,8 +189,11 @@ function scan() {
   if (!roots.length) return { error: `drift: no roots configured. ${USAGE}`, repos: [], missing: [], unreadable: [], found: 0 };
   let repos = [];
   let unreadable = [];
-  const missing = roots.filter((r) => !fs.statSync(r, { throwIfNoEntry: false })?.isDirectory());
-  for (const r of roots) if (!missing.includes(r)) find(r, repos, unreadable);
+  const missing = [];
+  for (const r of roots) {
+    if (await fs.promises.stat(r).then((s) => s.isDirectory(), () => false)) await find(r, repos, unreadable);
+    else missing.push(r);
+  }
   const found = repos.length;
   repos = repos.filter((d) => !isRetired(d));
   unreadable = unreadable.filter((d) => !isRetired(d));
@@ -188,7 +202,7 @@ function scan() {
 
 // Every local branch: behind, ahead, no upstream. Lists only repos with something to say, then the totals.
 async function cli() {
-  const { error, roots, repos, missing, unreadable, found } = scan();
+  const { error, roots, repos, missing, unreadable, found } = await scan();
   if (error) { console.error(error); return 2; }
   for (const r of missing) console.log(`missing root: ${r}`);
   for (const d of unreadable) console.log(`${d}\n  Unknown: cannot read directory`);
@@ -200,8 +214,9 @@ async function cli() {
   for (const s of await pool(repos, 8, async (d) => ({ ...(await inspect(d)), t: kit && (await template(d, kit)) }))) {
     const lines = [];
     if (s.unknown) lines.push(`Unknown: ${s.unknown}`);
-    if (s.unknown || s.t?.unknown) totals.unknown++; // once per repo, as Drift is
-    if (s.t) { lines.push(s.t.line); if (!s.t.unknown) totals.oldWorkflow++; }
+    if (s.unknown || s.t?.state === 'unknown') totals.unknown++; // once per repo, as Drift is
+    if (s.t?.line) lines.push(s.t.line);
+    if (s.t?.state === 'old') totals.oldWorkflow++;
     if (s.noRemote) { lines.push('no remote'); totals.noRemote++; }
     const before = lines.length;
     if (!s.noRemote) for (const b of s.branches) { const d = branchDrift(b); if (d) lines.push(`branch ${b.name}: ${d}`); }
@@ -213,4 +228,4 @@ async function cli() {
   return missing.length || totals.unknown || totals.drift ? 1 : 0;
 }
 
-module.exports = { ENV, git, session, unknown, zh, cli, SESSION_DEADLINE };
+module.exports = { ENV, git, sessionDir, sameRepo, kitDir, template, scan, pool, session, unknown, zh, cli, SESSION_DEADLINE };

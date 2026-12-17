@@ -24,7 +24,7 @@ const never = clone('audit-never');
 rules(never, { 'CLAUDE.md': 'x'.repeat(7000) });
 assert.strictEqual(session(never), null, 'never audited, rule layer under 8k: silent');
 rules(never, { 'sub/CLAUDE.md': 'x'.repeat(2000) });
-expect(session(never), [`Drift check for ${never}`, 'rule audit: due (never run, rule layer 9000 characters); suggest /rule-audit, do not run it'], false, 'never audited, over 8k with a nested CLAUDE.md');
+expect(session(never), [`Drift check for ${never}`, 'rule audit: due (never run, rule layer 9000 characters); suggest /rule-audit; run it only when the owner says so'], false, 'never audited, over 8k with a nested CLAUDE.md');
 assert.ok(box.lastOwner.includes('該做 Rule audit 了（從沒跑過，規則層 9000 字元）'), box.lastOwner);
 const carried = clone('audit-carried');
 rules(carried, { 'CLAUDE.md': 'x'.repeat(100), 'docs/agents/workflow.md': 'x'.repeat(20000), 'docs/agents/project.md': 'x'.repeat(100) });
@@ -66,13 +66,13 @@ const outcome = (text) => text?.split('\n').find((l) => l.includes('outcome audi
 const oStale = clone('outcome-stale');
 specs(oStale, 'old', 2, 'done', 50);
 rules(oStale, { 'x.txt': 'x' }, '[outcome-audit] report: 2026-01-01', 40);
-assert.strictEqual(outcome(session(oStale)), '- outcome audit: due (last one 40 days ago); suggest /outcome-audit, do not run it', 'last report 40 days ago');
+assert.strictEqual(outcome(session(oStale)), '- outcome audit: due (last one 40 days ago); suggest /outcome-audit; run it only when the owner says so', 'last report 40 days ago');
 assert.ok(box.lastOwner.includes('該做 Outcome audit 了（距上次 40 天），建議跑 /outcome-audit'), box.lastOwner);
 const oMany = clone('outcome-many');
 specs(oMany, 'before', 3, 'done', 20);
 rules(oMany, { 'y.txt': 'y' }, '[outcome-audit] report: 2026-01-01', 5);
 specs(oMany, 'after', 10, 'done', 1);
-assert.strictEqual(outcome(session(oMany)), '- outcome audit: due (10 specs done since the last one); suggest /outcome-audit, do not run it', '10 specs done since the last report, the 3 before it not counted');
+assert.strictEqual(outcome(session(oMany)), '- outcome audit: due (10 specs done since the last one); suggest /outcome-audit; run it only when the owner says so', '10 specs done since the last report, the 3 before it not counted');
 assert.ok(box.lastOwner.includes('上次之後又有 10 份 spec done'), box.lastOwner);
 const oNever = clone('outcome-never');
 specs(oNever, 's', 9, 'done', 3);
@@ -80,14 +80,14 @@ rules(oNever, { '.scratch/open/spec.md': 'Status: ready-for-agent\n\n## Notes\n\
 rules(oNever, { '.scratch/body-only/spec.md': 'Merge: auto\n\n## Notes\n\nStatus: done\n' }); // nor below a header without `Status:`
 assert.strictEqual(outcome(session(oNever)), null, 'never run, 9 specs done: silent');
 rules(oNever, { '.scratch/title-first/spec.md': '# title-first\r\n\r\nStatus: done\r\n\r\n## Notes\r\n' }); // a title before the header's lines
-assert.strictEqual(outcome(session(oNever)), '- outcome audit: due (never run, 10 specs done); suggest /outcome-audit, do not run it', 'never run, 10 specs done');
+assert.strictEqual(outcome(session(oNever)), '- outcome audit: due (never run, 10 specs done); suggest /outcome-audit; run it only when the owner says so', 'never run, 10 specs done');
 assert.ok(box.lastOwner.includes('從沒跑過，已有 10 份 spec done'), box.lastOwner);
 const oSpecOnly = clone('outcome-spec-only');
 specs(oSpecOnly, 's', 10, 'done', 3);
 rules(oSpecOnly, { '.scratch/outcome-audit/spec.md': 'Status: ready-for-agent\n' }, '[outcome-audit] spec: the skill', 1);
 rules(oSpecOnly, { 'z.txt': 'z' }, '[outcome-audit] Review fixes: report: wording', 0);
 rules(oSpecOnly, { 'v.txt': 'v' }, '[specs-review] outcome-audit: the Drift reminder reads only `[outcome-audit] report:` commits', 0);
-assert.strictEqual(outcome(session(oSpecOnly)), '- outcome audit: due (never run, 10 specs done); suggest /outcome-audit, do not run it', 'only the skill\'s own `[outcome-audit]` commits: still never run');
+assert.strictEqual(outcome(session(oSpecOnly)), '- outcome audit: due (never run, 10 specs done); suggest /outcome-audit; run it only when the owner says so', 'only the skill\'s own `[outcome-audit]` commits: still never run');
 const oNotDue = clone('outcome-not-due');
 specs(oNotDue, 'before', 12, 'done', 20);
 rules(oNotDue, { 'w.txt': 'w' }, '[outcome-audit] report: 2026-01-01', 5);
