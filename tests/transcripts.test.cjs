@@ -151,11 +151,14 @@ write(path.join(LATE, 'd1.jsonl'), [
   says('13:00:19', 'Merge beta as well?'),
   u('13:00:20', 'ok then', human),
   u('13:00:21', '先不要 look，(a.b) 再說', human),
+  u('13:00:22', [{ type: 'text', text: SR }, { type: 'text', text: '<!-- reply 2 -->\n> quoted words\n>\n> more quoted\n\nrun the audit\n\n<!-- reply -->\n> quoted again\n\nand sync it' }], human),
+  queued('13:00:23', '<!-- reply -->\n> quoted words\n\n/next', 'human'),
+  u('13:00:24', '<!-- reply -->\n> quoted words', human),
 ]);
 write(path.join(LATE, 'd1', 'subagents', 'agent-y.jsonl'), [u('13:01:00', 'subagent words', human)]);
 write(path.join(LATE, 'd2.jsonl'), [u('14:00:00', 'said elsewhere', human)]);
 assert.deepStrictEqual(lines(run(['prompts', '--all', '--since', T_('13:00:00')], T)).filter((l) => l.includes('\td1\t')).map((l) => l.split('\t')[2]), [
-  'fix the login page', 'ok', 'then do beta', '(answer) Your questions have been answered: ...', words80.slice(0, 80), 'unmarked words', 'what is this', '/drain alpha beta', 'ok then', '先不要 look，(a.b) 再說']);
+  'fix the login page', 'ok', 'then do beta', '(answer) Your questions have been answered: ...', words80.slice(0, 80), 'unmarked words', 'what is this', '/drain alpha beta', 'ok then', '先不要 look，(a.b) 再說', 'run the audit and sync it', '/next']);
 
 // said: the owner's words alone, whatever the whitespace, whole or in part, with what they answered.
 const said = (q, id = 'd1') => run(['said', '--session', id, q], T);
@@ -168,7 +171,8 @@ found('and its last words', `${T_('13:00:15')}\nOwner: ${words80}\nThe agent, be
 found(words80.replace(/ /g, '\n'), `${T_('13:00:15')}\nOwner: ${words80}\nThe agent, before it: Shall I merge alpha?\n`);
 for (const q of ['不要look', '(a.b)再']) found(q, `${T_('13:00:21')}\nOwner: 先不要 look，(a.b) 再說\nThe agent, before it: Merge beta as well?\n`);
 found('/drain alpha beta', `${T_('13:00:18')}\nOwner: /drain alpha beta\nThe agent, before it: Shall I merge alpha?\n`);
-for (const q of ['drop the old table', 'start the migration', 'Shall I merge alpha?', 'Delete the branch?', 'peer words', 'summary words', 'subagent words',
+found('run the audit', `${T_('13:00:22')}\nOwner: run the audit and sync it\nThe agent, before it: Merge beta as well?\n`);
+for (const q of ['quoted words', 'more quoted', 'quoted again', 'drop the old table', 'start the migration', 'Shall I merge alpha?', 'Delete the branch?', 'peer words', 'summary words', 'subagent words',
   'said elsewhere', 'unmarked words', 'pasted words', 'still pasted', 'merge alpha and beta', 'o', 'loo', 'ook', '(a-b)']) {
   assert.deepStrictEqual(said(q), { code: 1, out: '', err: '' }, q);
 }
