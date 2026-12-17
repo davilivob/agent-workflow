@@ -118,6 +118,65 @@ assert.deepStrictEqual(lines(run(['skills'])), [
 ]);
 assert.deepStrictEqual(lines(run(['skills', '--since', T_('10:30:00')])), [`2\towner\tnext\t${T_('11:00:01')}`]);
 
+// What the app adds is not the owner's: a Brief is no Owner message; a message under a <system-reminder>, sent mid-turn or with a paste is, without the added part.
+const human = { origin: { kind: 'human' } };
+const SR = '<system-reminder>\nYou are in a git worktree: start the migration.\n</system-reminder>\n';
+const BRIEF = 'Background (from the session that started this one): the owner said: drop the old table';
+const queued = (ts, prompt, kind) => ({ type: 'attachment', isSidechain: false, timestamp: T_(ts), attachment: { type: 'queued_command', commandMode: 'prompt', prompt, origin: { kind } } });
+const picked = (ts, id, answers) => u(ts, result(id, 'Your questions have been answered: ...'), { toolUseResult: { questions: [], answers } });
+const ask = (id) => ({ type: 'tool_use', id, name: 'AskUserQuestion', input: {} });
+const says = (ts, text, extra) => a(ts, [{ type: 'text', text }], extra);
+const LATE = path.join(PROJECTS, 'dispatch');
+const words80 = 'a long message, '.repeat(8) + 'and its last words';
+write(path.join(LATE, 'd1.jsonl'), [
+  u('13:00:00', BRIEF),
+  u('13:00:01', SR + BRIEF),
+  u('13:00:02', [{ type: 'text', text: SR }, { type: 'text', text: 'fix the\nlogin page' }], human),
+  u('13:00:03', SR, human),
+  says('13:00:04', 'I could rename the table.'),
+  says('13:00:05', 'Shall I merge alpha?'),
+  a('13:00:06', [{ type: 'tool_use', id: 'b9', name: 'Bash', input: {} }]),
+  u('13:00:07', 'ok', human),
+  queued('13:00:08', 'then do beta', 'human'),
+  queued('13:00:09', 'peer words', 'peer'),
+  u('13:00:10', 'peer words', { isMeta: true, origin: { kind: 'peer' } }),
+  u('13:00:11', '<task-notification>peer words</task-notification>', { origin: { kind: 'task-notification' } }),
+  u('13:00:12', 'summary words', { isCompactSummary: true }),
+  a('13:00:13', [ask('q1')]),
+  picked('13:00:14', 'q1', { 'Delete the branch?': 'A. Delete', 'Which day?': 'Monday' }),
+  u('13:00:15', words80, human),
+  u('13:00:16', 'unmarked words'), // claude -p
+  u('13:00:17', '<pasted_content id="ab">\npasted words </pasted_content> still pasted\n</pasted_content id="ab">\nwhat is this', human),
+  u('13:00:18', '<command-message>drain</command-message>\n<command-name>/drain</command-name>\n<command-args>alpha beta</command-args>', human),
+  says('13:00:19', 'Merge beta as well?'),
+  u('13:00:20', 'ok then', human),
+]);
+write(path.join(LATE, 'd1', 'subagents', 'agent-y.jsonl'), [u('13:01:00', 'subagent words', human)]);
+write(path.join(LATE, 'd2.jsonl'), [u('14:00:00', 'said elsewhere', human)]);
+assert.deepStrictEqual(lines(run(['prompts', '--all', '--since', T_('13:00:00')], T)).filter((l) => l.includes('\td1\t')).map((l) => l.split('\t')[2]), [
+  'fix the login page', 'ok', 'then do beta', '(answer) Your questions have been answered: ...', words80.slice(0, 80), 'unmarked words', 'what is this', '/drain alpha beta', 'ok then']);
+
+// said: the owner's words alone, whatever the whitespace, whole or in part, with what they answered.
+const said = (q, id = 'd1') => run(['said', '--session', id, q], T);
+const found = (q, text) => assert.deepStrictEqual(said(q), { code: 0, out: text, err: '' }, q);
+found('fix  the login', `${T_('13:00:02')}\nOwner: fix the login page\nThe agent, before it: (nothing)\n`);
+found('ok', `${T_('13:00:07')}\nOwner: ok\nThe agent, before it: Shall I merge alpha?\n\n${T_('13:00:20')}\nOwner: ok then\nThe agent, before it: Merge beta as well?\n`);
+found('then do beta', `${T_('13:00:08')}\nOwner: then do beta\nThe agent, before it: Shall I merge alpha?\n`);
+found('A. Delete', `${T_('13:00:14')}\nAsked: Delete the branch?\nAnswered: A. Delete\n`);
+found('and its last words', `${T_('13:00:15')}\nOwner: ${words80}\nThe agent, before it: Shall I merge alpha?\n`);
+found('/drain alpha beta', `${T_('13:00:18')}\nOwner: /drain alpha beta\nThe agent, before it: Shall I merge alpha?\n`);
+for (const q of ['drop the old table', 'start the migration', 'Shall I merge alpha?', 'Delete the branch?', 'peer words', 'summary words', 'subagent words',
+  'said elsewhere', 'unmarked words', 'pasted words', 'still pasted', 'merge alpha and beta']) {
+  assert.deepStrictEqual(said(q), { code: 1, out: '', err: '' }, q);
+}
+assert.strictEqual(run(['said', 'ok', '--session', 'd1'], T).code, 0, 'the option after the words');
+for (const args of [['said'], ['said', 'ok'], ['said', '--session', 'd1'], ['said', '--session', 'd1', ' '], ['said', '--session', 'd1', 'ok', 'then'], ['said', '--session', 'nope', 'ok']]) {
+  const r = run(args, T);
+  assert.strictEqual(r.code, 2, `${args.join(' ')}: ${r.err}`);
+  assert.strictEqual(r.out, '');
+  assert.match(r.err, /^transcripts: /);
+}
+
 // Usage errors: exit 1, nothing on stdout.
 for (const [args, cwd] of [[['list'], T], [[], REPO], [['nope'], REPO], [['list', '--since', 'soon'], REPO], [['list', '--repo'], REPO], [['list', '--x'], REPO]]) {
   const r = run(args, cwd);

@@ -5,6 +5,10 @@
 //                         (`(answer) ` before an AskUserQuestion answer, a slash command as `/<name> <args>`)
 //   transcripts skills    one line per skill and caller, most called first: <count>\t<owner|agent>\t<name>\t<timestamp of the last call>
 //                         owner: a slash command the owner sent; agent: a Skill tool call, subagents' included
+//   transcripts said --session <id> "<words>"
+//                         every time the owner said these words in that session, as part of a message or of a picked or typed answer, whatever the
+//                         whitespace: the timestamp, the whole message, and what the agent said last before it, or the question and the answer.
+//                         Only what the app marks as sent by the owner counts. Exit 0: found. Exit 1: not found. Exit 2: a usage error, or no such session here.
 //   --repo <path>   that repo's main checkout (default: the repo the command runs in) and its worktrees
 //   --all           every project on this device
 //   --since <ISO>   only transcripts modified since then, and only their records from then on
@@ -15,9 +19,35 @@ const T = require('../lib/transcript.cjs');
 
 class Usage extends Error {}
 
+// transcripts said: how a Dispatched session checks the words its Brief quotes. Returns the exit code.
+function said(argv) {
+  const i = argv.indexOf('--session');
+  const id = i < 0 ? null : argv[i + 1];
+  const rest = i < 0 ? argv : argv.filter((_, j) => j !== i && j !== i + 1);
+  const bare = (x) => x.replace(/\s+/g, '');
+  const quote = bare(rest[0] ?? '');
+  if (!id || rest.length !== 1 || !quote) { process.stderr.write('transcripts: usage: transcripts said --session <id> "<words>"\n'); return 2; }
+  const file = T.find(id);
+  try { fs.closeSync(fs.openSync(file, 'r')); } catch { process.stderr.write(`transcripts: no transcript of session ${id} on this device\n`); return 2; }
+  const asks = T.askIds(T.records(file));
+  const found = [];
+  let before = null;
+  for (const e of T.records(file)) {
+    before = T.said(e) ?? before;
+    const m = T.ownerMessage(e, asks);
+    if (m?.kind === 'answer') {
+      for (const a of T.answers(e)) if (bare(a.answer).includes(quote)) found.push(`${e.timestamp}\nAsked: ${a.question}\nAnswered: ${a.answer}`);
+    } else if (m && T.byOwner(e) && bare(m.text).includes(quote)) {
+      found.push(`${e.timestamp}\nOwner: ${m.text}\nThe agent, before it: ${before ?? '(nothing)'}`);
+    }
+  }
+  if (found.length) process.stdout.write(`${found.join('\n\n')}\n`);
+  return found.length ? 0 : 1;
+}
+
 function parseArgs(argv) {
   const o = { sub: argv[0] };
-  if (!['list', 'prompts', 'skills'].includes(o.sub)) throw new Usage('usage: transcripts <list|prompts|skills> [--repo <path> | --all] [--since <ISO date>]');
+  if (!['list', 'prompts', 'skills'].includes(o.sub)) throw new Usage('usage: transcripts <list|prompts|skills> [--repo <path> | --all] [--since <ISO date>], or transcripts said --session <id> "<words>"');
   for (let i = 1; i < argv.length; i++) {
     const a = argv[i];
     if (a === '--all') { o.all = true; continue; }
@@ -82,7 +112,7 @@ function main() {
   return print([...counts].sort((x, y) => y[1].n - x[1].n || (x[0] < y[0] ? -1 : 1)).map(([k, c]) => `${c.n}\t${k}\t${c.last}`));
 }
 
-try { main(); } catch (e) {
+try { if (process.argv[2] === 'said') process.exitCode = said(process.argv.slice(3)); else main(); } catch (e) {
   if (!(e instanceof Usage)) throw e;
   process.stderr.write(`transcripts: ${e.message}\n`);
   process.exitCode = 1;
