@@ -150,11 +150,12 @@ write(path.join(LATE, 'd1.jsonl'), [
   u('13:00:18', '<command-message>drain</command-message>\n<command-name>/drain</command-name>\n<command-args>alpha beta</command-args>', human),
   says('13:00:19', 'Merge beta as well?'),
   u('13:00:20', 'ok then', human),
+  u('13:00:21', '先不要 look，(a.b) 再說', human),
 ]);
 write(path.join(LATE, 'd1', 'subagents', 'agent-y.jsonl'), [u('13:01:00', 'subagent words', human)]);
 write(path.join(LATE, 'd2.jsonl'), [u('14:00:00', 'said elsewhere', human)]);
 assert.deepStrictEqual(lines(run(['prompts', '--all', '--since', T_('13:00:00')], T)).filter((l) => l.includes('\td1\t')).map((l) => l.split('\t')[2]), [
-  'fix the login page', 'ok', 'then do beta', '(answer) Your questions have been answered: ...', words80.slice(0, 80), 'unmarked words', 'what is this', '/drain alpha beta', 'ok then']);
+  'fix the login page', 'ok', 'then do beta', '(answer) Your questions have been answered: ...', words80.slice(0, 80), 'unmarked words', 'what is this', '/drain alpha beta', 'ok then', '先不要 look，(a.b) 再說']);
 
 // said: the owner's words alone, whatever the whitespace, whole or in part, with what they answered.
 const said = (q, id = 'd1') => run(['said', '--session', id, q], T);
@@ -164,11 +165,17 @@ found('ok', `${T_('13:00:07')}\nOwner: ok\nThe agent, before it: Shall I merge a
 found('then do beta', `${T_('13:00:08')}\nOwner: then do beta\nThe agent, before it: Shall I merge alpha?\n`);
 found('A. Delete', `${T_('13:00:14')}\nAsked: Delete the branch?\nAnswered: A. Delete\n`);
 found('and its last words', `${T_('13:00:15')}\nOwner: ${words80}\nThe agent, before it: Shall I merge alpha?\n`);
+found(words80.replace(/ /g, '\n'), `${T_('13:00:15')}\nOwner: ${words80}\nThe agent, before it: Shall I merge alpha?\n`);
+for (const q of ['不要look', '(a.b)再']) found(q, `${T_('13:00:21')}\nOwner: 先不要 look，(a.b) 再說\nThe agent, before it: Merge beta as well?\n`);
 found('/drain alpha beta', `${T_('13:00:18')}\nOwner: /drain alpha beta\nThe agent, before it: Shall I merge alpha?\n`);
 for (const q of ['drop the old table', 'start the migration', 'Shall I merge alpha?', 'Delete the branch?', 'peer words', 'summary words', 'subagent words',
-  'said elsewhere', 'unmarked words', 'pasted words', 'still pasted', 'merge alpha and beta']) {
+  'said elsewhere', 'unmarked words', 'pasted words', 'still pasted', 'merge alpha and beta', 'o', 'loo', 'ook', '(a-b)']) {
   assert.deepStrictEqual(said(q), { code: 1, out: '', err: '' }, q);
 }
+// a session id that is a path reads no file outside the projects directory
+write(path.join(T, 'forged.jsonl'), [u('15:00:00', 'ok', human)]);
+assert.ok(fs.existsSync(path.join(LATE, path.relative(LATE, path.join(T, 'forged.jsonl')))));
+assert.strictEqual(said('ok', path.relative(LATE, path.join(T, 'forged'))).code, 2, 'a path as the session id');
 assert.strictEqual(run(['said', 'ok', '--session', 'd1'], T).code, 0, 'the option after the words');
 for (const args of [['said'], ['said', 'ok'], ['said', '--session', 'd1'], ['said', '--session', 'd1', ' '], ['said', '--session', 'd1', 'ok', 'then'], ['said', '--session', 'nope', 'ok']]) {
   const r = run(args, T);

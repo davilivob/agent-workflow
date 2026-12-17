@@ -6,8 +6,8 @@
 //   transcripts skills    one line per skill and caller, most called first: <count>\t<owner|agent>\t<name>\t<timestamp of the last call>
 //                         owner: a slash command the owner sent; agent: a Skill tool call, subagents' included
 //   transcripts said --session <id> "<words>"
-//                         every time the owner said these words in that session, as part of a message or of a picked or typed answer, whatever the
-//                         whitespace: the timestamp, the whole message, and what the agent said last before it, or the question and the answer.
+//                         every time the owner said these words in that session, as part of a message or of a picked or typed answer, whole words
+//                         whatever the whitespace: the timestamp, the whole message, and what the agent said last before it, or the question and the answer.
 //                         Only what the app marks as sent by the owner counts. Exit 0: found. Exit 1: not found. Exit 2: a usage error, or no such session here.
 //   --repo <path>   that repo's main checkout (default: the repo the command runs in) and its worktrees
 //   --all           every project on this device
@@ -24,20 +24,23 @@ function said(argv) {
   const i = argv.indexOf('--session');
   const id = i < 0 ? null : argv[i + 1];
   const rest = i < 0 ? argv : argv.filter((_, j) => j !== i && j !== i + 1);
-  const bare = (x) => x.replace(/\s+/g, '');
-  const quote = bare(rest[0] ?? '');
+  const quote = (rest[0] ?? '').replace(/\s+/g, '');
   if (!id || rest.length !== 1 || !quote) { process.stderr.write('transcripts: usage: transcripts said --session <id> "<words>"\n'); return 2; }
+  // whole words, so that "ok" is not found in "look"; Chinese has no such boundary
+  const edge = (c, at) => (/[A-Za-z0-9]/.test(c) ? at : '');
+  const chars = [...quote];
+  const match = new RegExp(edge(chars[0], '(?<![A-Za-z0-9])') + chars.map((c) => c.replace(/[\\^$.*+?()[\]{}|/-]/, '\\$&')).join('\\s*') + edge(chars.at(-1), '(?![A-Za-z0-9])'));
   const file = T.find(id);
   try { fs.closeSync(fs.openSync(file, 'r')); } catch { process.stderr.write(`transcripts: no transcript of session ${id} on this device\n`); return 2; }
   const asks = T.askIds(T.records(file));
   const found = [];
   let before = null;
   for (const e of T.records(file)) {
-    before = T.said(e) ?? before;
+    before = T.agentText(e) ?? before;
     const m = T.ownerMessage(e, asks);
     if (m?.kind === 'answer') {
-      for (const a of T.answers(e)) if (bare(a.answer).includes(quote)) found.push(`${e.timestamp}\nAsked: ${a.question}\nAnswered: ${a.answer}`);
-    } else if (m && T.byOwner(e) && bare(m.text).includes(quote)) {
+      for (const a of T.answers(e)) if (match.test(a.answer)) found.push(`${e.timestamp}\nAsked: ${a.question}\nAnswered: ${a.answer}`);
+    } else if (m && T.byOwner(e) && match.test(m.text)) {
       found.push(`${e.timestamp}\nOwner: ${m.text}\nThe agent, before it: ${before ?? '(nothing)'}`);
     }
   }
