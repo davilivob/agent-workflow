@@ -98,11 +98,11 @@ function report({ rows, missing, unreadable, retired }) {
   const items = rows.flatMap((r) => r.items.map((i) => ({ ...i, name: r.name, at: i.at ? Date.parse(i.at) : 0 }))).sort((a, b) => b.at - a.at);
   const line = (i) => `- ${i.name} \`${i.slug}\`${i.text ? ` — ${i.text}` : ''}${i.at ? ` · ${new Date(i.at).toLocaleDateString('sv')}` : ''}`; // sv: YYYY-MM-DD, in local time
   for (const l of new Set([...Object.values(WORK), DISPOSITION, DRAFTS, ...items.map((i) => i.label)])) section(l, items.filter((i) => i.label === l).map(line));
-  if (!items.length) out.push('', '工作：沒有待做的');
+  if (!items.length && rows.every((r) => r.work)) out.push('', '工作：沒有待做的'); // a repo not read could hold some: 無法確認 says so
   const names = (has) => rows.filter(has).map((r) => r.name).join('、');
   const upkeep = [...new Set(rows.flatMap((r) => r.audits.filter((a) => a !== '?')))].map((a) => `- ${a} audit 到期：${names((r) => r.audits.includes(a))}`);
-  for (const [state, text] of [[SYNC.old, 'workflow.md 過舊'], [SYNC.absent, '未採用']]) if (names((r) => r.sync === state)) upkeep.push(`- ${text}：${names((r) => r.sync === state)}`);
-  if (upkeep.length) section('維護', upkeep); else out.push('', '維護：沒有到期的');
+  for (const [state, text] of [[SYNC.old, 'workflow.md 過舊'], [SYNC.absent, '未採用']]) { const who = names((r) => r.sync === state); if (who) upkeep.push(`- ${text}：${who}`); }
+  if (upkeep.length) section('維護', upkeep); else if (rows.every((r) => r.sync !== '?' && !r.audits.includes('?'))) out.push('', '維護：沒有到期的');
   const issues = rows.filter((r) => r.issues).sort((a, b) => b.issues - a.issues).map((r) => `${r.name} ${r.issues}`);
   if (issues.length) out.push('', `**Issue**：${issues.join('、')}`);
   section('無法確認', [...missing.map((d) => `- ${d}：目錄不存在`), ...unreadable.map((d) => `- ${d}：讀不到目錄`),

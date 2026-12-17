@@ -71,7 +71,7 @@ const on = (sha) => ({ 'docs/agents/workflow.md': `Template: ${sha}\nbody\n` });
 const make = (name, files = {}, parent = ROOT) => { const d = repo(name, parent); put(d, files); return d; };
 const spec = (slug, header) => ({ [`.scratch/${slug}/spec.md`]: `${header}\n\n# ${slug}\n\n## Problem Statement\n` });
 
-// The sync column, and rows with nothing due: listed, after the others. `absent` alone is nothing due.
+// Upkeep: an old, a missing and an unreadable workflow.md; a repo with nothing due is not named.
 make('a-absent'); make('a-current', on(v2)); make('b-old', on(v1)); make('b-unmarked', { 'docs/agents/workflow.md': '# Workflow\n' }); make('b-foreign', on('f'.repeat(40)));
 roots(ROOT);
 let t = ok();
