@@ -3,8 +3,7 @@
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
-const { execFileSync } = require('child_process');
-const { sessionDir } = require('./drift-check.cjs');
+const { git, sessionDir } = require('./drift-check.cjs');
 
 const DEVICE = path.join(os.homedir(), '.claude', 'device');
 
@@ -14,13 +13,13 @@ function device() {
   return code ? `Device: ${code}` : `Device: ? (no Device code in ${DEVICE})`;
 }
 
-// The repo's short name: the folder holding git's common dir, so a worktree gives its main repo's name; outside git, the folder's own name.
-function repo(dir) {
-  try {
-    const common = execFileSync('git', ['rev-parse', '--git-common-dir'], { cwd: dir, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], timeout: 5000 }).trim();
-    return `Repo: ${path.basename(path.dirname(path.resolve(dir, common)))}`;
-  } catch { return `Repo: ${path.basename(path.resolve(dir))}`; }
-}
+// The repo's short name: the folder holding git's common dir, so a worktree gives its main repo's name.
+// Outside git, or git failing, the folder's own name, as the spec of 2026-12-17 decided. Async: SessionStart must not block past its deadline.
+const folder = (dir) => path.basename(path.resolve(dir));
+const repo = (input) => {
+  const dir = sessionDir(input);
+  return git(dir, ['rev-parse', '--git-common-dir'], 5000).then((common) => path.basename(path.dirname(path.resolve(dir, common.trim()))), () => folder(dir));
+};
 
 // Said here, at session start, because the rule in global.md alone gets skipped: the tool is deferred.
 const LOAD = 'The tool is deferred; load it first with ToolSearch "select:mcp__ccd_session_mgmt__set_session_title". Without that tool, skip it.';
@@ -34,6 +33,7 @@ const PROMPT = `Session title: if this message changes the repo, Phase or topic,
 Language: reply in Traditional Chinese (繁體中文), as global.md says, even right after long English tool output; check your reply's first sentence before sending.`;
 
 // The SessionStart context's first lines: after /clear (source 'clear') the work is not known yet.
-const head = (input) => `${device()}\n${repo(sessionDir(input))}\n${input.source === 'clear' ? CLEARED : TITLE}`;
+// name: what repo(input) resolved to; not resolved yet when the deadline fires, the folder's own name.
+const head = (input, name) => `${device()}\nRepo: ${name ?? folder(sessionDir(input))}\n${input.source === 'clear' ? CLEARED : TITLE}`;
 
-module.exports = { head, PROMPT };
+module.exports = { head, repo, PROMPT };

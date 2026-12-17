@@ -20,10 +20,11 @@ const hook = () => { try { return JSON.parse(fs.readFileSync(0, 'utf8')); } catc
 if (process.argv[2] === '--session') { // a check that broke or ran out of time is Unknown, never silence
   const input = hook();
   let lead = null; // a Lead session's { text, agent }, once read
+  let name; // the Repo line's name, once read
   const lines = (...parts) => parts.filter(Boolean).join('\n');
   // Written synchronously: the deadline below exits right after. The Device, Repo and Session title lines and lead.agent are for the agent only.
   const emit = (text) => {
-    const out = { hookSpecificOutput: { hookEventName: 'SessionStart', additionalContext: lines(title.head(input), text, lead?.text, lead?.agent) } };
+    const out = { hookSpecificOutput: { hookEventName: 'SessionStart', additionalContext: lines(title.head(input, name), text, lead?.text, lead?.agent) } };
     const owner = lines(text && check.zh(text, audit.ZH), lead?.text);
     if (owner) out.systemMessage = owner;
     fs.writeSync(1, JSON.stringify(out));
@@ -31,8 +32,9 @@ if (process.argv[2] === '--session') { // a check that broke or ran out of time 
   setTimeout(() => { emit(check.unknown(`it did not finish within ${check.SESSION_DEADLINE / 1000}s`)); process.exit(0); }, check.SESSION_DEADLINE);
   // Side by side: the Overview has its own, shorter deadline, and its failure is its own line.
   const opening = overview.brief(input).then((b) => { lead = b; }, (e) => { lead = { text: `Overview：無法確認，${e.message}` }; });
+  const named = title.repo(input).then((n) => { name = n; });
   check.session(input, audit.notes).catch((e) => check.unknown(`the check itself failed (${e.message})`))
-    .then(async (text) => { await opening; emit(text); })
+    .then(async (text) => { await Promise.all([opening, named]); emit(text); })
     .finally(() => process.exit(0)); // emit wrote synchronously; a check that ran out of time must not hold the session
 } else if (process.argv[2] === '--prompt') {
   console.log(title.PROMPT + context.compactNote(hook()));
