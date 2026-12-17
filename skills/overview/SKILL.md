@@ -35,11 +35,9 @@ A `sync-workflow` whose target the Guard keeps this session from editing (the Kn
 
 After a `next` report, an item the owner wants started is a Dispatch: `~/.claude/kit/skills/dispatch.md`, **Where the work runs**.
 
-**A session in that repo**: read `~/.claude/kit/skills/dispatch.md` and dispatch it as it says; `use_worktree: false` matters here, because an audit runs in the main checkout. The Brief's Task says, in this order:
+**A session in that repo**: read `~/.claude/kit/skills/dispatch.md` and dispatch it as it says; the sentence it hands the owner when no session starts is here the command to type (`/rule-audit`). The Brief's Task says, in this order:
 
 1. First handle this repo's Drift report as `global.md` says. Then look at whether the item is still due: another device may have done it. No longer due: report that and stop.
 2. Call the skill with the Skill tool, by name; both audits: `rule-audit`, then `outcome-audit` once the first has finished.
-
-No `start_session`, a start refused, or a session waiting for the owner to trust its folder: tell the owner which repo to open and which command to type (`/rule-audit`).
 
 Done when: every pick is done here, started in its own session (linked), or handed to the owner with its command; report one line each.

@@ -127,7 +127,7 @@ Done when: <...>
 **查證的指令**：`transcripts said --session <id> "<原話>"`。
 
 - 查到：印出時間、Owner 那則訊息的全文，以及它前面 agent 說的最後一段文字；是選擇題的答案時，印出問題與選的選項。這樣「ok」在回答什麼一看就知道。Exit 0。
-- 比對時忽略空白差異，原話是訊息的一部分也算。多則符合時全部印出。
+- 比對時忽略空白差異，原話是訊息的一部分也算，英文與數字以整個字為單位（`ok` 不會在 `look` 裡找到）。session id 只收檔名，不收路徑。多則符合時全部印出。
 - 沒查到：exit 1。用法錯誤或讀不到那個 session：exit 2，原因在 stderr。`transcripts` 現有子指令的 exit code 不變。
 - 只認兩種紀錄：`origin.kind` 是 `human` 的訊息（斜線指令連同參數也算），與 `AskUserQuestion` 的答案。
 

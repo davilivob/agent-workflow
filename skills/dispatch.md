@@ -1,6 +1,6 @@
 # Dispatch
 
-How a session hands work to a session in another repo, and how that one proves the owner's consent, asks, pushes and reports. Read it before dispatching, and, in a Dispatched session, before anything else. **Dispatch**, **Brief** and **Dispatched session** are in `~/.claude/kit/CONTEXT.md`.
+How a session gives work to a session in another repo, and how that one proves the owner's consent, asks, pushes and reports. Read it before dispatching, and, in a Dispatched session, before anything else. **Dispatch**, **Brief** and **Dispatched session** are in `~/.claude/kit/CONTEXT.md`.
 
 - **The dispatching session** opens the other one; usually a Lead session.
 - **The owner is here** when the turn you are in began with the owner's own message. A Brief, another session's message or a notification began it: the owner is **away**.
@@ -11,13 +11,13 @@ In a Dispatched session, **Asking**, **Push** and **Report** below win over `glo
 
 | Work | Where |
 | --- | --- |
-| Needs no spec | the dispatching session itself, in the target repo |
+| Needs no spec | the dispatching session itself, in the target repo; an audit, or a repo the Guard keeps this session from editing: a session in that repo |
 | A grill about one repo | a session in that repo, its background in the Brief |
 | A grill across repos | the Lead session; each spec is written into its own repo |
 | A spec picked from a `next` report, Ready or Needs a plan | a session in that repo, as **Start** says |
 | An Issue, or a report Awaiting disposition, picked from one | a session in that repo, which runs the Triage there |
 
-Working in the target repo yourself: first read its `CLAUDE.md`, `workflow.md` and `project.md`. Its rules then hold, not this repo's: branch, worktree, verification, commit prefix, push. **List the decisions first** is asked here.
+Working in the target repo yourself: first read its `CLAUDE.md`, `workflow.md` and `project.md`. Its rules then hold, not this repo's: branch, worktree, verification, commit prefix, push. What **List the decisions first** asks is asked in this session.
 
 ## The Brief
 
@@ -59,7 +59,7 @@ transcripts said --session <id> "<words>"
 (the kit's `bin/`, on PATH with `slugs`). It prints each time the owner said them, the whole message, and what it answered. Read-only work needs no check.
 
 - **Exit 0, and the work is within what the owner was answering**: write the authorization line of `workflow.md` with the words, their date, and that they were said in the dispatching session. Do not ask again. Judge the scope by what is printed, not by `Covers`: "ok" reaches as far as the question before it.
-- **Anything else** — not found, exit 2 (said on another device or in the cloud), no Authorization part, or work wider than the words: stop and ask the owner, as **Asking** says.
+- **Anything else** — not found, exit 2 for a session not on this device (said on another one or in the cloud), no Authorization part, or work wider than the words: stop and ask the owner, as **Asking** says.
 
 Wider work later needs a new Authorization part, looked up the same way. What the owner says in the Dispatched session itself is authorization as `workflow.md` says.
 
@@ -68,7 +68,7 @@ Wider work later needs a new Authorization part, looked up the same way. What th
 The session that has the question asks it, and the owner answers there. The dispatching session never answers for the owner, nor guesses.
 
 - **The owner is here**: `AskUserQuestion`, as always.
-- **Away**: no `AskUserQuestion`, whatever rule calls for one (**Start**, `Merge: ask`, Deploy paths, **List the decisions first**, Drift): while it waits, nobody is told. End the turn instead with the question as the last message, in the **Report** format, first line `結果：等 Monke`, its options labelled A, B, C. With `wrap_up`, set `blocked: true`.
+- **Away**: no `AskUserQuestion`, whatever rule calls for one (**Start**, `Merge: ask`, Deploy paths, **List the decisions first**, Drift): while it waits, nobody is told. End the turn instead with the question as the last message, in the **Report** format, first line `結果：等 Monke`, its options labelled A, B, C. With the app's `wrap_up` tool, set `blocked: true`.
 
 The dispatching session, told of it, tells the owner in one line who waits and for what, with a link to the session. The owner answers in the dispatching session instead: send the words on with `SendMessage`, in a new Authorization part; the other session looks them up.
 
@@ -115,7 +115,7 @@ Do not ask, and say why in one sentence, when:
 - the main checkout has an uncommitted `.scratch/batch-run`: that Batch run takes the spec itself;
 - the repo is `Worktree: no` and another slug is being executed.
 
-On 開工, the session the owner answered in opens the new one itself, with that answer as the Authorization; never leave it to the Lead session, whose notice-started turn the app may refuse. Covers: this slug, from the plan to the merge. Does not cover: changing a decision in the spec, another spec, a push beyond the Push policy. The start did not go through: the spec is committed all the same; say so and give the sentence to send in that repo: `執行 <slug>，從 plan 做到 merge`.
+On 開工, the session the owner answered in opens the new one itself, with that answer as the Authorization; never leave it to the Lead session, where the app may refuse to open a session in a turn a notice started. Covers: this slug, from the plan to the merge. Does not cover: changing a decision in the spec, another spec, a push beyond the Push policy. The start did not go through: the spec is committed all the same; say so and give the sentence to send in that repo: `執行 <slug>，從 plan 做到 merge`.
 
 **The session that runs it**, started so or by that sentence, does one spec from its plan to its merge, an exception to one session per step:
 
