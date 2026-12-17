@@ -71,7 +71,6 @@ Give, each with a one-line basis:
 - **Time**: wall-clock, start to final message.
 - **Tokens**: output, cache read and cache write, for the whole run.
 - **Model and effort** for the conducting session.
-- **Runs**: how many `/drain` runs it takes before the Context limit (`~/.claude/kit/skills/unattended-run.md`) cuts one short, and after which spec.
 
 Base it on:
 
@@ -82,4 +81,4 @@ No Run record: estimate from the specs alone, and say there is no history and th
 
 Then say: `/clear` after this review and start `/drain` fresh, so the conducting session does not spend its context on the review.
 
-Done when: the `reviewed:` commit, its body carrying the `處置` lines, is on `main`, and the four estimates, each with its basis, are in chat.
+Done when: the `reviewed:` commit, its body carrying the `處置` lines, is on `main`, and the three estimates, each with its basis, are in chat.

@@ -8,7 +8,7 @@ const transcripts = require('../lib/transcript.cjs');
 // Context size: the tokens the session's last model call was sent, read from its transcript.
 // Past the threshold, one step per COMPACT_STEP tokens; the agent is told once per step, so the step told is kept per session.
 const COMPACT_AT = 150000;
-const COMPACT_STEP = 50000; // /drain's Context limit (200k) must stay one of these steps: the line names only the step, so change both together
+const COMPACT_STEP = 50000;
 const COMPACT_STATE = path.join(os.homedir(), '.claude', 'compact-state.json');
 // The Context size of the main thread's last model call within the transcript's tail, or null.
 function contextSize(transcript) {
