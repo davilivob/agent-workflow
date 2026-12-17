@@ -9,9 +9,9 @@ The **Overview** (`~/.claude/kit/CONTEXT.md`) is a report; the owner's pick is w
 
 Run `overview` (the kit's `bin/`, on PATH with `slugs`) and paste what it prints, unchanged, in a code block. It fails or is not found: give its reason and stop, never check the repos one by one by hand.
 
-The owner already picked in the message that brought you here, such as a reply to the opening summary: run it all the same, to check each pick against it, and go on to section 2. Otherwise stop here and wait for the pick.
+The command prints the table, then every item the 工作 column counts, one line each under its group: repo, slug, when it last moved where that is known, and what it is. A date never makes a Claim stale: that is the owner's to judge.
 
-It prints the table, then every item the 工作 column counts, one line each under its group: repo, slug, when its Claim last moved, its spec's title. A date says when, never that a Claim is stale: that is the owner's to judge.
+The owner already picked in the message that brought you here, such as a reply to the opening summary: run it all the same, to check each pick against it, and go on to section 2. Otherwise stop here and wait for the pick.
 
 Done when: the table and the items are in chat, and the owner has picked or you are waiting.
 
@@ -36,7 +36,13 @@ Done when: every pick has one repo, one item and a place to run.
 
 A `sync-workflow` whose target the Guard keeps this session from editing (the Knowledge base, from the kit) runs in a session in that repo too, never through Bash here.
 
-**An item under the table**: read **Continue** in `~/.claude/kit/templates/workflow.md` once, however many items were picked. For each, run `slugs <slug>` from its repo's root and report it as Continue says for its group, with the options for its next step. One under 待處置 is a report, not a spec: read its `.scratch/<slug>/report.md` on `main` instead. The rest of the repo is not looked at.
+**An item under the table**: read **Continue** in `~/.claude/kit/templates/workflow.md` once, however many items were picked. Then, by the group it is under:
+
+- 待處置: a report, which `slugs <slug>` does not know. Read `.scratch/<slug>/report.md` on that repo's `main`; the next step is its Disposition.
+- 寫作中 spec: not committed, so in none of Continue's groups. Say that it is still being written, and leave it alone.
+- Any other: run `slugs <slug>` from that repo's root, report it as Continue says for its group, and offer its next step.
+
+The rest of the repo is not looked at.
 
 After a `next` report or an item's, an item the owner wants started is a Dispatch: `~/.claude/kit/skills/dispatch.md`, **Where the work runs**.
 

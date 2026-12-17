@@ -32,10 +32,10 @@ function slugs(dir) {
 const CLAIM = { 'writing the plan': '寫 plan 中', 'queued in a Batch run': '排在 Batch run', probing: 'probe 中' };
 // What one `slugs` entry is, in a line: its spec's title, and what is unusual about it.
 function about(e) {
-  if (e.spec !== 'committed') return note(e.spec === 'none' ? '沒有 spec' : 'spec 還沒 commit', [CLAIM[e.claim?.kind]]);
-  return note(e.title ?? '沒有標題', [CLAIM[e.claim?.kind], e.status === null ? '沒有 Status' : e.status !== 'ready-for-agent' && `Status: ${e.status}`]);
+  if (e.spec !== 'committed') return withNotes(e.spec === 'none' ? '沒有 spec' : 'spec 還沒 commit', [CLAIM[e.claim?.kind]]);
+  return withNotes(e.title ?? '沒有標題', [CLAIM[e.claim?.kind], e.status === null ? '沒有 Status' : e.status !== 'ready-for-agent' && `Status: ${e.status}`]);
 }
-const note = (text, notes) => { const n = notes.filter(Boolean); return n.length ? `${text}（${n.join('、')}）` : text; };
+const withNotes = (text, notes) => { const n = notes.filter(Boolean); return n.length ? `${text}（${n.join('、')}）` : text; };
 
 const SYNC = { absent: '未採用', old: '過舊', current: NONE }; // any other state is `?`
 function syncUnknown({ state, sha }) {
