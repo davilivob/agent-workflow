@@ -43,6 +43,7 @@ function cli(cwd = T, ...args) {
 }
 function ok(cwd) { const r = cli(cwd); assert.strictEqual(r.code, 0, r.err); return r.out; }
 const rows = (text) => text.split('\n\n')[0].trimEnd().split('\n').slice(1).map((l) => l.split(/ {2,}/));
+const detail = (text) => text.split('\n\n')[1]?.trimEnd().split('\n');
 const row = (text, name) => rows(text).find((r) => r[0] === name)?.slice(1);
 
 // `git remote get-url` answers with insteadOf applied, so the fake origin would read as the bare path: channel must see github.com.
@@ -87,6 +88,7 @@ assert.deepStrictEqual(row(t, 'b-foreign'), ['?', '─', '─', '0']);
 assert.deepStrictEqual(rows(t).map((x) => x[0]), ['b-foreign', 'b-old', 'b-unmarked', 'a-absent', 'a-current', 'kit']);
 assert.ok(t.includes('\n無法確認：\n- b-foreign 的 sync：workflow.md 的 Template fffffff 不在本機 kit 裡，kit 可能落後\n- b-unmarked 的 sync：workflow.md 沒有 `Template:` 行\n'), t);
 assert.ok(!t.includes('retired'), t);
+assert.match(detail(t)[0], /^無法確認：/, 'no work: no detail');
 const col = (text, name) => { const l = text.split('\n').find((x) => x.startsWith(name)); return [...l.slice(0, l.search(/[─?過未]/))].length; };
 assert.strictEqual(col(t, 'b-old'), col(t, 'a-absent'), 'columns line up');
 
@@ -99,11 +101,18 @@ const READY = 'Status: ready-for-agent\nPlan: no';
 const every = make('every', {
   ...spec('claimed', READY), ...spec('needs-plan', 'Status: ready-for-agent'), ...spec('ready', READY), ...spec('ready2', READY), ...spec('blocked', `${READY}\nAfter: ready`), ...spec('odd', 'Status: hm'),
   '.scratch/awaits/spec.md': `${READY}\n\n# a\n\n## Comments\n\n- Awaiting OS-bound verification (plan9): \`x\`\n`,
+  ...spec('finished', 'Status: done'),
   '.scratch/ux-probe-a/report.md': '# r\n\n## 建議\n\n1. one\n\n## 處置\n\n待處置\n',
 }, WORK);
-sh(every, 'branch', 'claimed');
+// Claims dated by their branch's last commit, local time; `ready2` is being planned, its Claim the newest.
+const branch = (dir, name, day) => {
+  const commit = execFileSync('git', ['commit-tree', 'HEAD^{tree}', '-m', 'x'], { cwd: dir, env: { ...env, GIT_AUTHOR_DATE: `${day}T12:00:00`, GIT_COMMITTER_DATE: `${day}T12:00:00` }, encoding: 'utf8' }).trim();
+  sh(dir, 'branch', name, commit);
+};
+fs.writeFileSync(path.join(every, '.scratch/ready2/plan.md'), 'Writing\n');
+branch(every, 'claimed', '2026-03-01'); branch(every, 'finished', '2026-01-01');
 fs.mkdirSync(path.join(every, '.scratch/draft')); fs.writeFileSync(path.join(every, '.scratch/draft/spec.md'), READY);
-make('no-gh', spec('odd', 'Status: hm'), WORK);
+branch(make('no-gh', spec('odd', '# no header'), WORK), 'bare', '2026-02-01');
 const master = make('master', {}, WORK); sh(master, 'branch', '-m', 'main', 'master');
 gh({ match: '^issue list -R me/every ', out: JSON.stringify([ISSUE(1), ISSUE(2), ISSUE(3)]) }, { match: '^issue list -R me/no-gh ', err: 'please run: gh auth login\n', code: 4 });
 roots(WORK);
@@ -115,9 +124,20 @@ assert.deepStrictEqual(fs.readdirSync(WORK).map((d) => [d, out(path.join(WORK, d
 assert.deepStrictEqual(row(t, 'rule'), ['未採用', 'rule', '─', '0']);
 assert.deepStrictEqual(row(t, 'outcome'), ['未採用', 'outcome', '─', '0']);
 assert.deepStrictEqual(row(t, 'both'), ['未採用', 'rule、outcome', '─', '0']);
-assert.deepStrictEqual(row(t, 'every'), ['未採用', '─', '1 進行中、1 待寫 plan、2 可開工、1 卡住、1 等指定作業系統驗證、1 狀態不明、1 待處置、1 寫作中 spec', '3']);
-assert.deepStrictEqual(row(t, 'no-gh'), ['未採用', '─', '1 狀態不明', '?'], 'only the Channel failed');
+assert.deepStrictEqual(row(t, 'every'), ['未採用', '─', '3 進行中、1 待寫 plan、1 可開工、1 卡住、1 等指定作業系統驗證、1 狀態不明、1 待處置、1 寫作中 spec', '3']);
+assert.deepStrictEqual(row(t, 'no-gh'), ['未採用', '─', '1 進行中、1 狀態不明', '?'], 'only the Channel failed');
 assert.deepStrictEqual(row(t, 'master'), ['未採用', '?', '?', '?'], 'no main: the Outcome audit, specs and Issues cannot be told');
+// The detail under the table: every item the work column counts, by group, the last moved first across repos, then those with no time in the table's order.
+const today = new Date().toLocaleDateString('sv');
+assert.deepStrictEqual(detail(t).map((l) => l.trimEnd().replace(/(\S) {2,}/g, '$1 | ')), [
+  '進行中', `  every | ready2 | ${today} | ready2（寫 plan 中）`, '  every | claimed | 2026-03-01 | claimed', '  no-gh | bare | 2026-02-01 | 沒有 spec', '  every | finished | 2026-01-01 | finished（Status: done）',
+  '待寫 plan', '  every | needs-plan | ─ | needs-plan',
+  '可開工', '  every | ready | ─ | ready',
+  '卡住', '  every | blocked | ─ | blocked',
+  '等指定作業系統驗證', '  every | awaits | ─ | a',
+  '狀態不明', '  every | odd | ─ | odd（Status: hm）', '  no-gh | odd | ─ | no header（沒有 Status）',
+  '待處置', `  every | ux-probe-a | ${today} | 1 項建議`,
+  '寫作中 spec', '  every | draft | ─']);
 assert.ok(t.includes('- no-gh 的 Issue：gh issue list failed (exit 4)：please run: gh auth login\n'), t);
 assert.match(t, /\n- master 的 outcome audit：.+\n- master 的 工作與 Issue：this repo has no local branch `main`\n/);
 assert.strictEqual(ok(every), t, 'the same from any directory');
@@ -128,6 +148,7 @@ roots(WORK, `!${path.join(WORK, 'both')}`, `!${every}`, path.join(T, 'gone'), pa
 t = ok();
 assert.strictEqual(row(t, 'both'), undefined);
 assert.ok(t.trimEnd().endsWith('\n2 個 retired 沒有檢查'), t);
+assert.ok(!/^  every /m.test(t), 'no detail of a retired repo');
 assert.ok(t.includes(`- ${path.join(T, 'gone')}：目錄不存在\n`), t);
 assert.deepStrictEqual([row(t, path.join(WORK, 'rule'))[1], row(t, path.join(T, 'twin', 'rule'))[1]], ['rule', '─']);
 
@@ -146,7 +167,7 @@ fs.writeFileSync(dot('knowledge_base.conf'), `repo=${kb}\n`); // no inbox=: the 
 const wt = (dir) => { const w = path.join(dir, '.claude', 'worktrees', 'w'); sh(dir, 'worktree', 'add', '-q', '--detach', w); return w; };
 roots(WORK, ROOT);
 const SUMMARY = '維護：4 項 audit 到期（3 個 repo）、1 個 repo 的 workflow.md 過舊、3 個 repo 無法確認\n'
-  + '工作：1 項進行中、1 項待寫 plan、2 項可開工、1 項卡住、1 項等指定作業系統驗證、2 項狀態不明、1 項待處置、1 項寫作中 spec、3 個 Issue、2 個 repo 無法確認';
+  + '工作：4 項進行中、1 項待寫 plan、1 項可開工、1 項卡住、1 項等指定作業系統驗證、2 項狀態不明、1 項待處置、1 項寫作中 spec、3 個 Issue、2 個 repo 無法確認';
 for (const d of [kit, kb, wt(kb), wt(kit)]) assert.strictEqual(lead(d), SUMMARY, d);
 assert.strictEqual(lead(every), null, 'any other repo: no summary');
 roots(path.join(T, 'twin'), path.join(T, 'gone'));
@@ -164,7 +185,7 @@ assert.ok(box.lastOwner.startsWith(`Drift 檢查：${kb}\n- 有未 commit 的變
 fs.writeFileSync(path.join(BIN, 'gh'), `#!/bin/sh\ncase "$*" in *me/every*) echo $$ >> '${path.join(T, 'hung')}'; exec sleep 60;; esac\necho '[]'\n`, { mode: 0o755 });
 roots(WORK);
 const start = Date.now();
-assert.strictEqual(lead(kb), '維護：4 項 audit 到期（3 個 repo）、2 個 repo 無法確認\n工作：1 項狀態不明、2 個 repo 無法確認');
+assert.strictEqual(lead(kb), '維護：4 項 audit 到期（3 個 repo）、2 個 repo 無法確認\n工作：1 項進行中、1 項狀態不明、2 個 repo 無法確認');
 assert.ok(Date.now() - start < 20000, 'stopped at its deadline');
 const alive = (pid) => { try { process.kill(pid, 0); return true; } catch { return false; } };
 const hung = fs.readFileSync(path.join(T, 'hung'), 'utf8').trim().split('\n').map(Number);

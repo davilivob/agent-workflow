@@ -144,7 +144,7 @@ A session opened in a Lead repo, its worktrees included. It opens with the Overv
 _Avoid_: main session, orchestrator, parent session
 
 **Overview**:
-Every repo under this device's Drift roots, Retired ones only counted, with what is due or waiting in each: an old `workflow.md`, audits due, specs and Claims by their Continue group, open Issues. Read live each time from local state and each repo's Channel, without a fetch, and never stored; what cannot be read is Unknown. A report, never leave to start anything: that takes the owner's pick. The `overview` command prints it; a Lead session opens with its summary.
+Every repo under this device's Drift roots, Retired ones only counted, with what is due or waiting in each: an old `workflow.md`, audits due, specs and Claims by their Continue group, open Issues. Read live each time from local state and each repo's Channel, without a fetch, and never stored; what cannot be read is Unknown. A report, never leave to start anything: that takes the owner's pick. The `overview` command prints it, one row per repo and then one line per spec, Claim and report awaiting a Disposition; a Lead session opens with its summary.
 _Avoid_: dashboard, roundup, status board
 
 **Dispatch**:

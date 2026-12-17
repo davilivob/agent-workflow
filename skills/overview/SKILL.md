@@ -11,12 +11,14 @@ Run `overview` (the kit's `bin/`, on PATH with `slugs`) and paste what it prints
 
 The owner already picked in the message that brought you here, such as a reply to the opening summary: run it all the same, to check each pick against it, and go on to section 2. Otherwise stop here and wait for the pick.
 
-Done when: the table is in chat, and the owner has picked or you are waiting.
+It prints the table, then every item the 工作 column counts, one line each under its group: repo, slug, when its Claim last moved, its spec's title. A date says when, never that a Claim is stale: that is the owner's to judge.
+
+Done when: the table and the items are in chat, and the owner has picked or you are waiting.
 
 ## 2. Read the pick
 
 - **Lead session only**: this repo is the kit, or the one `repo=` in `~/.claude/knowledge_base.conf` names, worktrees included. Anywhere else the table is all there is: say which repo to open and what to type there.
-- **Scope**: only the repos and items the owner named. "都跑" covers what that sentence mentions, no more. Which repo or which item is unclear: ask.
+- **Scope**: only the repos and items the owner named. "都跑" covers what that sentence mentions, no more. A repo named alone means its `next`. Which repo or which item is unclear: ask.
 - A repo's name in the table is its path under one of the roots in `~/.claude/drift-roots`.
 
 Write the authorization line (`workflow.md`, **Say where the authorization came from**) with the owner's sentence, then the list: repo, item, where it runs.
@@ -28,12 +30,15 @@ Done when: every pick has one repo, one item and a place to run.
 | Item | Where | How |
 | --- | --- | --- |
 | `sync-workflow` | this session | call the skill with the repo's absolute path, one repo after another |
-| `next` | this session | call the skill with the repo's absolute path; report only |
+| an item under the table | this session | look at that item alone, as below; report only |
+| `next`, or a repo named with no item | this session | call the skill with the repo's absolute path; report only |
 | `rule-audit`, `outcome-audit` | a session in that repo | one session per repo; both picked: rule first, then outcome, in that one session |
 
 A `sync-workflow` whose target the Guard keeps this session from editing (the Knowledge base, from the kit) runs in a session in that repo too, never through Bash here.
 
-After a `next` report, an item the owner wants started is a Dispatch: `~/.claude/kit/skills/dispatch.md`, **Where the work runs**.
+**An item under the table**: read **Continue** in `~/.claude/kit/templates/workflow.md` once, however many items were picked. For each, run `slugs <slug>` from its repo's root and report it as Continue says for its group, with the options for its next step. One under 待處置 is a report, not a spec: read its `.scratch/<slug>/report.md` on `main` instead. The rest of the repo is not looked at.
+
+After a `next` report or an item's, an item the owner wants started is a Dispatch: `~/.claude/kit/skills/dispatch.md`, **Where the work runs**.
 
 **A session in that repo**: read `~/.claude/kit/skills/dispatch.md` and dispatch it as it says; the sentence it hands the owner when no session starts is here the command to type (`/rule-audit`). The Brief's Task says, in this order:
 

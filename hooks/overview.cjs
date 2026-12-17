@@ -1,4 +1,4 @@
-// Overview (CONTEXT.md): every repo under ~/.claude/drift-roots, with what is due or waiting in each. bin/overview.cjs prints its table; a Lead session opens with its summary.
+// Overview (CONTEXT.md): every repo under ~/.claude/drift-roots, with what is due or waiting in each. bin/overview.cjs prints its table and the detail under it; a Lead session opens with its summary.
 // Loading it runs nothing. Read live, without a fetch, writing nothing. What cannot be read is `?` with its reason, never blank.
 // It judges nothing itself: hooks/drift-check.cjs scans and compares workflow.md, hooks/audit-due.cjs tells the audits, bin/slugs.cjs the specs, Claims and Issues.
 const os = require('os');
@@ -28,6 +28,15 @@ function slugs(dir) {
     }));
 }
 
+// The kinds of Claim `slugs` names, as the detail notes them; `executing` is the usual one and goes without.
+const CLAIM = { 'writing the plan': '寫 plan 中', 'queued in a Batch run': '排在 Batch run', probing: 'probe 中' };
+// What one `slugs` entry is, in a line: its spec's title, and what is unusual about it.
+function about(e) {
+  if (e.spec !== 'committed') return note(e.spec === 'none' ? '沒有 spec' : 'spec 還沒 commit', [CLAIM[e.claim?.kind]]);
+  return note(e.title ?? '沒有標題', [CLAIM[e.claim?.kind], e.status === null ? '沒有 Status' : e.status !== 'ready-for-agent' && `Status: ${e.status}`]);
+}
+const note = (text, notes) => { const n = notes.filter(Boolean); return n.length ? `${text}（${n.join('、')}）` : text; };
+
 const SYNC = { absent: '未採用', old: '過舊', current: NONE }; // any other state is `?`
 function syncUnknown({ state, sha }) {
   if (state === 'unmarked') return 'workflow.md 沒有 `Template:` 行';
@@ -35,27 +44,29 @@ function syncUnknown({ state, sha }) {
   return state === 'no kit' ? '這台裝置沒有 ~/.claude/kit' : '讀不到 workflow.md';
 }
 
-// One repo: { sync, audits, work, issues, why }. audits: the due ones' names, with one `?` when any is Unknown; work: count per label, null when Unknown; issues: their number, null when Unknown; why: [what, reason] per `?`.
+// One repo: { sync, audits, work, items, issues, why }. audits: the due ones' names, with one `?` when any is Unknown; work: count per label, null when Unknown; items: what it counts, each { label, slug, at, text }; issues: their number, null when Unknown; why: [what, reason] per `?`.
 async function row(dir) {
   const { kit, self } = await check.kitDir(dir);
   const [t, audits, s] = await Promise.all([
     self ? { state: 'current' } : kit ? check.template(dir, kit) : { state: 'no kit' }, // the kit is the template's source
     audit.due(dir, kit, self), slugs(dir)]);
-  const r = { sync: SYNC[t.state] ?? '?', audits: audits.filter((a) => a.line).map((a) => a.name), work: null, issues: null, why: [] };
+  const r = { sync: SYNC[t.state] ?? '?', audits: audits.filter((a) => a.line).map((a) => a.name), work: null, items: [], issues: null, why: [] };
   if (r.sync === '?') r.why.push(['sync', syncUnknown(t)]);
   const untold = audits.filter((a) => a.unknown);
   if (untold.length) r.audits.push('?');
   for (const a of untold) r.why.push([`${a.name} audit`, oneLine(a.unknown)]);
   if (s.unknown) { r.why.push(['工作與 Issue', s.unknown]); return r; }
   r.work = Object.fromEntries(Object.values(WORK).map((l) => [l, 0]));
-  for (const e of s.slugs) { const l = WORK[e.group] ?? e.group; r.work[l] = (r.work[l] ?? 0) + 1; } // a group added to slugs later shows under its own name
-  r.work[DISPOSITION] = s.awaitingDisposition.length;
-  r.work[DRAFTS] = s.uncommittedSpecs.length;
+  r.items = [
+    ...s.slugs.map((e) => ({ label: WORK[e.group] ?? e.group, slug: e.slug, at: e.claim?.lastMoved, text: about(e) })), // a group added to slugs later shows under its own name
+    ...s.awaitingDisposition.map((d) => ({ label: DISPOSITION, slug: d.slug, at: d.date, text: d.recommendations === null ? '' : `${d.recommendations} 項建議` })),
+    ...s.uncommittedSpecs.map((slug) => ({ label: DRAFTS, slug, text: '' }))];
+  for (const { label } of r.items) r.work[label] = (r.work[label] ?? 0) + 1;
   if (s.issues.unknown) r.why.push(['Issue', oneLine(s.issues.unknown)]);
   else r.issues = s.issues.list.length;
   return r;
 }
-const unread = (reason) => ({ sync: '?', audits: ['?'], work: null, issues: null, why: [['全部', reason]] });
+const unread = (reason) => ({ sync: '?', audits: ['?'], work: null, items: [], issues: null, why: [['全部', reason]] });
 
 // Every repo's row, in scan order: { rows, missing, unreadable, retired }. With `until`, whatever is not read by then is Unknown. Throws, its reason in Chinese, when nothing can be told.
 async function read(until) {
@@ -82,13 +93,27 @@ const working = (work) => Object.entries(work).filter(([, n]) => n);
 // Terminal columns: a CJK character takes two.
 const width = (text) => [...text].reduce((n, c) => n + (/[ᄀ-ᅟ⺀-꓏가-힣豈-﫿︰-﹏＀-｠￠-￦]/.test(c) ? 2 : 1), 0);
 
+function align(cells) {
+  const widths = cells[0].map((_, i) => Math.max(...cells.map((c) => width(c[i]))));
+  return cells.map((c) => c.map((t, i) => t + ' '.repeat(widths[i] - width(t))).join('  ').trimEnd());
+}
+
+// Every item the work column counts, under its group: the last moved first, then those with no time, in the table's order.
+function detail(rows) {
+  const items = rows.flatMap((r) => r.items.map((i) => ({ ...i, name: r.name, at: i.at ? Date.parse(i.at) : 0 }))).sort((a, b) => b.at - a.at);
+  if (!items.length) return [];
+  const lines = align(items.map((i) => [i.name, i.slug, i.at ? new Date(i.at).toLocaleDateString('sv') : NONE, i.text])); // sv: YYYY-MM-DD, in local time
+  const labels = new Set([...Object.values(WORK), DISPOSITION, DRAFTS, ...items.map((i) => i.label)]);
+  return ['', ...[...labels].flatMap((l) => { const own = lines.filter((_, n) => items[n].label === l); return own.length ? [l, ...own.map((x) => `  ${x}`)] : []; })];
+}
+
 function table({ rows, missing, unreadable, retired }) {
   const blank = (r) => [NONE, SYNC.absent].includes(r.sync) && !r.audits.length && r.work && !working(r.work).length && r.issues === 0;
-  const cells = [['repo', 'sync', 'audit 到期', '工作', 'Issue'],
-    ...[...rows.filter((r) => !blank(r)), ...rows.filter(blank)].map((r) => [r.name, r.sync, r.audits.join('、') || NONE,
-      r.work ? working(r.work).map(([l, n]) => `${n} ${l}`).join('、') || NONE : '?', String(r.issues ?? '?')])];
-  const widths = cells[0].map((_, i) => Math.max(...cells.map((c) => width(c[i]))));
-  const lines = cells.map((c) => c.map((t, i) => t + ' '.repeat(widths[i] - width(t))).join('  ').trimEnd());
+  const sorted = [...rows.filter((r) => !blank(r)), ...rows.filter(blank)];
+  const lines = align([['repo', 'sync', 'audit 到期', '工作', 'Issue'],
+    ...sorted.map((r) => [r.name, r.sync, r.audits.join('、') || NONE,
+      r.work ? working(r.work).map(([l, n]) => `${n} ${l}`).join('、') || NONE : '?', String(r.issues ?? '?')])]);
+  lines.push(...detail(sorted));
   const why = [...missing.map((d) => `- ${d}：目錄不存在`), ...unreadable.map((d) => `- ${d}：讀不到目錄`),
     ...rows.flatMap((r) => r.why.map(([what, reason]) => `- ${r.name} 的 ${what}：${reason}`))];
   if (why.length || retired) lines.push('');
