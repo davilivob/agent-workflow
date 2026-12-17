@@ -152,7 +152,7 @@ write(path.join(LATE, 'd1.jsonl'), [
   u('13:00:20', 'ok then', human),
   u('13:00:21', '先不要 look，(a.b) 再說', human),
   u('13:00:22', [{ type: 'text', text: SR }, { type: 'text', text: '<!-- reply 2 -->\n> quoted words\n>\n> more quoted\n\nrun the audit\n\n<!-- reply -->\n> quoted again\n\nand sync it' }], human),
-  queued('13:00:23', '<!-- reply -->\n> quoted words\n\n/next', 'human'),
+  queued('13:00:23', '<!-- reply -->\r\n> quoted words\r\n> more quoted\r\n\r\n/next', 'human'),
   u('13:00:24', '<!-- reply -->\n> quoted words', human),
 ]);
 write(path.join(LATE, 'd1', 'subagents', 'agent-y.jsonl'), [u('13:01:00', 'subagent words', human)]);
