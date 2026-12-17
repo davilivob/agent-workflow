@@ -246,11 +246,19 @@ function pathlessOk(cwd, globals) {
 // A leading ~, $HOME or ${HOME}, as the shell expands it.
 const expandHome = (p) => p.replace(/^(~|\$HOME|\$\{HOME\})(?=\/|$)/, () => os.homedir());
 
+// A push as the ask shows it: the command and the repo it runs in, so the owner sees what a long command hides.
+function pushLine(call, cwd) {
+  const globals = call.globals.map(expandHome);
+  let where = 'a repo the Guard cannot read';
+  try { where = git(cwd, globals, ['rev-parse', '--show-toplevel'])[0]; } catch {}
+  return `\`${['git', ...call.globals, 'push', ...call.args].join(' ')}\` in ${where}`;
+}
+
 function checkBash(command, cwd) {
   let dir = cwd;
   let pushDir = cwd; // dir with ~ expanded; for pushes only, so the commit check denies nothing it let through before
   let moved = false;
-  let ask = null;
+  const asks = []; // every push that asks: approving the command approves them all
   for (const seg of segments(command)) {
     if (seg[0] === 'cd' && seg.length === 2) {
       dir = path.resolve(dir, seg[1]);
@@ -263,7 +271,7 @@ function checkBash(command, cwd) {
     if (call.sub === 'push') { // the strictest push in the command wins
       const v = checkPush(call.args, pushDir, call.globals.map(expandHome), moved);
       if (v?.[0] === 'deny') return v;
-      ask ||= v;
+      if (v) asks.push([pushLine(call, pushDir), v[1]]);
       continue;
     }
     if (call.sub !== 'commit') continue;
@@ -273,7 +281,7 @@ function checkBash(command, cwd) {
     try { if (pathlessOk(dir, call.globals)) continue; } catch { continue; }
     return ['deny', COMMIT];
   }
-  return ask;
+  return asks.length ? ['ask', `${asks[0][1]}\nPush: ${asks.map(([line]) => line).join('; ')}`] : null;
 }
 
 function checkSkill(skill, dir) {

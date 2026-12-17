@@ -108,6 +108,11 @@ for (const p of ['~/auto', '"$HOME/auto"', '${HOME}/auto']) {
 }
 expect(inHome('git -C ~/main push', auto), 'ask', 'ask repo by ~ from the auto repo');
 expect(inHome('cd ~/main && git commit -m x', auto), 'none', 'the commit check does not follow ~');
+// The ask names every push it covers and the repo of each.
+const why = (command) => hook({ tool_name: 'Bash', tool_input: { command }, cwd: main }, { HOME: T, USERPROFILE: T }).permissionDecisionReason;
+assert.ok(why('ls && git push -q origin main 2>&1 | tail -1').endsWith(`Push: \`git push -q origin main\` in ${main}`), 'the ask names the push and its repo');
+assert.ok(why('git push; cd ~/auto && git push origin side').endsWith(`Push: \`git push\` in ${main}; \`git push origin side\` in ${path.join(T, 'auto')}`), 'the ask names every push');
+assert.match(why('git -C $R push'), /`git -C \$R push` in a repo the Guard cannot read$/, 'a repo it cannot read is not given as the cwd');
 const autoWt = path.join(T, 'auto-wt');
 sh(auto, 'worktree', 'add', '-q', autoWt, '-b', 'side');
 expect(bash(autoWt, 'git push'), 'ask', 'auto: push from a branch other than main');
