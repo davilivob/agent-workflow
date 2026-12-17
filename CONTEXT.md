@@ -52,7 +52,7 @@ One session conducting every spec a repo has ready, once the owner has confirmed
 _Avoid_: drain (that is the command), sweep, queue, autopilot
 
 **Specs review**:
-A look, before a Batch run, at the specs it would take, read together with `CONTEXT.md` and the ADRs: for decisions that contradict each other, work a later spec undoes, lists that one rule could replace, stale sentences, wrong or one-sided `After:` and `Overlaps:`, and terms that no longer fit. It fixes what needs no Design decision itself, so the owner overrules by a revert, grills the owner only on the Design decisions, and ends with an estimate of the run: how long, how many tokens, which model and effort, and in how many runs. The owner is there throughout; it comes before the run, not after. Started with `/specs-review`.
+A look, before a Batch run, at the specs it would take, read together with `CONTEXT.md` and the ADRs: for decisions that contradict each other, work a later spec undoes, lists that one rule could replace, stale sentences, wrong or one-sided `After:` and `Overlaps:`, and terms that no longer fit. It fixes what needs no Design decision itself, so the owner overrules by a revert, grills the owner only on the Design decisions, and ends with an estimate of the run: how long, how many tokens, which model and effort. The owner is there throughout; it comes before the run, not after. Started with `/specs-review`.
 _Avoid_: Drain review, Batch review (both read as an after-the-fact review), cross-spec grill, spec audit
 
 **Join check**:
@@ -160,8 +160,8 @@ How many tokens a session's last model call was sent, measured from its transcri
 _Avoid_: context usage, context percentage
 
 **Compact proposal**:
-The agent offering the owner, at a natural break, either a ready-to-run `/compact` with written instructions, or `/clear` when everything the work needs is already in files; either way with the next step as a sentence the owner can send as is, naming the work itself, never "continue". Prompted when the Context size first crosses its threshold, and again at each further step; only the owner runs either command.
-_Avoid_: auto-compact (that is Claude Code's own, near the window's limit), compact reminder
+The agent offering the owner, at a natural break, a `/clear` when everything the work needs is already in files, with the next step as a sentence the owner can send as is, naming the work itself, never "continue". Prompted when the Context size first crosses its threshold, and again at each further step; only the owner runs it. With something not yet in files there is none: compacting is left to Claude Code.
+_Avoid_: auto-compact (that is Claude Code's own), compact reminder
 
 **Device code**:
 The short name of the machine a session runs on (`studio`, `mbp`, `win`) — not the device it is watched from. Set once per device; a device without one shows `?`.
