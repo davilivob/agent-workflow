@@ -30,8 +30,8 @@ Done when: every feature has its merge, files and setup.
 
 From git alone, so every device finds the same. Per feature:
 
-1. **Named**: a commit after the merge (`git log <merge>..main -E --grep=<pattern>`), or a spec added after it (`git log <merge>..main --diff-filter=A --name-only -- '.scratch/*/spec.md'`) whose text matches the same pattern (`grep -E`). A slug with a `-` matches as a word: `'(^|[^[:alnum:]-])<slug>([^[:alnum:]-]|$)'`. A slug without one is a single word (`web`, `rereview`) that turns up in ordinary text, so it matches only as `[<slug>]`, `` `<slug>` `` or after a `/`, as in `/<slug>` (a slash command) and `.scratch/<slug>`: ``'\[<slug>\]|`<slug>`|/<slug>([^[:alnum:]-]|$)'``. Not rework: the feature's own branch commits, review fixes included (the range leaves them out, as ancestors of the merge); `[<slug>] run record: ...`; an OS-bound verification's pass or awaiting line; a mention that only builds on the feature, such as an `After:` or `Overlaps:` line. Open every candidate and keep it only when it changes or fixes what the feature built.
-2. **Likely**: another slug with a commit, not already Named for this feature, within 30 days after the merge, that changes one of the feature's files. One entry per slug, with the files, however many commits it took. The commits whose subject has no `[...]` prefix, merge commits aside, count together as one such slug, `(no prefix)`, listed with their short hashes. With 10 or more features in section 2, leave out the shared files, those more than a quarter of them have in their **Files**, which would drown the rest. Kept apart from Named.
+1. **Named**: a commit after the merge (`git log <merge>..main -E --grep=<pattern>`), or a spec added after it (`git log <merge>..main --diff-filter=A --name-only -- '.scratch/*/spec.md'`) whose text matches the same pattern (`grep -E`). A slug with a `-` matches as a word: `'(^|[^[:alnum:]-])<slug>([^[:alnum:]-]|$)'`. A slug without one is a single word (`web`, `rereview`) that turns up in ordinary text, so it matches only as `[<slug>]`, `` `<slug>` `` or after a `/`, as in `/<slug>` (a slash command) and `.scratch/<slug>`; a ``Reworks: `<slug>` `` line (`workflow.md` **Commits**) matches either way: ``'\[<slug>\]|`<slug>`|/<slug>([^[:alnum:]-]|$)'``. Not rework: the feature's own branch commits, review fixes included (the range leaves them out, as ancestors of the merge); `[<slug>] run record: ...`; an OS-bound verification's pass or awaiting line; a mention that only builds on the feature, such as an `After:` or `Overlaps:` line. Open every candidate and keep it only when it changes or fixes what the feature built.
+2. **Likely**: another slug with a commit, not already Named for this feature, within 30 days after the merge, that changes one of the feature's files. One entry per slug, with the files, however many commits it took. The commits whose subject has no `[...]` prefix, merge commits and those already Named for this feature aside, count together as one such slug, `(no prefix)`, listed with their short hashes. With 10 or more features in section 2, leave out the shared files, those more than a quarter of them have in their **Files**, which would drown the rest. Kept apart from Named.
 
 Over the period, for every spec, merged or not:
 
@@ -55,6 +55,7 @@ Done when: the coverage is in chat and every correction found carries its sessio
 ## 5. Habits
 
 - **Judged skills**: in the kit, its `skills/*/` and the third-party skills on `setup.sh`'s `KEEP` list; elsewhere, this repo's `.claude/skills/*/`. Never a plugin's.
+- **Windows**: section 4's run may reach further back, and `skills` prints totals only, so run `transcripts skills --since <14 days ago>` for Unused and `transcripts prompts --since <30 days ago>` for Repeated, with `--all` in the kit as there.
 - **Unused**: a judged skill invoked neither by the owner nor by the agent in the last 14 days.
 - **Repeated**: one kind of request the owner typed out 3 or more times in the last 30 days that no skill covers (look in `~/.claude/skills`, the plugins' under `~/.claude/plugins/cache/*/*/*/skills/`, and this repo's `.claude/skills`). Outside the kit, only requests made in this repo's sessions.
 - Every item carries its counts: invocations per judged skill, owner's and agent's apart, with the date of the last; occurrences per request, with their dates. The owner judges by the numbers; the thresholds only pick what to show.
@@ -75,7 +76,7 @@ Write two files in the directory.
 - **處置**: filled as `~/.claude/kit/skills/triage.md` **處置** says: section 7's items, one line each.
 - **沒看到的地方**: other devices, features with no Run record, the shared files Likely left out, anything a script could not parse.
 
-`metrics.json` (a feature is reworked when it has a Named signal; `rework_rate` is reworked over features, 0 with none; `totals.likely` is the Likely entries, slugs, summed over features):
+`metrics.json` (a feature is reworked when it has a Named signal; `rework_rate` is reworked over features, 0 with none; `totals.likely` is the Likely entries, slugs and `(no prefix)`, summed over features):
 
 ```json
 {
