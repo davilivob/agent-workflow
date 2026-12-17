@@ -4,7 +4,7 @@ description: Start a Batch run, which works through every spec this repo has rea
 disable-model-invocation: true
 ---
 
-A **Batch run** (`~/.claude/kit/CONTEXT.md`) works through this repo's specs in one conducting session. It asks once, in section 2, and nothing more until the end. Read `docs/agents/workflow.md`, `docs/agents/project.md` and `~/.claude/kit/skills/unattended-run.md` first: from section 2's answer on, the run follows that file's **Unattended** and **End**. After a compaction (this conversation opens with a summary of itself), do `unattended-run.md` **After a compaction** before anything else. Set the Session title's Phase to `batch`.
+A **Batch run** (`~/.claude/kit/CONTEXT.md`) works through this repo's specs in one conducting session. It asks once, in section 2, and nothing more until the end. Read `docs/agents/workflow.md`, `docs/agents/project.md` and `~/.claude/kit/skills/unattended-run.md` first: from section 2's answer on, the run follows that file's **Unattended** and **End**. After each compaction (this conversation now opens with a summary of itself), do `unattended-run.md` **After a compaction** once, before anything else. Set the Session title's Phase to `batch`.
 
 ## 1. List
 
@@ -39,7 +39,7 @@ Write the list first: the order, in its two groups, Together and Alone, each Alo
 
 The owner's answer, the start option as picked, is the sentence `workflow.md` **Say where the authorization came from** quotes. If the owner picks stop, change nothing.
 
-On start, write the order to `.scratch/batch-run` in `main`'s checkout, one slug per line. Never commit it. It is the run's Claim: another session's `/next` lists those slugs as In progress instead of offering them. Rewrite it whenever the order changes in section 3. Beside it, never committed either, start the run's **Notes** (`unattended-run.md`), `.scratch/batch-run-notes`: the start option, the push choice, any regrouping and any slug taken over, in the owner's words, and `main`'s `HEAD` before the run.
+On start, write the order to `.scratch/batch-run` in `main`'s checkout, one slug per line. Never commit it. It is the run's Claim: another session's `/next` lists those slugs as In progress instead of offering them. Rewrite it whenever the order changes in section 3. Beside it, never committed either, write the run's **Notes** (`unattended-run.md`), `.scratch/batch-run-notes`, over any a crashed run left there: the start option, the push choice, any regrouping and any slug taken over, in the owner's words, and `main`'s `HEAD` before the run.
 
 From here on the run is Unattended. `Push: auto`'s push after each commit does not apply; section 4 pushes once.
 
@@ -68,7 +68,7 @@ A spec that joins goes after the current order; several joining in one lookup ar
 
 A spec already in the run is never edited by a Join check, and carries on and merges regardless of any conflict with a candidate: the owner confirmed it, not the candidate.
 
-A spec that depends on a failed, skipped or `manual` one is skipped, with that reason. Rely on git, not on memory: `.scratch/batch-run` is a Claim, not a state file, and a re-run or a compaction reads the same branches and specs; the notes hold only what git does not show, such as a skipped spec's reason, a candidate that stayed out or an owner's 「不要加」. After a compaction, judge the groups again from the specs, keeping any regrouping in the notes.
+A spec that depends on a failed, skipped or `manual` one is skipped, with that reason. Rely on git, not on memory: `.scratch/batch-run` is a Claim, not a state file, and a re-run or a compaction reads the same branches and specs; the notes hold only what git does not show, such as a skipped spec's reason, a candidate that stayed out or an owner's 「不要加」, and, the moment it happens and before acting on it, anything that ends new starts: an Owner stop in the owner's words, `main` broken, a failed `slugs`. After a compaction, judge the groups again from the specs, keeping any regrouping in the notes.
 
 Subagents run in the background; you are woken as each finishes and take only its summary. Every git operation that lands on `main`, and opening each worktree and branch, is yours, one at a time, so that no two writers race on `main` or git's locks.
 
@@ -94,11 +94,13 @@ Done when: the lookup after the last spec found no candidate left to check (or a
 
 ## 4. Finish
 
-Delete `.scratch/batch-run` first, reading its slugs for the Run record before you do (`.scratch/batch-run-notes` stays until the final message is ready, then goes too): the run takes no more specs, and a failed spec's branch is its own Claim. Every way out of section 3 comes through here, `main` broken included.
+Delete `.scratch/batch-run` first, reading its slugs for the Run record before you do: the run takes no more specs, and a failed spec's branch is its own Claim. Every way out of section 3 comes through here, `main` broken included.
 
 **Run record** (`~/.claude/kit/CONTEXT.md`), next, before the notification and the push: in `main`'s checkout run `run-record --route batch`, with `--slug <slug>` for every spec the order held, those section 3 added included, `--result <slug>=<merged | manual | awaiting | failed: <reason> | skipped: <reason> | stopped: owner | Left for the next run>` (`stopped: owner` for the spec that yielded to an Owner stop) for each, `--group <slug>=<together|alone>` for each (none with `Worktree: no`), `--fixed <slug>` for each whose execution corrected a fact in the spec, and `--push "<what section 2 chose and what this run will push, or why it will not>"`. Commit the file it names on `main` as `[batch-run] run record: <n> specs`, so the push carries it. It fails (no transcript found): no record, never one by hand; the final message says so.
 
 The notification, as **End** says, right before the push or at the end when nothing will be pushed: how many merged, how many failed, whether it pushes, and, after an Owner stop, that it was one and the slug that yielded. Send another only if the push or a Deploy check fails.
+
+**Notes**: read `.scratch/batch-run-notes` a last time for the final message and delete it, so the push finds `main`'s checkout clean.
 
 **Push** as chosen in section 2, once, in `main`'s checkout, under the Push policy, the Rebase rule, the Guard and **End** (Deploy paths, `Push: owner`):
 

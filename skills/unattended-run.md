@@ -6,9 +6,9 @@ The rules `/drain`, `/soak-tune` and `/ux-probe` share: the owner agrees once, t
 
 Once the owner has agreed, no `AskUserQuestion` and no waiting on the owner: whatever would need the owner goes where the skill says (`/drain`: the final message; a probe: the report's 沒驗證到的地方 or its observations).
 
-**After a compaction**: Claude Code compacts the conversation on its own when it grows long, and the run carries on; the Context size never ends it. The summary keeps neither the rules nor the owner's answers in full, so before the next step read again, in full: the skill's own `SKILL.md` (`~/.claude/kit/skills/<skill>/`), this file, `docs/agents/workflow.md` and `docs/agents/project.md`, and the run's notes (`/drain`: `.scratch/batch-run-notes`; a probe: `.scratch/<slug>/progress.md`). Where the summary and a file differ, the file wins.
+**After a compaction**: Claude Code compacts the conversation on its own when it grows long, and the run carries on. The summary keeps neither the rules nor the owner's answers in full, so once per compaction, before the next step, read again, in full: the skill's own `SKILL.md` (`~/.claude/kit/skills/<skill>/`), this file, `docs/agents/workflow.md` and `docs/agents/project.md`, and the run's notes (`/drain`: `.scratch/batch-run-notes`; a probe: `.scratch/<slug>/progress.md`). Where the summary and a file differ, the file wins.
 
-**Notes**: what only this conversation knows goes into the run's notes as it happens: the owner's answer that started the run, in their own words and with every choice it made; later, each result, reason or count the final message or the report needs and no file or commit shows.
+**Notes**: what only this conversation knows goes into the run's notes as it happens: first what was agreed, complete enough to run from alone (the owner's answer in their own words, with every choice it made; a probe: the whole plan as settled, budget included); then whatever changes what the run may still do, written before acting on it; then each result, reason or count the final message or the report needs and no file or commit shows.
 
 **Network break**: a subagent that ends with an error from the API or the network instead of its own report (`API Error: Can't reach the API server`, `ENOTFOUND`, `server_error` and the like; not its own context spent, a tool error inside its work, or its own report that it cannot go on) has not failed. Being woken by it means the API answers again, so resume that same subagent at once, without first looking at its branch or worktree: send it (`SendMessage`) that it stopped on <the error>, and to carry on from where it stopped and hand back as its brief says. It keeps its transcript, so nothing is lost. At most twice per subagent; a third break is a failure, as the skill says. Each subagent resumed gets one line (`/drain`: the final message; a probe: the report's 設定與範圍): its slug and step, or its task, and how many times.
 
@@ -52,7 +52,7 @@ What `/soak-tune` and `/ux-probe` share; their result is a **Probe report** (`~/
 
 A run that could not start keeps the five sections: the failure and its output under 觀察, 建議 saying what would let it start (so its 處置 is `待處置` if it lists any).
 
-Commit the report and what the skill adds beside it as `workflow.md` **Commits** says, message `[<slug>] report: ...`. Raw data goes with it when it totals 1 MB or less; otherwise leave it uncommitted and give its location and size in the report.
+Commit the report, `progress.md` and what the skill adds beside them as `workflow.md` **Commits** says, message `[<slug>] report: ...`. Raw data goes with it when it totals 1 MB or less; otherwise leave it uncommitted and give its location and size in the report.
 
 **Disposition**: only for a report whose 處置 is `待處置`. It is done when the owner picks the report from `/next` (**Awaiting disposition**), in that session, never by the run that wrote it, as `~/.claude/kit/skills/triage.md` **Disposition** says; this section adds only what is the probe's own:
 

@@ -4,7 +4,7 @@ description: Tune a running project's parameters, or find its ceilings, under lo
 disable-model-invocation: true
 ---
 
-`/soak-tune` runs a project with different parameter values (pool sizes, timeouts, batch sizes, cache sizes, worker counts) under load or over a long soak, and ends in a **Probe report**: observations with their evidence and ranked recommendations, never a decision. Read `~/.claude/kit/skills/unattended-run.md` first and follow its **Unattended**, **End** and **Probe** sections; this file adds only what is the soak's own. After a compaction (this conversation opens with a summary of itself), do `unattended-run.md` **After a compaction** before anything else. What runs for hours is a background process, never a session.
+`/soak-tune` runs a project with different parameter values (pool sizes, timeouts, batch sizes, cache sizes, worker counts) under load or over a long soak, and ends in a **Probe report**: observations with their evidence and ranked recommendations, never a decision. Read `~/.claude/kit/skills/unattended-run.md` first and follow its **Unattended**, **End** and **Probe** sections; this file adds only what is the soak's own. After each compaction (this conversation now opens with a summary of itself), do `unattended-run.md` **After a compaction** once, before anything else. What runs for hours is a background process, never a session.
 
 **Environment**: locally, this machine, or a device reached from it (adb, USB, the LAN) that the owner names in Agree. Agree also settles which writes are allowed on that device (installing this run's build, changing load parameters, restarting the app); a factory reset, wiping data, or a device real users rely on, never. Measurements are always started from this machine.
 
