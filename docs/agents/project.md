@@ -42,7 +42,7 @@ Production in this repo — these commands belong to the owner:
 
 ## Sync
 
-Push: ask
+Push: auto
 Pull: ff
 
 ## Rules and lessons
