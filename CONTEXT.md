@@ -112,7 +112,7 @@ A local repo differing from its remote: behind, ahead, uncommitted changes, or a
 _Avoid_: out of sync, unsynced
 
 **Push policy**:
-What a repo declares about agent pushes, one value for every device: `owner` (every push is the owner's), `ask` (the default: the Guard asks at every push) or `auto` (a push of `main` goes out right after its commit, without the Guard asking). Force, delete, tag, mirror and refspec pushes are the owner's under all three.
+What a repo declares about agent pushes, one value for every device: `owner` (every push is the owner's), `ask` (the default: the Guard asks at every push) or `auto` (a push of `main` goes out right after its commit, without the Guard asking). Force, delete, tag, mirror and refspec pushes are the owner's under all three, except `HEAD:main` from `main` under `auto`.
 _Avoid_: push mode, auto-push
 
 **Pull policy**:

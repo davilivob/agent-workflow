@@ -93,10 +93,27 @@ expect(bash(auto, 'git push && git push origin feature'), 'ask', 'auto: the stri
 expect(bash(main, `cd ${auto} && git push`), 'none', 'auto: cd into the auto repo from another');
 expect(bash(auto, `cd ${main} && git push`), 'ask', 'auto: cd out of the auto repo');
 expect(bash(main, `git -C ${auto} push`), 'none', 'auto: git -C the auto repo');
+for (const r of ['HEAD', 'HEAD:main']) expect(bash(auto, `git push origin ${r}`), 'none', `auto: push origin ${r} from main`);
+expect(bash(auto, 'git push origin HEAD:other'), 'deny', 'auto: HEAD to another branch');
+expect(bash(auto, 'git push --force origin HEAD:main'), 'deny', 'auto: force push of HEAD:main');
+expect(bash(auto, 'git push origin +HEAD:main'), 'deny', 'auto: + refspec of HEAD:main');
+expect(bash(auto, 'git switch side && git push origin HEAD'), 'ask', 'auto: HEAD after a switch');
+expect(bash(auto, 'git checkout side && git push origin HEAD:main'), 'deny', 'auto: HEAD:main after a checkout');
+// ~ and $HOME are read as the shell expands them, for pushes.
+const inHome = (command, cwd = main) => guard({ tool_name: 'Bash', tool_input: { command }, cwd }, { HOME: T, USERPROFILE: T });
+for (const p of ['~/auto', '"$HOME/auto"', '${HOME}/auto']) {
+  expect(inHome(`git -C ${p} push`), 'none', `auto: git -C ${p}`);
+  expect(inHome(`cd ${p} && git push`), 'none', `auto: cd ${p}`);
+  expect(inHome(`git -C ${p} push --force`), 'deny', `auto: force push, git -C ${p}`);
+}
+expect(inHome('git -C ~/main push', auto), 'ask', 'ask repo by ~ from the auto repo');
+expect(inHome('cd ~/main && git commit -m x', auto), 'none', 'the commit check does not follow ~');
 const autoWt = path.join(T, 'auto-wt');
 sh(auto, 'worktree', 'add', '-q', autoWt, '-b', 'side');
 expect(bash(autoWt, 'git push'), 'ask', 'auto: push from a branch other than main');
 expect(bash(autoWt, 'git push origin main'), 'ask', 'auto: main pushed from another branch');
+expect(bash(autoWt, 'git push origin HEAD'), 'ask', 'auto: HEAD from a branch other than main');
+expect(bash(autoWt, 'git push origin HEAD:main'), 'deny', 'auto: HEAD:main from a branch other than main');
 const owner = sync('owner', 'Push: owner');
 expect(bash(owner, 'git push'), 'deny', 'owner: push');
 assert.match(hook({ tool_name: 'Bash', tool_input: { command: 'git push' }, cwd: owner }).permissionDecisionReason, /hand the command over/, 'owner: the denial hands the command over');

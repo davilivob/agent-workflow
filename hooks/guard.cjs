@@ -46,7 +46,7 @@ const PUSH_OWNER_LONG = new Set(['--force', '--force-with-lease', '--force-if-in
 const PUSH_VALUE_LONG = new Set(['--push-option', '--repo', '--receive-pack', '--exec']);
 
 // Reads a push's arguments: owner is true when it is more than a plain fast-forward to its upstream (an owner-only
-// flag, or a refspec with + or :); refspecs are its positionals after the repository.
+// flag, or a refspec with + or :, `HEAD:main` aside, which checkPush judges); refspecs are its positionals after the repository.
 // ponytail: a bare tag name as refspec (`git push origin v1`), an abbreviated option (`--forc`) or a
 // `-c remote.<r>.mirror=true` looks plain here; the ask still catches it.
 function pushShape(args) {
@@ -69,7 +69,7 @@ function pushShape(args) {
     positionals.push(a);
   }
   const refspecs = positionals.slice(1); // the first positional is the repository
-  return { owner: refspecs.some((r) => /^\+|:/.test(r)), refspecs };
+  return { owner: refspecs.some((r) => r !== 'HEAD:main' && /^\+|:/.test(r)), refspecs };
 }
 
 // The repo's Push policy, from project.md at its toplevel. Anything unreadable or unknown, or no reader, is `ask`.
@@ -78,17 +78,20 @@ function pushPolicy(cwd, globals) {
   try { return project.policies(git(cwd, globals, ['rev-parse', '--show-toplevel'])[0]).push; } catch { return 'ask'; }
 }
 
-// One push's verdict: deny, ask, or null to let it through (`Push: auto`, a plain push of `main` from `main`).
+// One push's verdict: deny, ask, or null to let it through (`Push: auto`, a push of `main` from `main`, also written
+// `HEAD` or `HEAD:main`). moved: the command switches branch first, so HEAD may not be today's when the push runs.
 // ponytail: under auto the remote is not checked (`git push <other remote> main` passes), nor push.default=matching,
 // which makes a bare `git push` push every same-named branch; check the remote against @{u} if that is ever seen.
-function checkPush(args, cwd, globals) {
+function checkPush(args, cwd, globals, moved) {
   const shape = pushShape(args);
   if (shape.owner) return ['deny', PUSH_OWNER];
   const policy = pushPolicy(cwd, globals);
   if (policy === 'owner') return ['deny', PUSH_REPO_OWNER];
-  if (policy === 'auto' && shape.refspecs.every((r) => r === 'main') && shape.refspecs.length <= 1) {
+  const plain = moved ? ['main'] : ['main', 'HEAD', 'HEAD:main'];
+  if (policy === 'auto' && shape.refspecs.every((r) => plain.includes(r)) && shape.refspecs.length <= 1) {
     try { if (git(cwd, globals, ['branch', '--show-current'])[0] === 'main') return null; } catch {}
   }
+  if (shape.refspecs.includes('HEAD:main')) return ['deny', PUSH_OWNER];
   return ['ask', project ? PUSH : PUSH_UNKNOWN];
 }
 
@@ -240,15 +243,25 @@ function pathlessOk(cwd, globals) {
   return heads.slice(0, 3).some((h) => fs.existsSync(h));
 }
 
+// A leading ~, $HOME or ${HOME}, as the shell expands it.
+const expandHome = (p) => p.replace(/^(~|\$HOME|\$\{HOME\})(?=\/|$)/, () => os.homedir());
+
 function checkBash(command, cwd) {
   let dir = cwd;
+  let pushDir = cwd; // dir with ~ expanded; for pushes only, so the commit check denies nothing it let through before
+  let moved = false;
   let ask = null;
   for (const seg of segments(command)) {
-    if (seg[0] === 'cd' && seg.length === 2) { dir = path.resolve(dir, seg[1]); continue; }
+    if (seg[0] === 'cd' && seg.length === 2) {
+      dir = path.resolve(dir, seg[1]);
+      pushDir = path.resolve(pushDir, expandHome(seg[1]));
+      continue;
+    }
     const call = gitCall(seg);
     if (!call) continue;
+    if (call.sub === 'checkout' || call.sub === 'switch') moved = true;
     if (call.sub === 'push') { // the strictest push in the command wins
-      const v = checkPush(call.args, dir, call.globals);
+      const v = checkPush(call.args, pushDir, call.globals.map(expandHome), moved);
       if (v?.[0] === 'deny') return v;
       ask ||= v;
       continue;
