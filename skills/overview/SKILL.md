@@ -33,15 +33,12 @@ Done when: every pick has one repo, one item and a place to run.
 
 A `sync-workflow` whose target the Guard keeps this session from editing (the Knowledge base, from the kit) runs in a session in that repo too, never through Bash here.
 
-After a `next` report, an item the owner wants started is theirs to open: name the repo to open a session in.
+After a `next` report, an item the owner wants started is a Dispatch: `~/.claude/kit/skills/dispatch.md`, **Where the work runs**.
 
-**A session in that repo**: `start_session` (deferred: load it with ToolSearch `select:mcp__ccd_session__start_session`) with `initiation: "user_asked"`, `cwd` the repo's absolute path, `context: "fresh"`, and `use_worktree: false` written out, because an audit runs in the main checkout and a Lead session in a worktree would otherwise give it one. Its brief says, in this order:
+**A session in that repo**: read `~/.claude/kit/skills/dispatch.md` and dispatch it as it says; `use_worktree: false` matters here, because an audit runs in the main checkout. The Brief's Task says, in this order:
 
-1. The owner's sentence, quoted, with its date: it is the authorization.
-2. First handle this repo's Drift report as `global.md` says. Then look at whether the item is still due: another device may have done it. No longer due: report that and stop.
-3. Call the skill with the Skill tool, by name; both audits: `rule-audit`, then `outcome-audit` once the first has finished. A slash command written in a brief is plain text and starts nothing.
-4. Ask the owner in that session, with `AskUserQuestion`, whatever the skill asks.
-5. End with what was done, the commits and the push.
+1. First handle this repo's Drift report as `global.md` says. Then look at whether the item is still due: another device may have done it. No longer due: report that and stop.
+2. Call the skill with the Skill tool, by name; both audits: `rule-audit`, then `outcome-audit` once the first has finished.
 
 No `start_session`, a start refused, or a session waiting for the owner to trust its folder: tell the owner which repo to open and which command to type (`/rule-audit`).
 

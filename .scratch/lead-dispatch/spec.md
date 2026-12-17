@@ -132,6 +132,7 @@ Done when: <...>
 - 只認兩種紀錄：`origin.kind` 是 `human` 的訊息（斜線指令連同參數也算），與 `AskUserQuestion` 的答案。
 
 **一併修好 Owner message 的 reader**：現在 `run-record --prompts` 與 `transcripts prompts` 會把 Brief 當成 Owner 的話，又漏掉前面被 app 加了 `<system-reminder>` 的真話。改成：去掉 `<system-reminder>` 段落再判斷；`Background (from the session …` 與 `Task (from the session …` 開頭、又沒有標 `human` 的，不是 Owner message。`claude -p` 的訊息沒有這個標記，照舊算。
+- 實作時更正的事實：Owner 在 agent 執行中途送出的話不是 user 紀錄，而是 `queued_command` 附件，同樣標 `human`，這台裝置有 479 筆，原本全部漏掉，現在一併算。app 另外加的 `<artifact-view-context>`、`<launch-selected-element>` 與貼上的 `<pasted_content>` 也先去掉再判斷：都不是 Owner 自己打的字。
 
 ### 提問（Owner）
 

@@ -5,11 +5,11 @@ The owner's agent workflow: the rules, templates and skills every project and de
 ## Language
 
 **Owner**:
-The one person who decides designs, reviews specs, and alone runs production writes and SSH — and `git push` where the project's Push policy is `owner`. Elsewhere an agent may push; under `ask` every push waits for the owner's consent at the Guard's prompt.
+The one person who decides designs, corrects specs, and alone runs production writes and SSH — and `git push` where the project's Push policy is `owner`. Elsewhere an agent may push; under `ask` every push waits for the owner's consent at the Guard's prompt.
 _Avoid_: user, maintainer
 
 **Owner message**:
-What the owner said in a session: a typed message, an answer to a question the agent asked, a slash command, or a button that sends a message for them (`Try again`). What the system puts into the conversation (a task notification, another session's report, a hook's output, the `[Request interrupted by user]` line) is not one.
+What the owner said in a session: a typed message, an answer to a question the agent asked, a slash command, or a button that sends a message for them (`Try again`). What the system puts into the conversation (a task notification, another session's Brief or report, a hook's output, the `[Request interrupted by user]` line) is not one.
 _Avoid_: prompt, user message
 
 **Template**:
@@ -140,12 +140,24 @@ A repo the owner starts work from, for work that may land in any repo: the Knowl
 _Avoid_: hub, dispatcher, conductor, control repo
 
 **Lead session**:
-A session opened in a Lead repo, its worktrees included. It opens with the Overview's summary, and may start `sync-workflow`, `rule-audit`, `outcome-audit` and `next` for another repo once the owner has picked that item from the Overview.
+A session opened in a Lead repo, its worktrees included. It opens with the Overview's summary, and may start `sync-workflow`, `rule-audit`, `outcome-audit` and `next` for another repo once the owner has picked that item from the Overview; other work the owner asks for it does itself or Dispatches.
 _Avoid_: main session, orchestrator, parent session
 
 **Overview**:
 Every repo under this device's Drift roots, Retired ones only counted, with what is due or waiting in each: an old `workflow.md`, audits due, specs and Claims by their Continue group, open Issues. Read live each time from local state and each repo's Channel, without a fetch, and never stored; what cannot be read is Unknown. A report, never leave to start anything: that takes the owner's pick. The `overview` command prints it; a Lead session opens with its summary.
 _Avoid_: dashboard, roundup, status board
+
+**Dispatch**:
+Opening a session in a target repo to do work the owner asked for, with a Brief. The dispatching session, usually a Lead session, hears back through the session's report and checks it against git before telling the owner. Needs the owner's words first; a Dispatch never creates consent.
+_Avoid_: delegate (that is a subagent's), hand off, Issue (that waits for a Triage)
+
+**Brief**:
+The message a dispatched session starts from: the task, its limits, what done looks like, and an Authorization part quoting the owner. Written by an agent, so never itself the owner's consent: the dispatched session checks the quote before its first change.
+_Avoid_: prompt, handoff document, spec
+
+**Dispatched session**:
+A session another session opened with a Brief. It asks the owner in its own conversation, and ends with a report whose first line says done, waiting, stopped or failed.
+_Avoid_: child session, worker, subagent (that runs inside a session)
 
 **Note**:
 One piece of knowledge that is useful outside the repo where it was learned, written into the Knowledge base's inbox and committed there.
