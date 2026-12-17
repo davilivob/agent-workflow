@@ -115,7 +115,7 @@ assert.deepStrictEqual(fs.readdirSync(WORK).map((d) => [d, out(path.join(WORK, d
 assert.deepStrictEqual(row(t, 'rule'), ['未採用', 'rule', '─', '0']);
 assert.deepStrictEqual(row(t, 'outcome'), ['未採用', 'outcome', '─', '0']);
 assert.deepStrictEqual(row(t, 'both'), ['未採用', 'rule、outcome', '─', '0']);
-assert.deepStrictEqual(row(t, 'every'), ['未採用', '─', '1 進行中、1 待寫 plan、2 可開工、1 卡住、1 等指定作業系統驗證、1 狀態不明、1 待處置、1 待審 spec', '3']);
+assert.deepStrictEqual(row(t, 'every'), ['未採用', '─', '1 進行中、1 待寫 plan、2 可開工、1 卡住、1 等指定作業系統驗證、1 狀態不明、1 待處置、1 寫作中 spec', '3']);
 assert.deepStrictEqual(row(t, 'no-gh'), ['未採用', '─', '1 狀態不明', '?'], 'only the Channel failed');
 assert.deepStrictEqual(row(t, 'master'), ['未採用', '?', '?', '?'], 'no main: the Outcome audit, specs and Issues cannot be told');
 assert.ok(t.includes('- no-gh 的 Issue：gh issue list failed (exit 4)：please run: gh auth login\n'), t);
@@ -146,7 +146,7 @@ fs.writeFileSync(dot('knowledge_base.conf'), `repo=${kb}\n`); // no inbox=: the 
 const wt = (dir) => { const w = path.join(dir, '.claude', 'worktrees', 'w'); sh(dir, 'worktree', 'add', '-q', '--detach', w); return w; };
 roots(WORK, ROOT);
 const SUMMARY = '維護：4 項 audit 到期（3 個 repo）、1 個 repo 的 workflow.md 過舊、3 個 repo 無法確認\n'
-  + '工作：1 項進行中、1 項待寫 plan、2 項可開工、1 項卡住、1 項等指定作業系統驗證、2 項狀態不明、1 項待處置、1 項待審 spec、3 個 Issue、2 個 repo 無法確認';
+  + '工作：1 項進行中、1 項待寫 plan、2 項可開工、1 項卡住、1 項等指定作業系統驗證、2 項狀態不明、1 項待處置、1 項寫作中 spec、3 個 Issue、2 個 repo 無法確認';
 for (const d of [kit, kb, wt(kb), wt(kit)]) assert.strictEqual(lead(d), SUMMARY, d);
 assert.strictEqual(lead(every), null, 'any other repo: no summary');
 roots(path.join(T, 'twin'), path.join(T, 'gone'));

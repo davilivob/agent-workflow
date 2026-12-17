@@ -14,7 +14,7 @@ const NONE = '─';
 // What `slugs` groups each entry under, in the order shown; then the two lists it keeps apart.
 const WORK = { 'In progress': '進行中', 'Needs a plan': '待寫 plan', Ready: '可開工', Blocked: '卡住', 'Awaiting OS-bound verification': '等指定作業系統驗證', 'Status unclear': '狀態不明' };
 const DISPOSITION = '待處置';
-const DRAFTS = '待審 spec';
+const DRAFTS = '寫作中 spec'; // not committed yet: still being written, not waiting for the owner
 
 // A CLI's error as one line: its first two lines, since the second often holds the cause.
 const oneLine = (text) => text.replace(/^Unknown: /, '').split('\n').map((l) => l.trim()).filter(Boolean).slice(0, 2).join('：');
