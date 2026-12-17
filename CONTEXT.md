@@ -40,7 +40,7 @@ Looking, before reporting as done a change the owner will see, hear or open, at 
 _Avoid_: visual check, smoke test, verification (that is the repo's verification command)
 
 **Claim**:
-The visible trace that a session is working on a slug: an uncommitted `plan.md` while a plan is being written, a worktree or branch named after the slug while it is executed, a line of the uncommitted `.scratch/batch-run` while a Batch run has it queued, a `.scratch/<slug>/` in the main checkout with no committed `report.md` while a probe runs or waits to be resumed, or an Outcome audit or an `/arch-audit` runs. The `slugs` command decides it.
+The visible trace that a session is working on a slug: an uncommitted `plan.md` while a plan is being written, a worktree or branch named after the slug while it is executed, a line of the uncommitted `.scratch/batch-run` while a Batch run has it queued, a `.scratch/<slug>/` in the main checkout with no committed `report.md` while a probe runs or waits to be resumed, or an Outcome audit or an `/arch-audit` runs. One worktree is one Claim, even when its directory and its branch have different names. The `slugs` command decides it.
 _Avoid_: lock, reservation
 
 **Route**:
