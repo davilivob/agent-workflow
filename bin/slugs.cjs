@@ -107,12 +107,13 @@ async function load(ownBatch) {
   const claims = new Map();
   const claim = (slug, kind, at) => { if (!claims.has(slug)) claims.set(slug, { kind, lastMoved: iso(at) }); };
   for (const [b, at] of branches) if (b !== 'main') claim(b, 'executing', at);
-  const renamed = []; // worktrees whose directory and branch have different names
+  const renamed = []; // [directory, branch] of each worktree whose two names differ, unless a branch of the directory's name exists: that one is other work
   for (const w of git(root, 'worktree', 'list', '--porcelain').split(/\n\n+/)) {
     const slug = /^worktree .*\/\.claude\/worktrees\/([^/\n]+)$/m.exec(w)?.[1];
     const branch = /^branch refs\/heads\/(.*)$/m.exec(w)?.[1];
-    if (slug && branches.has(branch)) claim(slug, 'executing', branches.get(branch));
-    if (slug && branches.has(branch) && !branches.has(slug)) renamed.push([slug, branch]); // a branch of the directory's name is other work
+    if (!slug || !branches.has(branch)) continue;
+    claim(slug, 'executing', branches.get(branch));
+    if (!branches.has(slug)) renamed.push([slug, branch]);
   }
   const scratch = path.join(root, '.scratch');
   const dirs = ifThere(() => fs.readdirSync(scratch, { withFileTypes: true }), []).filter((e) => e.isDirectory()).map((e) => e.name);

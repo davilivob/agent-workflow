@@ -120,7 +120,7 @@ sh(n, 'branch', 'taken'); // another branch's work, so the directory of that nam
 const N = ok(n);
 assert.deepStrictEqual(Object.keys(kinds(N)), ['both-branch', 'both-dir', 'branch-draft', 'branch-spec', 'dir-spec', 'elsewhere', 'plain', 'taken']);
 assert.strictEqual(of(N, 'on-hidden').group, 'Blocked', 'an After: naming the unlisted name still waits');
-for (const s of ['claude/plain', 'random-1']) assert.strictEqual(ok(n, s).claim.kind, 'executing', s);
+for (const s of ['claude/plain', 'random-1']) { const o = ok(n, s); assert.deepStrictEqual([o.claim.kind, o.onMain.result], ['executing', 'waiting'], s); }
 
 // --own-batch: the run's own queue is no Claim; every other Claim stays.
 const own = ok(c, '--own-batch');
