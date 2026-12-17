@@ -70,8 +70,11 @@ function target(repo) {
 }
 
 // Runs a CLI and returns its stdout; anything but exit 0 is Unknown, with the CLI's own error output.
+// A read that hangs is killed here: nothing above can do it, since killing `slugs` or a hook leaves its gh or tea running. A write is left alone: one killed midway may already be posted, and a retry would post it twice.
+const READ_TIMEOUT = 20000;
 function run(cmd, args) {
-  const r = spawnSync(cmd, args, { encoding: 'utf8' });
+  const r = spawnSync(cmd, args, { encoding: 'utf8', timeout: ['list', 'state', 'check'].includes(process.argv[2]) ? READ_TIMEOUT : 0 });
+  if (r.error?.code === 'ETIMEDOUT') throw new Unknown(`${cmd} did not answer within ${READ_TIMEOUT / 1000}s`);
   if (r.error) throw new Unknown(r.error.code === 'ENOENT' ? `${cmd} is not installed` : `${cmd} did not run: ${r.error.message}`);
   if (r.status !== 0) throw new Unknown(`${cmd} ${args[0]} ${args[1]} failed (exit ${r.status})\n${(r.stderr || r.stdout).trim()}`);
   return r.stdout;

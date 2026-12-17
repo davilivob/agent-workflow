@@ -161,11 +161,16 @@ assert.match(lead(kb), /^Overview：無法確認，沒有 ~\/\.claude\/drift-roo
 assert.ok(box.lastOwner.startsWith(`Drift 檢查：${kb}\n- 有未 commit 的變更\n`), box.lastOwner);
 
 // One repo still not read at the deadline is Unknown; the others and the Drift report are there.
-fs.writeFileSync(path.join(BIN, 'gh'), `#!/bin/sh\ncase "$*" in *me/every*) sleep 20;; esac\necho '[]'\n`, { mode: 0o755 });
+fs.writeFileSync(path.join(BIN, 'gh'), `#!/bin/sh\ncase "$*" in *me/every*) echo $$ >> '${path.join(T, 'hung')}'; exec sleep 60;; esac\necho '[]'\n`, { mode: 0o755 });
 roots(WORK);
 const start = Date.now();
 assert.strictEqual(lead(kb), '維護：4 項 audit 到期（3 個 repo）、2 個 repo 無法確認\n工作：1 項狀態不明、2 個 repo 無法確認');
 assert.ok(Date.now() - start < 20000, 'stopped at its deadline');
+const alive = (pid) => { try { process.kill(pid, 0); return true; } catch { return false; } };
+const hung = fs.readFileSync(path.join(T, 'hung'), 'utf8').trim().split('\n').map(Number);
+assert.ok(hung.some(alive), 'the hung gh outlives the hook');
+while (hung.some(alive) && Date.now() - start < 30000) execFileSync('sleep', ['0.5']);
+assert.ok(!hung.some(alive), 'and channel ends it');
 assert.ok(box.lastOwner.startsWith(`Drift 檢查：${kb}\n- 有未 commit 的變更\n`), box.lastOwner);
 
 // Without knowledge_base.conf the kit alone is a Lead repo.

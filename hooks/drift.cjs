@@ -33,7 +33,7 @@ if (process.argv[2] === '--session') { // a check that broke or ran out of time 
   const opening = overview.brief(input).then((b) => { lead = b; }, (e) => { lead = { text: `Overview：無法確認，${e.message}` }; });
   check.session(input, audit.notes).catch((e) => check.unknown(`the check itself failed (${e.message})`))
     .then(async (text) => { await opening; emit(text); })
-    .finally(() => process.exit(0)); // emit wrote synchronously; a timed-out Rule audit's git calls must not outlive it
+    .finally(() => process.exit(0)); // emit wrote synchronously; a check that ran out of time must not hold the session
 } else if (process.argv[2] === '--prompt') {
   console.log(title.PROMPT + context.compactNote(hook()));
 } else if (process.argv[2] === '--tool') {
