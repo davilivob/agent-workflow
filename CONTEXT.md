@@ -133,7 +133,7 @@ _Avoid_: gotcha, landmine, known issue
 
 **Knowledge base**:
 The one repo where the owner gathers knowledge that is no repo's own, named per device in `~/.claude/knowledge_base.conf`; the kit never names it. A session elsewhere reads it when a problem is no repo's own, and writes into it only Notes, into its inbox; the Knowledge base's own sessions sort what arrives.
-_Avoid_: notebook, my-friend; a repo's own docs are `CONTEXT.md` or `project.md`, not its knowledge base
+_Avoid_: notebook; a repo's own docs are `CONTEXT.md` or `project.md`, not its knowledge base
 
 **Lead repo**:
 A repo the owner starts work from, for work that may land in any repo: the Knowledge base, for planning and giving orders, and the kit, for workflow upkeep across every repo. The default starting point, never the only one: a session can still be opened in any repo. It keeps no copy of another repo's state.
