@@ -17,7 +17,7 @@ In a Dispatched session, **Asking**, **Push** and **Report** below win over `glo
 | A spec picked from a `next` report, Ready or Needs a plan | a session in that repo, as **Start** says |
 | An Issue, or a report Awaiting disposition, picked from one | a session in that repo, which runs the Triage there |
 
-Working in the target repo yourself: first read its `CLAUDE.md`, `workflow.md` and `project.md`. Its rules then hold, not this repo's: branch, worktree, verification, commit prefix, push. What **List the decisions first** asks is asked in this session.
+Working in the target repo yourself: first read its `CLAUDE.md`, `workflow.md` and `project.md`. Its rules then hold, not this repo's: branch, worktree, verification, commit prefix, push. The kit can be worked in so from the Knowledge base; the other way, only Notes into its inbox. What **List the decisions first** asks is asked in this session.
 
 ## The Brief
 

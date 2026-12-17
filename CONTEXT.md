@@ -88,7 +88,7 @@ The CLI a repo's issues are read and written through: `gh` when its origin is on
 _Avoid_: forge, provider, backend
 
 **Proposal**:
-An Issue to the kit, brought back from another repo where it was tried first. A session outside the kit files a Proposal instead of editing the kit.
+An Issue to the kit, brought back from another repo where it was tried first. A session outside the kit files a Proposal instead of editing the kit; one in the Knowledge base may make a change too small for a spec itself.
 _Avoid_: feedback, suggestion, inbox
 
 **Disposition**:

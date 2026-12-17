@@ -33,7 +33,7 @@ const COMMIT =
   'An amend that only rewrites the message, or an `--allow-empty` commit, takes `--only`.';
 
 const KIT_EDIT =
-  'Guard: a session outside the kit does not edit the kit (workflow.md, Project lessons). ' +
+  'Guard: a session outside the kit does not edit the kit, except one in the Knowledge base (workflow.md, Project lessons). ' +
   'Do not retry; file a Proposal with /send-issue to the kit instead.';
 const KB_EDIT =
   'Guard: a session outside the Knowledge base writes into it only Notes, into its inbox (global.md). ' +
@@ -284,13 +284,14 @@ function real(p) {
 }
 const inside = (p, dir) => p === dir || p.startsWith(dir + path.sep);
 
-// Denies an edit to the kit from a session whose cwd is not in it (the main checkout or its worktrees).
+// Denies an edit to the kit from a session whose cwd is in neither Lead repo: the kit or the Knowledge base (checkout or worktrees).
 // ponytail: Edit/Write/NotebookEdit only, and cwd follows a `cd`; a Bash write to the kit passes. Add a Bash check if that is ever seen.
 function checkEdit(file, cwd) {
   if (!file) return null;
   const kit = real(path.join(os.homedir(), '.claude', 'kit'));
   const target = real(path.resolve(cwd, file));
-  if (inside(target, kit) && !inside(real(cwd), kit)) return ['deny', KIT_EDIT];
+  const kb = kbase?.knowledgeBase();
+  if (inside(target, kit) && !inside(real(cwd), kit) && !(kb && inside(real(cwd), real(kb.repo)))) return ['deny', KIT_EDIT];
   return checkKnowledgeBase(target, cwd);
 }
 

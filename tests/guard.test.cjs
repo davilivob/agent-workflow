@@ -164,14 +164,26 @@ expect(edit('Write', flow, path.join(kb, 'notes', 'n.md')), 'deny', 'Write outsi
 assert.match(hook(editInput('Write', flow, path.join(kb, 'a.txt')), homeEnv).permissionDecisionReason, /inbox/, 'the denial points to the inbox');
 expect(edit('Write', kb, path.join(kb, 'notes', 'n.md')), 'none', 'Write from the Knowledge base checkout');
 expect(edit('Write', kbWt, path.join(kb, 'notes', 'n.md')), 'none', 'Write from a Knowledge base worktree');
+for (const [cwd, what] of [[kb, 'checkout'], [kbWt, 'worktree']]) {
+  expect(edit('Edit', cwd, viaLink('global.md')), 'none', `Edit the kit from a Knowledge base ${what}`);
+  expect(edit('Write', cwd, path.join(kitWt, 'global.md')), 'none', `Write into a kit worktree from a Knowledge base ${what}`);
+}
+expect(edit('Edit', flow, viaLink('global.md')), 'deny', 'Edit the kit from a third repo, with a Knowledge base');
+expect(edit('Write', kit, path.join(kb, 'notes', 'n.md')), 'deny', 'the kit still writes only into the inbox');
 fs.mkdirSync(`${kb}-other`);
+expect(edit('Edit', `${kb}-other`, viaLink('global.md')), 'deny', 'Edit the kit from a path that only shares the prefix');
 expect(edit('Edit', flow, path.join(`${kb}-other`, 'a.txt')), 'none', 'a path that only shares the prefix');
 fs.writeFileSync(conf, `repo=${path.join(kb, 'a.txt')}\ninbox=inbox\n`);
 expect(edit('Write', flow, path.join(kb, 'notes', 'n.md')), 'none', 'conf whose repo= is no directory');
+expect(edit('Edit', kb, viaLink('global.md')), 'deny', 'Edit the kit, conf whose repo= is no directory');
 fs.writeFileSync(conf, `repo=${kb}\n`);
 expect(edit('Write', flow, path.join(kb, 'notes', 'n.md')), 'none', 'conf without inbox=');
+expect(edit('Edit', kb, viaLink('global.md')), 'none', 'Edit the kit from the Knowledge base, conf without inbox=');
+fs.writeFileSync(conf, 'inbox=inbox\n');
+expect(edit('Edit', kb, viaLink('global.md')), 'deny', 'Edit the kit, conf without repo=');
 fs.rmSync(conf);
 expect(edit('Write', flow, path.join(kb, 'notes', 'n.md')), 'none', 'no conf');
+expect(edit('Edit', kb, viaLink('global.md')), 'deny', 'Edit the kit, no conf');
 
 // Everything else, and whatever the Guard cannot read, passes.
 expect(bash(main, 'ls -la'), 'none', 'ls');
