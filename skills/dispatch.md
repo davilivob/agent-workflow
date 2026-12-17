@@ -104,6 +104,7 @@ In the dispatching session:
 - A notice that does not open with `結果：` is progress: each subagent's hand-back ends a turn. Do not relay it.
 - Before telling the owner, check the commits, the merge and the spec's `Status` with git and `slugs <slug>`.
 - Before answering how the work stands, look the sessions up with `list_sessions` `{"linked": true}`: a notice can fail to come.
+- Once a Report is `完成` or `失敗` and everything it leaves this session is done (the push, the Deploy check, the Production check, telling the owner), move that session to the top level with `detach_session` (deferred: ToolSearch `select:mcp__ccd_session_mgmt__detach_session`), so the sidebar files it under its own repo. Never on `等 Monke` or `停下`: a detached session sends no more turn-end notices, **Asking** and **Push** depend on them, and it cannot be nested again. Refused (the owner moved it, or it shares a worktree): leave it where it is.
 
 ## Start
 
