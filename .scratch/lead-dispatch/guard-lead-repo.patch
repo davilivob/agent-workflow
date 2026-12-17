@@ -1,0 +1,112 @@
+diff --git a/CONTEXT.md b/CONTEXT.md
+index 2a08922..450b635 100644
+--- a/CONTEXT.md
++++ b/CONTEXT.md
+@@ -88,7 +88,7 @@ The CLI a repo's issues are read and written through: `gh` when its origin is on
+ _Avoid_: forge, provider, backend
+ 
+ **Proposal**:
+-An Issue to the kit, brought back from another repo where it was tried first. A session outside the kit files a Proposal instead of editing the kit.
++An Issue to the kit, brought back from another repo where it was tried first. A session outside the kit files a Proposal instead of editing the kit; one in the Knowledge base may make a change too small for a spec itself.
+ _Avoid_: feedback, suggestion, inbox
+ 
+ **Disposition**:
+diff --git a/README.md b/README.md
+index c193f05..bc47fab 100644
+--- a/README.md
++++ b/README.md
+@@ -6,7 +6,7 @@ The owner's agent workflow, shared by every project and device:
+ - `skills/` — skills linked into `~/.claude/skills/` by `setup.sh`. A few are only aliases, short names to type, which read the full skill's `SKILL.md`: `/nxt` → `/next`, `/ts` → `/to-spec`, `/gwd` → `/grill-with-docs`, `/dr` → `/drain`, `/sr` → `/specs-review`, `/sw` → `/sync-workflow`, `/cr` → `/code-review`. The docs use the full names, except where an agent must call one: `gwd` and `ts` can be, the skills they alias cannot.
+ - `skills/dispatch.md` — the rules of a Dispatch (`CONTEXT.md`), not a skill: the Brief, how a Dispatched session looks up the owner's words, asks, pushes and reports, and how a finished spec is started. `global.md`, `workflow.md` and `/overview` point to it.
+ - `hooks/hook-list.json` — every hook `setup.sh` installs in `~/.claude/settings.json`, one entry each: its event, matcher, command and timeout, and the name `setup.sh` reports. The only place the hooks are listed.
+-- `hooks/guard.cjs` — the Guard: it backs the push, commit and brainstorming rules, keeps sessions outside the kit from editing it, and keeps sessions outside the Knowledge base to its inbox.
++- `hooks/guard.cjs` — the Guard: it backs the push, commit and brainstorming rules, keeps sessions outside the kit from editing it (one in the Knowledge base aside), and keeps sessions outside the Knowledge base to its inbox.
+ - `hooks/drift.cjs` — the Drift hook. It only dispatches, to one module per feature beside it: `drift-check.cjs` (Drift or Unknown in the session's repo and in the kit, and whether the repo's `workflow.md` is older than the kit's template), `audit-due.cjs` (the Rule audit and Outcome audit reminders), `overview.cjs` (the summary a Lead session opens with), `session-title.cjs`, `context-size.cjs` (the Compact proposal reminder) and `language-check.cjs`. Run with no arguments it is the `drift` command (`bin/`, put on PATH by hand): it fetches and reports every repo under the roots listed in `~/.claude/drift-roots`, except Retired repos: a `!<path>` line there retires that directory and every repo under it, which `drift` only counts. It also lists each repo whose `workflow.md` is older than the kit's template, counted apart from Drift, so you can see where `/sync-workflow` is due. Run `drift` before leaving a device.
+ - `bin/run-record` — the `run-record` command (`bin/`, on PATH with `drift`): it measures a session's time, tokens, models and efforts from its own transcript and writes a Run record (`CONTEXT.md`) under `docs/runs/`; `workflow.md`, `drain` and `specs-review` say when.
+ - `bin/transcripts` — the `transcripts` command (`bin/`, on PATH with `drift`): it lists this device's transcripts, the Owner messages (`CONTEXT.md`) in them and the skills called, for one repo or every project; `outcome-audit` reads transcripts through it alone. `transcripts said` looks up whether the owner said given words in a session, and what they answered; `skills/dispatch.md` says when.
+diff --git a/hooks/guard.cjs b/hooks/guard.cjs
+index f6b68a9..fbcca83 100644
+--- a/hooks/guard.cjs
++++ b/hooks/guard.cjs
+@@ -33,7 +33,7 @@ const COMMIT =
+   'An amend that only rewrites the message, or an `--allow-empty` commit, takes `--only`.';
+ 
+ const KIT_EDIT =
+-  'Guard: a session outside the kit does not edit the kit (workflow.md, Project lessons). ' +
++  'Guard: a session outside the kit does not edit the kit, except one in the Knowledge base (workflow.md, Project lessons). ' +
+   'Do not retry; file a Proposal with /send-issue to the kit instead.';
+ const KB_EDIT =
+   'Guard: a session outside the Knowledge base writes into it only Notes, into its inbox (global.md). ' +
+@@ -284,13 +284,14 @@ function real(p) {
+ }
+ const inside = (p, dir) => p === dir || p.startsWith(dir + path.sep);
+ 
+-// Denies an edit to the kit from a session whose cwd is not in it (the main checkout or its worktrees).
++// Denies an edit to the kit from a session whose cwd is in neither Lead repo: the kit or the Knowledge base (checkout or worktrees).
+ // ponytail: Edit/Write/NotebookEdit only, and cwd follows a `cd`; a Bash write to the kit passes. Add a Bash check if that is ever seen.
+ function checkEdit(file, cwd) {
+   if (!file) return null;
+   const kit = real(path.join(os.homedir(), '.claude', 'kit'));
+   const target = real(path.resolve(cwd, file));
+-  if (inside(target, kit) && !inside(real(cwd), kit)) return ['deny', KIT_EDIT];
++  const kb = kbase?.knowledgeBase();
++  if (inside(target, kit) && !inside(real(cwd), kit) && !(kb && inside(real(cwd), real(kb.repo)))) return ['deny', KIT_EDIT];
+   return checkKnowledgeBase(target, cwd);
+ }
+ 
+diff --git a/skills/dispatch.md b/skills/dispatch.md
+index 2a4cad4..b794d77 100644
+--- a/skills/dispatch.md
++++ b/skills/dispatch.md
+@@ -17,7 +17,7 @@ In a Dispatched session, **Asking**, **Push** and **Report** below win over `glo
+ | A spec picked from a `next` report, Ready or Needs a plan | a session in that repo, as **Start** says |
+ | An Issue, or a report Awaiting disposition, picked from one | a session in that repo, which runs the Triage there |
+ 
+-Working in the target repo yourself: first read its `CLAUDE.md`, `workflow.md` and `project.md`. Its rules then hold, not this repo's: branch, worktree, verification, commit prefix, push. What **List the decisions first** asks is asked in this session.
++Working in the target repo yourself: first read its `CLAUDE.md`, `workflow.md` and `project.md`. Its rules then hold, not this repo's: branch, worktree, verification, commit prefix, push. The kit can be worked in so from the Knowledge base; the other way, only Notes into its inbox. What **List the decisions first** asks is asked in this session.
+ 
+ ## The Brief
+ 
+diff --git a/templates/workflow.md b/templates/workflow.md
+index 2010254..607204a 100644
+--- a/templates/workflow.md
++++ b/templates/workflow.md
+@@ -191,6 +191,6 @@ A lesson learned about this project goes into `docs/agents/` (usually `project.m
+ 
+ A correction from the owner goes where it belongs — `project.md`, `docs/silent-failures.md`, or a suggested Proposal (below) — in the same reply that acts on it, never once the owner says to remember it: by then it is forgotten.
+ 
+-A lesson about the workflow itself (this file, a kit skill, the Guard) belongs to the kit, `~/.claude/kit`, which a session outside it never edits. When one surfaces, say so in one line and offer to file it to the kit, a Proposal, through `send-issue`; the owner decides at its review whether it is sent.
++A lesson about the workflow itself (this file, a kit skill, the Guard) belongs to the kit, `~/.claude/kit`, which a session outside it never edits, except one in the Knowledge base: there, a change too small for a spec is made in the kit as its `project.md` says. Anywhere else, when one surfaces, say so in one line and offer to file it to the kit, a Proposal, through `send-issue`; the owner decides at its review whether it is sent.
+ 
+ A **silent failure** — a toolchain or environment failure that cost more than half an hour and whose message pointed at the wrong cause, or said nothing — goes into `docs/silent-failures.md`, not into `project.md`: a lesson says how to work, this says how a tool misleads. One entry each: the toolchain and its version, what you see, what it actually was, how to tell, what to do; a symptom index at the top, updated with each entry. A wrong lead is recorded as one, so nobody follows it twice. The project's own code does not go here. A resolved entry stays, marked with the version or change that resolved it. Not a diary, not a changelog. Write an entry without asking and put it on `main` at once (see **Commits**); create the file with its first entry.
+diff --git a/tests/guard.test.cjs b/tests/guard.test.cjs
+index a9c2c16..82c97da 100644
+--- a/tests/guard.test.cjs
++++ b/tests/guard.test.cjs
+@@ -164,14 +164,26 @@ expect(edit('Write', flow, path.join(kb, 'notes', 'n.md')), 'deny', 'Write outsi
+ assert.match(hook(editInput('Write', flow, path.join(kb, 'a.txt')), homeEnv).permissionDecisionReason, /inbox/, 'the denial points to the inbox');
+ expect(edit('Write', kb, path.join(kb, 'notes', 'n.md')), 'none', 'Write from the Knowledge base checkout');
+ expect(edit('Write', kbWt, path.join(kb, 'notes', 'n.md')), 'none', 'Write from a Knowledge base worktree');
++for (const [cwd, what] of [[kb, 'checkout'], [kbWt, 'worktree']]) {
++  expect(edit('Edit', cwd, viaLink('global.md')), 'none', `Edit the kit from a Knowledge base ${what}`);
++  expect(edit('Write', cwd, path.join(kitWt, 'global.md')), 'none', `Write into a kit worktree from a Knowledge base ${what}`);
++}
++expect(edit('Edit', flow, viaLink('global.md')), 'deny', 'Edit the kit from a third repo, with a Knowledge base');
++expect(edit('Write', kit, path.join(kb, 'notes', 'n.md')), 'deny', 'the kit still writes only into the inbox');
+ fs.mkdirSync(`${kb}-other`);
++expect(edit('Edit', `${kb}-other`, viaLink('global.md')), 'deny', 'Edit the kit from a path that only shares the prefix');
+ expect(edit('Edit', flow, path.join(`${kb}-other`, 'a.txt')), 'none', 'a path that only shares the prefix');
+ fs.writeFileSync(conf, `repo=${path.join(kb, 'a.txt')}\ninbox=inbox\n`);
+ expect(edit('Write', flow, path.join(kb, 'notes', 'n.md')), 'none', 'conf whose repo= is no directory');
++expect(edit('Edit', kb, viaLink('global.md')), 'deny', 'Edit the kit, conf whose repo= is no directory');
+ fs.writeFileSync(conf, `repo=${kb}\n`);
+ expect(edit('Write', flow, path.join(kb, 'notes', 'n.md')), 'none', 'conf without inbox=');
++expect(edit('Edit', kb, viaLink('global.md')), 'none', 'Edit the kit from the Knowledge base, conf without inbox=');
++fs.writeFileSync(conf, 'inbox=inbox\n');
++expect(edit('Edit', kb, viaLink('global.md')), 'deny', 'Edit the kit, conf without repo=');
+ fs.rmSync(conf);
+ expect(edit('Write', flow, path.join(kb, 'notes', 'n.md')), 'none', 'no conf');
++expect(edit('Edit', kb, viaLink('global.md')), 'deny', 'Edit the kit, no conf');
+ 
+ // Everything else, and whatever the Guard cannot read, passes.
+ expect(bash(main, 'ls -la'), 'none', 'ls');
