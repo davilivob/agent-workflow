@@ -107,10 +107,12 @@ async function load(ownBatch) {
   const claims = new Map();
   const claim = (slug, kind, at) => { if (!claims.has(slug)) claims.set(slug, { kind, lastMoved: iso(at) }); };
   for (const [b, at] of branches) if (b !== 'main') claim(b, 'executing', at);
+  const renamed = []; // worktrees whose directory and branch have different names
   for (const w of git(root, 'worktree', 'list', '--porcelain').split(/\n\n+/)) {
     const slug = /^worktree .*\/\.claude\/worktrees\/([^/\n]+)$/m.exec(w)?.[1];
     const branch = /^branch refs\/heads\/(.*)$/m.exec(w)?.[1];
     if (slug && branches.has(branch)) claim(slug, 'executing', branches.get(branch));
+    if (slug && branches.has(branch) && !branches.has(slug)) renamed.push([slug, branch]); // a branch of the directory's name is other work
   }
   const scratch = path.join(root, '.scratch');
   const dirs = ifThere(() => fs.readdirSync(scratch, { withFileTypes: true }), []).filter((e) => e.isDirectory()).map((e) => e.name);
@@ -124,9 +126,12 @@ async function load(ownBatch) {
     for (const s of queue.split(/\r?\n/).map((l) => l.trim()).filter(Boolean)) claim(s, 'queued in a Batch run', mtime('batch-run') ?? Date.now());
   }
   const drafts = dirs.filter((s) => !specs.has(s) && mtime(s, 'spec.md') != null);
+  // Each is one Claim: the name with a spec is listed, else the directory's; both when both have one. The other keeps its Claim, for a lookup or an After:.
+  const hasSpec = (s) => specs.has(s) || drafts.includes(s);
+  const unlisted = new Set(renamed.filter(([dir, branch]) => !(hasSpec(dir) && hasSpec(branch))).map(([dir, branch]) => (hasSpec(branch) ? dir : branch)));
   for (const s of dirs) if (PROBES.test(s) && !specs.has(s) && !drafts.includes(s) && !reports.has(s)) claim(s, 'probing', newest(path.join(scratch, s)));
 
-  return { root, specs, reports, landed, fixed, claims, drafts, hasPlan: (s) => committed.has(`.scratch/${s}/plan.md`) };
+  return { root, specs, reports, landed, fixed, claims, unlisted, drafts, hasPlan: (s) => committed.has(`.scratch/${s}/plan.md`) };
 }
 
 const status = (text) => specHeader.field(text, 'Status');
@@ -223,7 +228,7 @@ async function main() {
     if (on.result === 'Unknown') throw new Unknown(on.reason);
     return { ...entry(r, names[0], issueState), onMain: on };
   }
-  const slugs = [...new Set([...r.specs.keys(), ...r.claims.keys()])].sort().map((s) => entry(r, s, issueState)).filter((e) => e.group);
+  const slugs = [...new Set([...r.specs.keys(), ...r.claims.keys()])].filter((s) => !r.unlisted.has(s)).sort().map((s) => entry(r, s, issueState)).filter((e) => e.group);
   const awaitingDisposition = [...r.reports].filter(([s, t]) => /^待處置$/m.test(t) && !r.claims.has(s)).map(([slug, t]) => ({ slug,
     date: iso(git(r.root, 'log', '-1', '--diff-filter=A', '--format=%cI', 'refs/heads/main', '--', `.scratch/${slug}/report.md`).trim()), recommendations: recommendations(t) }));
   return { slugs, awaitingDisposition, issues: issues(r), uncommittedSpecs: r.drafts };

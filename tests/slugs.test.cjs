@@ -100,7 +100,7 @@ sh(c, 'worktree', 'add', '-q', '-b', 'other-name', path.join(c, '.claude', 'work
 const C = ok(c);
 const kinds = (o) => Object.fromEntries(o.slugs.filter((s) => s.claim).map((s) => [s.slug, s.claim.kind]));
 assert.deepStrictEqual(kinds(C), { writing: 'writing the plan', executing: 'executing', queued: 'queued in a Batch run', all: 'executing', both: 'writing the plan', landed: 'executing',
-  direct: 'executing', 'in-worktree': 'executing', 'other-name': 'executing', 'soak-tune-x': 'probing', 'arch-audit-2026-12-16': 'probing', 'ux-probe-done': 'executing', 'ux-probe-branched': 'executing' });
+  direct: 'executing', 'in-worktree': 'executing', 'soak-tune-x': 'probing', 'arch-audit-2026-12-16': 'probing', 'ux-probe-done': 'executing', 'ux-probe-branched': 'executing' });
 for (const s of C.slugs) assert.strictEqual(s.group === 'In progress', !!s.claim, s.slug);
 assert.strictEqual(of(C, 'free').group, 'Ready');
 assert.deepStrictEqual(C.awaitingDisposition, [], 'a claimed slug is in no other group');
@@ -108,6 +108,19 @@ assert.strictEqual(of(C, 'soak-tune-x').claim.lastMoved, '2026-12-01T00:00:00.00
 assert.strictEqual(of(C, 'queued').claim.lastMoved, '2026-12-02T00:00:00.000Z');
 assert.strictEqual(of(C, 'direct').claim.lastMoved, new Date(execFileSync('git', ['log', '-1', '--format=%cI', 'direct'], { cwd: c, encoding: 'utf8' }).trim()).toISOString());
 assert.strictEqual(of(C, 'direct').spec, 'none');
+
+// One worktree is one Claim when its directory and branch differ: the name with a spec, else the directory's; both are still known by name.
+const n = repo('names');
+specs(n, { 'branch-spec': READY, 'dir-spec': READY, 'both-dir': READY, 'both-branch': READY, 'on-hidden': `${READY}After: claude/plain\n` });
+commit(n, '[claude/plain] first part', {});
+write(n, spec('branch-draft'), READY);
+const tree = (dir, branch) => sh(n, 'worktree', 'add', '-q', '-b', branch, path.join(n, '.claude', 'worktrees', dir));
+for (const [dir, branch] of [['plain', 'claude/plain'], ['random-1', 'branch-spec'], ['dir-spec', 'claude/dir-spec'], ['both-dir', 'both-branch'], ['random-2', 'branch-draft'], ['taken', 'elsewhere']]) tree(dir, branch);
+sh(n, 'branch', 'taken'); // another branch's work, so the directory of that name hides neither
+const N = ok(n);
+assert.deepStrictEqual(Object.keys(kinds(N)), ['both-branch', 'both-dir', 'branch-draft', 'branch-spec', 'dir-spec', 'elsewhere', 'plain', 'taken']);
+assert.strictEqual(of(N, 'on-hidden').group, 'Blocked', 'an After: naming the unlisted name still waits');
+for (const s of ['claude/plain', 'random-1']) assert.strictEqual(ok(n, s).claim.kind, 'executing', s);
 
 // --own-batch: the run's own queue is no Claim; every other Claim stays.
 const own = ok(c, '--own-batch');
