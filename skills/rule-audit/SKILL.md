@@ -1,7 +1,6 @@
 ---
 name: rule-audit
-description: Run a Rule audit of this repo's own rule layer, find misplaced, duplicated, self-assigned and superseded rules, and apply the owner's marks.
-disable-model-invocation: true
+description: Run a Rule audit of this repo's own rule layer, find misplaced, duplicated, self-assigned and superseded rules, and apply the owner's marks. Use only when the owner typed /rule-audit or picked it for this repo from the Overview; a reminder that it is due is not enough.
 ---
 
 A **Rule audit** (`~/.claude/kit/CONTEXT.md`) checks this repo's own rules, never the files the kit carries in, and ends with a smaller rule layer and a committed report, not a to-do list. Read `docs/agents/workflow.md` and `docs/agents/project.md` first, where they exist, and `~/.claude/kit/skills/triage.md`. Set the Session title's Phase to `audit`.
