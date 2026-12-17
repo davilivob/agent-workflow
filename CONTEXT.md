@@ -176,7 +176,7 @@ The owner telling, in their own words, what the agent has laid out — one plan 
 _Avoid_: recap (that is the agent's), summary, read-back (that is word for word)
 
 **Session title**:
-The name a session shows in the app's sidebar and in Remote Control: `[<Device code>] <Phase> · <topic>`, the topic being the slug once there is one. The agent sets it as `global.md` says.
+The name a session shows in the app's sidebar and in Remote Control: `[<Device code>] <repo> · <Phase> · <topic>`, the repo being the short name of the repo the work belongs to, and the topic the slug once there is one. The agent sets it as `global.md` says.
 _Avoid_: session name, label
 
 **Context size**:
