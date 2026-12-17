@@ -216,7 +216,7 @@ Monke 在這裡的決定：<一行一個，沒有就寫無>
 
 ### 從 Lead repo 改 kit（Owner）
 
-- 這一節沒有隨分支實作：它放寬 agent 自己的 Guard，agent 不動手。改法、測試與配套文字都在 `guard-lead-repo.patch`（在一次性 clone 裡套用後測試全過），由 Owner 決定要不要自己套用。套用前 Guard 照舊擋下。
+- 這一節沒有隨分支實作：它放寬 agent 自己的 Guard，agent 不動手。改法、測試與配套文字都在 `guard-lead-repo.patch`（在一次性 clone 裡套用後測試全過），2026-12-17 由 Owner 自己套用並 commit（`8a69338`）。
 - Guard 放行：session 在 `repo=` 指到的 repo 裡，就能用編輯工具改 kit。其他 repo 照擋。用 `lead-overview` 抽出來的 reader，讀不到就照擋。
 - 反方向不變：kit 的 session 仍只能寫 Knowledge base 的 inbox。
 - 只限不需要 spec 的小改動，照 kit 的 `project.md`：開 worktree，commit 前跑完驗證指令。
