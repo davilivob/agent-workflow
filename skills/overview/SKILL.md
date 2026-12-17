@@ -7,19 +7,19 @@ The **Overview** (`~/.claude/kit/CONTEXT.md`) is a report; the owner's pick is w
 
 ## 1. Show
 
-Run `overview` (the kit's `bin/`, on PATH with `slugs`) and paste what it prints, unchanged, in a code block. It fails or is not found: give its reason and stop, never check the repos one by one by hand.
+Run `overview` (the kit's `bin/`, on PATH with `slugs`) and paste what it prints, unchanged and outside any code block: it is markdown, for the owner to read rendered. It fails or is not found: give its reason and stop, never check the repos one by one by hand.
 
-The command prints the table, then every item the 工作 column counts, one line each under its group: repo, slug, when it last moved where that is known, and what it is. A date never makes a Claim stale: that is the owner's to judge.
+It prints every item, one line each under its group: repo, slug, what it is, and when it last moved where that is known; then the upkeep due (audits, an old or missing `workflow.md`), each with its repos, the open Issues per repo, and what cannot be told. A repo with none of these is not named. A date never makes a Claim stale: that is the owner's to judge.
 
 The owner already picked in the message that brought you here, such as a reply to the opening summary: run it all the same, to check each pick against it, and go on to section 2. Otherwise stop here and wait for the pick.
 
-Done when: the table and the items are in chat, and the owner has picked or you are waiting.
+Done when: the Overview is in chat, and the owner has picked or you are waiting.
 
 ## 2. Read the pick
 
-- **Lead session only**: this repo is the kit, or the one `repo=` in `~/.claude/knowledge_base.conf` names, worktrees included. Anywhere else the table is all there is: say which repo to open and what to type there.
+- **Lead session only**: this repo is the kit, or the one `repo=` in `~/.claude/knowledge_base.conf` names, worktrees included. Anywhere else the Overview is all there is: say which repo to open and what to type there.
 - **Scope**: only the repos and items the owner named. "都跑" covers what that sentence mentions, no more. A repo named alone means its `next`. Which repo or which item is unclear: ask.
-- A repo's name in the table is its path under one of the roots in `~/.claude/drift-roots`.
+- A repo's name in the Overview is its path under one of the roots in `~/.claude/drift-roots`.
 
 Write the authorization line (`workflow.md`, **Say where the authorization came from**) with the owner's sentence, then the list: repo, item, where it runs.
 
@@ -30,13 +30,13 @@ Done when: every pick has one repo, one item and a place to run.
 | Item | Where | How |
 | --- | --- | --- |
 | `sync-workflow` | this session | call the skill with the repo's absolute path, one repo after another |
-| an item under the table | this session | look at that item alone, as below; report only |
+| an item under a group | this session | look at that item alone, as below; report only |
 | `next`, or a repo named with no item | this session | call the skill with the repo's absolute path; report only |
 | `rule-audit`, `outcome-audit` | a session in that repo | one session per repo; both picked: rule first, then outcome, in that one session |
 
 A `sync-workflow` whose target the Guard keeps this session from editing (the Knowledge base, from the kit) runs in a session in that repo too, never through Bash here.
 
-**An item under the table**: read **Continue** in `~/.claude/kit/templates/workflow.md` once, however many items were picked. Then, by the group it is under:
+**An item under a group**: read **Continue** in `~/.claude/kit/templates/workflow.md` once, however many items were picked. Then, by the group it is under:
 
 - 待處置: a report, which `slugs <slug>` does not know. Read `.scratch/<slug>/report.md` on that repo's `main`; the next step is its Disposition.
 - 寫作中 spec: not committed, so in none of Continue's groups. Say that it is still being written, and leave it alone.

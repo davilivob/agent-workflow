@@ -1,4 +1,4 @@
-// Overview (CONTEXT.md): every repo under ~/.claude/drift-roots, with what is due or waiting in each. bin/overview.cjs prints its table and the detail under it; a Lead session opens with its summary.
+// Overview (CONTEXT.md): every repo under ~/.claude/drift-roots, with what is due or waiting in each. bin/overview.cjs prints it in markdown; a Lead session opens with its summary.
 // Loading it runs nothing. Read live, without a fetch, writing nothing. What cannot be read is `?` with its reason, never blank.
 // It judges nothing itself: hooks/drift-check.cjs scans and compares workflow.md, hooks/audit-due.cjs tells the audits, bin/slugs.cjs the specs, Claims and Issues.
 const os = require('os');
@@ -90,36 +90,25 @@ async function read(until) {
 
 const working = (work) => Object.entries(work).filter(([, n]) => n);
 
-// Terminal columns: a CJK character takes two.
-const width = (text) => [...text].reduce((n, c) => n + (/[ᄀ-ᅟ⺀-꓏가-힣豈-﫿︰-﹏＀-｠￠-￦]/.test(c) ? 2 : 1), 0);
-
-function align(cells) {
-  const widths = cells[0].map((_, i) => Math.max(...cells.map((c) => width(c[i]))));
-  return cells.map((c) => c.map((t, i) => t + ' '.repeat(widths[i] - width(t))).join('  ').trimEnd());
-}
-
-// Every item the work column counts, under its group: the last moved first, then those with no time, in the table's order.
-function detail(rows) {
+// The Overview in markdown, as Continue reports a repo: what can be picked, by group, then upkeep, Issues and what cannot be told. A repo with nothing in any of them is not named.
+function report({ rows, missing, unreadable, retired }) {
+  const out = [];
+  const section = (title, lines) => { if (lines.length) out.push('', `**${title}**`, ...lines); };
+  // Each group: the last moved first, then those with no time, in scan order.
   const items = rows.flatMap((r) => r.items.map((i) => ({ ...i, name: r.name, at: i.at ? Date.parse(i.at) : 0 }))).sort((a, b) => b.at - a.at);
-  if (!items.length) return [];
-  const lines = align(items.map((i) => [i.name, i.slug, i.at ? new Date(i.at).toLocaleDateString('sv') : NONE, i.text])); // sv: YYYY-MM-DD, in local time
-  const labels = new Set([...Object.values(WORK), DISPOSITION, DRAFTS, ...items.map((i) => i.label)]);
-  return ['', ...[...labels].flatMap((l) => { const own = lines.filter((_, n) => items[n].label === l); return own.length ? [l, ...own.map((x) => `  ${x}`)] : []; })];
-}
-
-function table({ rows, missing, unreadable, retired }) {
-  const blank = (r) => [NONE, SYNC.absent].includes(r.sync) && !r.audits.length && r.work && !working(r.work).length && r.issues === 0;
-  const sorted = [...rows.filter((r) => !blank(r)), ...rows.filter(blank)];
-  const lines = align([['repo', 'sync', 'audit 到期', '工作', 'Issue'],
-    ...sorted.map((r) => [r.name, r.sync, r.audits.join('、') || NONE,
-      r.work ? working(r.work).map(([l, n]) => `${n} ${l}`).join('、') || NONE : '?', String(r.issues ?? '?')])]);
-  lines.push(...detail(sorted));
-  const why = [...missing.map((d) => `- ${d}：目錄不存在`), ...unreadable.map((d) => `- ${d}：讀不到目錄`),
-    ...rows.flatMap((r) => r.why.map(([what, reason]) => `- ${r.name} 的 ${what}：${reason}`))];
-  if (why.length || retired) lines.push('');
-  if (why.length) lines.push('無法確認：', ...why);
-  if (retired) lines.push(`${retired} 個 retired 沒有檢查`);
-  return lines.join('\n');
+  const line = (i) => `- ${i.name} \`${i.slug}\`${i.text ? ` — ${i.text}` : ''}${i.at ? ` · ${new Date(i.at).toLocaleDateString('sv')}` : ''}`; // sv: YYYY-MM-DD, in local time
+  for (const l of new Set([...Object.values(WORK), DISPOSITION, DRAFTS, ...items.map((i) => i.label)])) section(l, items.filter((i) => i.label === l).map(line));
+  if (!items.length) out.push('', '工作：沒有待做的');
+  const names = (has) => rows.filter(has).map((r) => r.name).join('、');
+  const upkeep = [...new Set(rows.flatMap((r) => r.audits.filter((a) => a !== '?')))].map((a) => `- ${a} audit 到期：${names((r) => r.audits.includes(a))}`);
+  for (const [state, text] of [[SYNC.old, 'workflow.md 過舊'], [SYNC.absent, '未採用']]) if (names((r) => r.sync === state)) upkeep.push(`- ${text}：${names((r) => r.sync === state)}`);
+  if (upkeep.length) section('維護', upkeep); else out.push('', '維護：沒有到期的');
+  const issues = rows.filter((r) => r.issues).sort((a, b) => b.issues - a.issues).map((r) => `${r.name} ${r.issues}`);
+  if (issues.length) out.push('', `**Issue**：${issues.join('、')}`);
+  section('無法確認', [...missing.map((d) => `- ${d}：目錄不存在`), ...unreadable.map((d) => `- ${d}：讀不到目錄`),
+    ...rows.flatMap((r) => r.why.map(([what, reason]) => `- ${r.name} 的 ${what}：${reason}`))]);
+  if (retired) out.push('', `${retired} 個 retired 沒有檢查`);
+  return out.slice(1).join('\n');
 }
 
 function summary({ rows, missing, unreadable }) {
@@ -154,4 +143,4 @@ async function brief(input) {
   return { text: await read(until).then(summary).catch((e) => `Overview：無法確認，${oneLine(e.message)}`), agent: LEAD };
 }
 
-module.exports = { read, table, brief };
+module.exports = { read, report, brief };

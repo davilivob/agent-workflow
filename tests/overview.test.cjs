@@ -1,4 +1,4 @@
-// Overview: the overview command's table, and the summary a Lead session opens with. Runs both as processes in throwaway repos, with a fake `gh` first on PATH. Needs node and git.
+// Overview: the overview command's report, and the summary a Lead session opens with. Runs both as processes in throwaway repos, with a fake `gh` first on PATH. Needs node and git.
 const assert = require('assert');
 const fs = require('fs');
 const path = require('path');
@@ -42,9 +42,6 @@ function cli(cwd = T, ...args) {
   return { code: r.status, out: r.stdout, err: r.stderr };
 }
 function ok(cwd) { const r = cli(cwd); assert.strictEqual(r.code, 0, r.err); return r.out; }
-const rows = (text) => text.split('\n\n')[0].trimEnd().split('\n').slice(1).map((l) => l.split(/ {2,}/));
-const detail = (text) => text.split('\n\n')[1]?.trimEnd().split('\n');
-const row = (text, name) => rows(text).find((r) => r[0] === name)?.slice(1);
 
 // `git remote get-url` answers with insteadOf applied, so the fake origin would read as the bare path: channel must see github.com.
 // A wrapper first on PATH answers that one call from the config, and hands every other to the real git.
@@ -78,19 +75,9 @@ const spec = (slug, header) => ({ [`.scratch/${slug}/spec.md`]: `${header}\n\n# 
 make('a-absent'); make('a-current', on(v2)); make('b-old', on(v1)); make('b-unmarked', { 'docs/agents/workflow.md': '# Workflow\n' }); make('b-foreign', on('f'.repeat(40)));
 roots(ROOT);
 let t = ok();
-assert.match(t, /^repo +sync +audit 到期 +工作 +Issue\n/);
-assert.deepStrictEqual(row(t, 'a-absent'), ['未採用', '─', '─', '0']);
-assert.deepStrictEqual(row(t, 'a-current'), ['─', '─', '─', '0']);
-assert.deepStrictEqual(row(t, 'kit'), ['─', '─', '─', '0'], 'the kit is the template: never absent');
-assert.deepStrictEqual(row(t, 'b-old'), ['過舊', '─', '─', '0']);
-assert.deepStrictEqual(row(t, 'b-unmarked'), ['?', '─', '─', '0']);
-assert.deepStrictEqual(row(t, 'b-foreign'), ['?', '─', '─', '0']);
-assert.deepStrictEqual(rows(t).map((x) => x[0]), ['b-foreign', 'b-old', 'b-unmarked', 'a-absent', 'a-current', 'kit']);
-assert.ok(t.includes('\n無法確認：\n- b-foreign 的 sync：workflow.md 的 Template fffffff 不在本機 kit 裡，kit 可能落後\n- b-unmarked 的 sync：workflow.md 沒有 `Template:` 行\n'), t);
-assert.ok(!t.includes('retired'), t);
-assert.match(detail(t)[0], /^無法確認：/, 'no work: no detail');
-const col = (text, name) => { const l = text.split('\n').find((x) => x.startsWith(name)); return [...l.slice(0, l.search(/[─?過未]/))].length; };
-assert.strictEqual(col(t, 'b-old'), col(t, 'a-absent'), 'columns line up');
+assert.strictEqual(t, ['工作：沒有待做的', '', '**維護**', '- workflow.md 過舊：b-old', '- 未採用：a-absent', '', '**無法確認**',
+  '- b-foreign 的 sync：workflow.md 的 Template fffffff 不在本機 kit 裡，kit 可能落後', '- b-unmarked 的 sync：workflow.md 沒有 `Template:` 行', ''].join('\n'),
+'a repo with nothing due is not named; the kit is the template: never absent; no retired line with none retired');
 
 // Audits, work and Issues. Each repo in a root of its own.
 const WORK = path.join(T, 'work');
@@ -121,36 +108,31 @@ fs.rmSync(path.join(T, 'git-calls'), { force: true });
 t = ok();
 assert.ok(!/ (fetch|pull) /.test(fs.readFileSync(path.join(T, 'git-calls'), 'utf8')), 'no fetch');
 assert.deepStrictEqual(fs.readdirSync(WORK).map((d) => [d, out(path.join(WORK, d), 'status', '--porcelain', '--ignored'), fs.existsSync(path.join(WORK, d, '.git', 'FETCH_HEAD'))]), before, 'nothing written to any repo');
-assert.deepStrictEqual(row(t, 'rule'), ['未採用', 'rule', '─', '0']);
-assert.deepStrictEqual(row(t, 'outcome'), ['未採用', 'outcome', '─', '0']);
-assert.deepStrictEqual(row(t, 'both'), ['未採用', 'rule、outcome', '─', '0']);
-assert.deepStrictEqual(row(t, 'every'), ['未採用', '─', '3 進行中、1 待寫 plan、1 可開工、1 卡住、1 等指定作業系統驗證、1 狀態不明、1 待處置、1 寫作中 spec', '3']);
-assert.deepStrictEqual(row(t, 'no-gh'), ['未採用', '─', '1 進行中、1 狀態不明', '?'], 'only the Channel failed');
-assert.deepStrictEqual(row(t, 'master'), ['未採用', '?', '?', '?'], 'no main: the Outcome audit, specs and Issues cannot be told');
-// The detail under the table: every item the work column counts, by group, the last moved first across repos, then those with no time in the table's order.
+// The groups: every item, the last moved first across repos, then those with no time in scan order; then upkeep, Issues and what cannot be told.
 const today = new Date().toLocaleDateString('sv');
-assert.deepStrictEqual(detail(t).map((l) => l.trimEnd().replace(/(\S) {2,}/g, '$1 | ')), [
-  '進行中', `  every | ready2 | ${today} | ready2（寫 plan 中）`, '  every | claimed | 2026-03-01 | claimed', '  no-gh | bare | 2026-02-01 | 沒有 spec', '  every | finished | 2026-01-01 | finished（Status: done）',
-  '待寫 plan', '  every | needs-plan | ─ | needs-plan',
-  '可開工', '  every | ready | ─ | ready',
-  '卡住', '  every | blocked | ─ | blocked',
-  '等指定作業系統驗證', '  every | awaits | ─ | a',
-  '狀態不明', '  every | odd | ─ | odd（Status: hm）', '  no-gh | odd | ─ | no header（沒有 Status）',
-  '待處置', `  every | ux-probe-a | ${today} | 1 項建議`,
-  '寫作中 spec', '  every | draft | ─']);
-assert.ok(t.includes('- no-gh 的 Issue：gh issue list failed (exit 4)：please run: gh auth login\n'), t);
-assert.match(t, /\n- master 的 outcome audit：.+\n- master 的 工作與 Issue：this repo has no local branch `main`\n/);
+assert.strictEqual(t.split('\n\n**無法確認**\n')[0], [
+  '**進行中**', `- every \`ready2\` — ready2（寫 plan 中） · ${today}`, '- every `claimed` — claimed · 2026-03-01', '- no-gh `bare` — 沒有 spec · 2026-02-01', '- every `finished` — finished（Status: done） · 2026-01-01', '',
+  '**待寫 plan**', '- every `needs-plan` — needs-plan', '',
+  '**可開工**', '- every `ready` — ready', '',
+  '**卡住**', '- every `blocked` — blocked', '',
+  '**等指定作業系統驗證**', '- every `awaits` — a', '',
+  '**狀態不明**', '- every `odd` — odd（Status: hm）', '- no-gh `odd` — no header（沒有 Status）', '',
+  '**待處置**', `- every \`ux-probe-a\` — 1 項建議 · ${today}`, '',
+  '**寫作中 spec**', '- every `draft`', '',
+  '**維護**', '- rule audit 到期：both、rule', '- outcome audit 到期：both、outcome', '- 未採用：both、every、master、no-gh、outcome、rule', '',
+  '**Issue**：every 3'].join('\n'), t);
+assert.match(t, /\n\*\*無法確認\*\*\n- master 的 outcome audit：.+\n- master 的 工作與 Issue：this repo has no local branch `main`\n- no-gh 的 Issue：gh issue list failed \(exit 4\)：please run: gh auth login\n$/, 'only the Channel failed for no-gh; no main: the Outcome audit, specs and Issues cannot be told');
 assert.strictEqual(ok(every), t, 'the same from any directory');
 
 // Retired repos only counted; a missing root named; two repos of one name told apart.
 make('rule', {}, path.join(T, 'twin'));
 roots(WORK, `!${path.join(WORK, 'both')}`, `!${every}`, path.join(T, 'gone'), path.join(T, 'twin'));
 t = ok();
-assert.strictEqual(row(t, 'both'), undefined);
-assert.ok(t.trimEnd().endsWith('\n2 個 retired 沒有檢查'), t);
-assert.ok(!/^  every /m.test(t), 'no detail of a retired repo');
+assert.ok(!/[：、]both[、\n]/.test(t), t);
+assert.ok(t.trimEnd().endsWith('\n\n2 個 retired 沒有檢查'), t);
+assert.ok(!/^- every /m.test(t), 'no item of a retired repo');
 assert.ok(t.includes(`- ${path.join(T, 'gone')}：目錄不存在\n`), t);
-assert.deepStrictEqual([row(t, path.join(WORK, 'rule'))[1], row(t, path.join(T, 'twin', 'rule'))[1]], ['rule', '─']);
+assert.ok(t.includes(`\n- rule audit 到期：${path.join(WORK, 'rule')}\n`) && t.includes(`、${path.join(T, 'twin', 'rule')}`), t);
 
 // A Lead session's summary: the kit's, the Knowledge base's and their worktrees', the same in each.
 const AGENT = /^This is a Lead session\..*`overview` skill; start nothing before the owner picks\.$/;
