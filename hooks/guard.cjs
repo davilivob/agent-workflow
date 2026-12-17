@@ -10,6 +10,9 @@ const { execFileSync } = require('child_process');
 // The one reader of project.md's Push policy. Fails closed: without it every push asks, whatever the policy.
 let project = null;
 try { project = require('../lib/project.cjs'); } catch {}
+// The one reader of knowledge_base.conf. Without it no Knowledge base is known, as with no conf.
+let kbase = null;
+try { kbase = require('../lib/knowledge-base.cjs'); } catch {}
 
 const BRAINSTORM =
   'Guard: this repo follows the kit workflow — grill plus /to-spec replace superpowers:brainstorming. ' +
@@ -291,15 +294,12 @@ function checkEdit(file, cwd) {
   return checkKnowledgeBase(target, cwd);
 }
 
-// The Knowledge base named in ~/.claude/knowledge_base.conf: its repo= and inbox=, or null when either is missing or repo= is no directory.
+// The Knowledge base's repo= and inbox=, resolved; null when either is missing or repo= is no directory.
 function knowledgeBase() {
-  try {
-    const conf = Object.fromEntries(fs.readFileSync(path.join(os.homedir(), '.claude', 'knowledge_base.conf'), 'utf8')
-      .split(/\r?\n/).map((l) => /^([^=]+)=(.*)$/.exec(l)).filter(Boolean).map((m) => [m[1].trim(), m[2].trim()]));
-    if (!conf.repo || !conf.inbox || !fs.statSync(conf.repo).isDirectory()) return null;
-    const repo = real(conf.repo);
-    return { repo, inbox: real(path.resolve(repo, conf.inbox)) };
-  } catch { return null; }
+  const kb = kbase?.knowledgeBase();
+  if (!kb?.inbox) return null;
+  const repo = real(kb.repo);
+  return { repo, inbox: real(path.resolve(repo, kb.inbox)) };
 }
 
 // Denies an edit to the Knowledge base outside its inbox from a session whose cwd is not in it (its checkout or worktrees).
